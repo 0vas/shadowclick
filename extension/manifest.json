@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "ShadowClick · Pestaña",
+  "version": "0.7.0",
+  "description": "Conecta la pestaña activa con tu mando de ShadowClick en este equipo.",
+  "permissions": ["activeTab", "scripting"],
+  "action": { "default_title": "Enlazar con ShadowClick", "default_popup": "popup.html" },
+  "background": { "service_worker": "worker.js" }
+}

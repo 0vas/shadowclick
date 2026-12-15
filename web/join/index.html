@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Invitación · ShadowClick</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#f9f3ea;color:#221636;font:16px/1.45 system-ui,sans-serif}main{padding:28px;width:min(100%,415px);text-align:center}svg{width:76px}h1{font-weight:900;letter-spacing:-.05em;margin:18px 0 8px;color:#6627d5;line-height:1.05}p{margin:12px 0 24px}button,a{display:block;width:100%;border:1px solid #6726d7;text-decoration:none;padding:13px;border-radius:12px;font:inherit;font-weight:650;cursor:pointer}a{color:white;background:#6726d7}button{color:#6726d7;background:none;margin:12px auto}small{display:block;margin-top:22px;color:#584968}input{width:100%}
+</style>
+<main>
+<svg viewBox="0 0 80 80" aria-hidden="true"><rect width="80" height="80" rx="22" fill="#6928d8"/><circle cx="40" cy="41" r="30" fill="#211437"/><path fill="#ae80ff" d="M10 34Q40 22 70 34L69 42Q40 31 11 42Z"/><path fill="#fff" d="M20 43L37 48L33 52Z M60 43L43 48L47 52Z"/><path fill="#8351fc" d="M25 20L42 25L36 31Z M19 57L40 63L61 57L40 68Z"/></svg>
+<h1>ShadowClick</h1><p>La invitación está incompleta. Solicita el enlace completo a quien presenta.</p>
+<div></div>
+</main>
+<script>
+const token=location.hash.slice(1)
+history.replaceState(null,'',location.pathname)
+const found=/^([a-z0-9][a-z0-9-]{0,62}\.(?:trycloudflare\.com|app\.lhr\.life)|(?:\d{1,3}\.){3}\d{1,3})\/[A-Za-z0-9_-]{22}\.[a-f0-9]{64}$/.exec(token)
+if(found){
+ const backup=found[1].endsWith('.app.lhr.life')
+ const online=backup||found[1].endsWith('.trycloudflare.com')
+ document.querySelector('p').textContent=online?'Te invitaron a controlar una presentación por Internet.':'Esta sala es de red local. Conéctate a la misma red que quien presenta.'
+ const box=document.querySelector('div')
+ const open=document.createElement('a')
+ open.textContent='Abrir ShadowClick'
+ open.href='shadowclick://join/#'+token
+ const copy=document.createElement('button')
+ copy.textContent='Copiar invitación'
+ copy.onclick=async()=>{
+ const url=location.origin+location.pathname+'#'+token
+ try{await navigator.clipboard.writeText(url);copy.textContent='Invitación copiada'}
+ catch{const input=document.createElement('input');input.readOnly=true;input.value=url;copy.replaceWith(input);input.select()}
+ }
+ const note=document.createElement('small')
+ note.textContent='Necesitas ShadowClick '+(backup?'0.8.1':'0.8')+' o posterior para computadora. Si no se abre, copia la invitación y pégala en «Unirme a una sala».'
+ box.append(open,copy,note)
+}
+</script>
+</html>

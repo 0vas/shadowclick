@@ -1,0 +1,153 @@
+package main
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"crypto/tls"
+	"encoding/json"
+	"github.com/coder/websocket"
+	"io"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+	"time"
+)
+
+func TestPrivateTunnel(t *testing.T) {
+	cert, pin, err := certificate(net.IPv4(127, 0, 0, 1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, valid := range []bool{true, false} {
+		a, b := net.Pipe()
+		a.SetDeadline(time.Now().Add(time.Second))
+		b.SetDeadline(time.Now().Add(time.Second))
+		server := tls.Server(a, &tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS13})
+		done := make(chan error, 1)
+		go func() { done <- server.Handshake() }()
+		expected := pin
+		if !valid {
+			expected = "bad"
+		}
+		client := pinnedClient(b, expected)
+		err = client.Handshake()
+		if valid != (err == nil) {
+			t.Fatalf("unexpected handshake %v", err)
+		}
+		if valid {
+			if err := <-done; err != nil {
+				t.Fatal(err)
+			}
+			if binding(client) == "" || binding(client) != binding(server) {
+				t.Fatal("missing channel binding")
+			}
+		}
+		a.Close()
+		b.Close()
+	}
+}
+
+func TestRoomProof(t *testing.T) {
+	a := proof("key", "binding", "guest")
+	for _, wrong := range [][]byte{proof("other", "binding", "guest"), proof("key", "binding", "host"), proof("key", "other", "guest")} {
+		if string(a) == string(wrong) {
+			t.Fatal("proof reuse")
+		}
+	}
+}
+
+func TestWaitBeforeInvitation(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	tries := 0
+	if !waitForTunnel(ctx, time.Millisecond, func() bool { tries++; return tries == 3 }) || tries != 3 {
+		t.Fatal("premature link")
+	}
+	cancel()
+	if waitForTunnel(ctx, time.Millisecond, func() bool { return true }) {
+		t.Fatal("closed room")
+	}
+}
+
+func TestWebSocketRoundtrip(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Second)
+	defer cancel()
+	cert, pin, err := certificate(net.IPv4(127, 0, 0, 1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	endpoint := func() (*tunnel, *json.Decoder) {
+		r, w := io.Pipe()
+		t.Cleanup(func() { r.Close(); w.Close() })
+		return &tunnel{key: "room", peers: make(map[string]chan packet), output: json.NewEncoder(w)}, json.NewDecoder(r)
+	}
+	host, h := endpoint()
+	guest, g := endpoint()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ws, err := websocket.Accept(w, r, nil)
+		if err != nil {
+			return
+		}
+		defer ws.CloseNow()
+		host.serve(tls.Server(websocket.NetConn(ctx, ws, websocket.MessageBinary), &tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS13}), true)
+	}))
+	defer server.Close()
+	ws, _, err := websocket.Dial(ctx, "ws"+server.URL[4:], nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ws.CloseNow()
+	go guest.serve(pinnedClient(websocket.NetConn(ctx, ws, websocket.MessageBinary), pin), false)
+	var hp, gp packet
+	if h.Decode(&hp) != nil || g.Decode(&gp) != nil || hp.Type != "open" || gp.Type != "open" || hp.Data != gp.Data {
+		t.Fatal("peer setup failed")
+	}
+	for _, step := range []struct {
+		peer  *tunnel
+		id    string
+		other *json.Decoder
+		value string
+	}{
+		{guest, gp.ID, h, "name:Prueba"}, {host, hp.ID, g, "approved"}, {guest, gp.ID, h, "click:synthetic"},
+	} {
+		message, _ := json.Marshal(packet{"data", step.id, step.value})
+		step.peer.read(bufio.NewReader(bytes.NewReader(message)))
+		var received packet
+		if step.other.Decode(&received) != nil || received.Type != "data" || received.Data != step.value {
+			t.Fatal("message missing")
+		}
+	}
+}
+
+func TestProviderAddress(t *testing.T) {
+	valid := "sample.app.lhr.life"
+	if !domain.MatchString(valid) || runAddress([]byte(`{"data":{"address":"sample.app.lhr.life"}}`)) != valid {
+		t.Fatal("missing alternative")
+	}
+	for _, other := range []string{"https://bad.example", "sub.sub.app.lhr.life", "evil.app.lhr.life.example.org", "abc.trycloudflare.com", "invalid"} {
+		if runAddress([]byte(`{"data":{"address":"`+other+`"}}`)) != "" {
+			t.Fatal("unexpected route")
+		}
+	}
+}
+
+func TestGuestOrigins(t *testing.T) {
+	for _, c := range []struct {
+		origin, suffix string
+		valid          bool
+	}{
+		{"", "", true}, {"null", "/file", true}, {"null", "", false}, {"", "/file", false},
+		{"https://unknown.example", "/file", false}, {"https://unknown.example", "", false},
+		{"null", "/bad", false},
+	} {
+		r := httptest.NewRequest("GET", "https://example.test/room/abc"+c.suffix, nil)
+		if c.origin != "" {
+			r.Header.Set("Origin", c.origin)
+		}
+		if allowedRoomRequest(r, "/room/abc") != c.valid {
+			t.Errorf("origin %q suffix %q", c.origin, c.suffix)
+		}
+	}
+}

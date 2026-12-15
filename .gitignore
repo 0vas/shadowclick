@@ -1,0 +1,19 @@
+node_modules/
+dist/
+release/
+test-results/
+playwright-report/
+.DS_Store
+*.log
+.env*
+web-dist/
+build/shadow-relay*
+build/cloudflared*
+build/shadow-spaces
+build/guest.wasm
+# macOS distribution and encrypted import packages
+*.p12
+*.p8
+*.keychain*
+sealed.json
+*.mobileprovision

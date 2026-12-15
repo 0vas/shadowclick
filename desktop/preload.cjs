@@ -1,0 +1,56 @@
+const { contextBridge, ipcRenderer } = require('electron')
+
+contextBridge.exposeInMainWorld('desktop', {
+  platform: process.platform,
+  permissions: () => ipcRenderer.invoke('permissions'),
+  requestPermissions: () => ipcRenderer.invoke('requestPermissions'),
+  restart: () => ipcRenderer.invoke('restart'),
+  openSettings: (kind) => ipcRenderer.invoke('openSettings', kind),
+  onSpaceChanged(callback) {
+    const listen = () => callback()
+    ipcRenderer.on('spaceChanged', listen)
+    return () => ipcRenderer.removeListener('spaceChanged', listen)
+  },
+  sources: (scope) => ipcRenderer.invoke('sources', scope),
+  pair: () => ipcRenderer.invoke('pair'),
+  extension: () => ipcRenderer.invoke('extension'),
+  openRoom: (host, key) => ipcRenderer.invoke('openRoom', host, key),
+  onPacket: (callback) => {
+    const listen = (_, msg) => callback(msg)
+    ipcRenderer.on('packet', listen)
+    return () => ipcRenderer.removeListener('packet', listen)
+  },
+  sendPacket: (id, data) => ipcRenderer.invoke('sendPacket', id, data),
+  dial: (link) => ipcRenderer.invoke('dial', link),
+  joinRoom: (invitation) => ipcRenderer.invoke('joinRoom', invitation),
+  copy: (invitation) => ipcRenderer.invoke('copy', invitation),
+  onInvite: (callback) => {
+    let active = true
+    const check = async () => {
+      const url = await ipcRenderer.invoke('takeInvite')
+      if (active && url) callback(url)
+    }
+    ipcRenderer.on('invitation', check)
+    void check()
+    return () => {
+      active = false
+      ipcRenderer.removeListener('invitation', check)
+    }
+  },
+  pin: (enabled) => ipcRenderer.invoke('pin', enabled),
+  minimize: () => ipcRenderer.invoke('minimize'),
+  close: () => ipcRenderer.invoke('close'),
+  prepare: (target) => ipcRenderer.invoke('prepare', target),
+  start: () => ipcRenderer.invoke('start'),
+  pause: () => ipcRenderer.invoke('pause'),
+  ticket: () => ipcRenderer.invoke('ticket'),
+  click: (ticket) => ipcRenderer.invoke('click', ticket),
+  cancelOpen: () => ipcRenderer.invoke('cancelOpen'),
+  stop: () => ipcRenderer.invoke('stop'),
+  present: () => ipcRenderer.invoke('present'),
+  onStop(callback) {
+    const listener = () => callback()
+    ipcRenderer.on('stopped', listener)
+    return () => ipcRenderer.removeListener('stopped', listener)
+  },
+})

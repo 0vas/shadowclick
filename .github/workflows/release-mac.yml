@@ -1,0 +1,118 @@
+name: ShadowClick macOS
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == '0vas/shadowclick' && github.event.created && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+      - id: version
+        run: |
+          git merge-base --is-ancestor HEAD origin/codex/desktop
+          version=$(node scripts/mac-version.cjs "$GITHUB_REF_NAME")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: relay/go.mod
+          cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npx --no-install tsc --noEmit && npx --no-install vite build
+      - working-directory: relay
+        run: go test -race ./... && go vet ./...
+
+  sign:
+    needs: build
+    outputs:
+      sha: ${{ steps.verify.outputs.sha }}
+    runs-on: macos-26-intel
+    timeout-minutes: 70
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: relay/go.mod
+          cache: false
+      - name: Compile universal app
+        id: bundle
+        run: |
+          npm ci --ignore-scripts
+          npm run package:mac
+          bash scripts/mac-dmg.sh "$RUNNER_TEMP/dmg-tool" --prepare
+          zip="release/ShadowClick-$VERSION-universal.zip"
+          sha=$(shasum -a 256 "$zip" | cut -d' ' -f1)
+          bash scripts/notarize-mac.sh "$zip" "$sha" "$VERSION" --check-input
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - name: Sign and notarize app and DMG
+        env:
+          INPUT_SHA: ${{ steps.bundle.outputs.sha }}
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: bash scripts/notarize-mac.sh "release/ShadowClick-$VERSION-universal.zip" "$INPUT_SHA" "$VERSION" release
+      - name: Test installation and Launch Services
+        id: verify
+        run: |
+          dmg="release/ShadowClick-$VERSION-universal.dmg"
+          bash scripts/verify-install.sh "$dmg" "$VERSION"
+          echo "sha=$(shasum -a 256 "$dmg" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          shasum -a 256 "$dmg" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: release/ShadowClick-${{ needs.build.outputs.version }}-universal.dmg
+          archive: false
+          if-no-files-found: error
+
+  publish:
+    needs: [build, sign]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: ShadowClick-${{ needs.build.outputs.version }}-universal.dmg
+          digest-mismatch: error
+      - name: Publicar el DMG verificado y su SHA-256
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+          EXPECTED_SHA: ${{ needs.sign.outputs.sha }}
+        run: |
+          dmg="ShadowClick-$VERSION-universal.dmg"
+          printf '%s  %s\n' "$EXPECTED_SHA" "$dmg" > "$dmg.sha256"
+          sha256sum -c "$dmg.sha256"
+          gh release create "$GITHUB_REF_NAME" "$dmg" "$dmg.sha256" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "ShadowClick $VERSION para macOS" \
+            --notes "Para Apple Silicon e Intel. Descarga el DMG directamente en Safari. Arrastra ShadowClick a Aplicaciones, expulsa el disco y abre la app desde Aplicaciones. Para invitar a otros usuarios, comparte el enlace de descarga."
