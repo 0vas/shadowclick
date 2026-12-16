@@ -45,24 +45,36 @@
         <a href="#quickstart">Inicio rápido</a>
       </nav>
       <div class="tools">
-        <label class="theme" title="Tema de la guía">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <g class="system">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" />
-            </g>
-            <g class="light">
+        <button
+          class="theme"
+          id="theme"
+          title="Tema de la guía"
+          aria-label="Tema de la guía"
+          aria-haspopup="menu"
+          aria-controls="themes"
+          aria-expanded="false"
+        ></button>
+        <div id="themes" role="menu" aria-labelledby="theme" hidden>
+          <button role="menuitemradio" tabindex="-1" value="system" aria-checked="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="14" rx="2.5" />
+              <path d="M8 21h8m-4-3v3" /></svg
+            >Sistema
+          </button>
+          <button role="menuitemradio" tabindex="-1" value="light" aria-checked="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="4" />
-              <path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3" />
-            </g>
-            <path class="dark" d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z" />
-          </svg>
-          <select id="theme" aria-label="Tema de la guía">
-            <option value="system">Sistema</option>
-            <option value="light">Claro</option>
-            <option value="dark">Oscuro</option>
-          </select>
-        </label>
+              <path
+                d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+              /></svg
+            >Claro
+          </button>
+          <button role="menuitemradio" tabindex="-1" value="dark" aria-checked="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z" /></svg
+            >Oscuro
+          </button>
+        </div>
         <a hreflang="en" lang="en" href="../index.html" aria-label="English">EN</a>
       </div>
       <div id="menu" hidden>

@@ -1,7 +1,7 @@
 const $ = (s) => document.querySelector(s)
 const all = (s) => [...document.querySelectorAll(s)]
 const menu = $('#menu'),
-  trigger = $('header button')
+  trigger = $('header nav button')
 function showMenu(open) {
   menu.hidden = !open
   trigger.setAttribute('aria-expanded', String(open))
@@ -27,21 +27,71 @@ const controls = all('.advance button')
 const localeLink = $('a[hreflang]'),
   base = new URL(localeLink.href)
 const theme = $('#theme')
-theme.value = document.documentElement.dataset.theme
-function applyTheme() {
-  document.documentElement.dataset.theme = theme.value
+const themes = $('#themes')
+const choices = all('#themes button')
+function applyTheme(value) {
+  document.documentElement.dataset.theme = value
+  for (const choice of choices) {
+    const checked = choice.value === value
+    choice.setAttribute('aria-checked', String(checked))
+    if (checked) theme.replaceChildren(choice.querySelector('svg').cloneNode(true))
+  }
   try {
-    localStorage.setItem('shadowclick-guide-theme', theme.value)
+    localStorage.setItem('shadowclick-guide-theme', value)
   } catch {}
   // Offline files may each get a separate storage area.
   if (location.protocol === 'file:') {
-    base.searchParams.set('theme', theme.value)
+    base.searchParams.set('theme', value)
     localeLink.href = base.href + location.hash
     if (location.search) history.replaceState(null, '', location.pathname + location.hash)
   }
 }
-theme.onchange = applyTheme
-applyTheme()
+function showThemes(open) {
+  themes.hidden = !open
+  theme.setAttribute('aria-expanded', String(open))
+  if (open) themes.querySelector('[aria-checked="true"]').focus({ preventScroll: true })
+}
+theme.onclick = () => showThemes(themes.hidden)
+theme.onkeydown = (event) => {
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault()
+    showThemes(true)
+  }
+}
+for (const choice of choices) {
+  choice.onclick = () => {
+    applyTheme(choice.value)
+    showThemes(false)
+    theme.focus()
+  }
+}
+themes.onkeydown = (event) => {
+  if (event.key === 'Escape' || (event.key === 'Tab' && event.shiftKey)) {
+    event.preventDefault()
+    showThemes(false)
+    theme.focus()
+    return
+  }
+  const index = choices.indexOf(event.target)
+  const count = choices.length
+  const next = {
+    Home: 0,
+    End: count - 1,
+    ArrowDown: (index + 1) % count,
+    ArrowUp: (index + count - 1) % count,
+  }[event.key]
+  if (next !== undefined) {
+    event.preventDefault()
+    choices[next].focus()
+  }
+}
+function dismissThemes(event) {
+  if (!themes.hidden && !themes.contains(event.target) && !theme.contains(event.target))
+    showThemes(false)
+}
+document.addEventListener('click', dismissThemes)
+document.addEventListener('focusin', dismissThemes)
+applyTheme(document.documentElement.dataset.theme)
 function reflect() {
   const i = steps.findIndex((d) => d.open)
   controls[0].disabled = i < 1
