@@ -2,9 +2,13 @@
 
 # ShadowClick
 
+**Download 0.8.6** &nbsp; [macOS · DMG](https://github.com/0vas/shadowclick/releases/download/v0.8.6/ShadowClick-0.8.6-universal.dmg) &nbsp; | &nbsp; [Windows · EXE](https://github.com/0vas/shadowclick/releases/download/v0.8.6/ShadowClick-0.8.6-windows-x64.exe) &nbsp; | &nbsp; [Linux · AppImage](https://github.com/0vas/shadowclick/releases/download/v0.8.6/ShadowClick-0.8.6-linux-x86_64.AppImage)
+
+[SHA-256 · GitHub Releases](https://github.com/0vas/shadowclick/releases/latest)
+
 **One deck, up to 16 speakers.** Let each presenter advance the slides from their own computer. The host chooses a target, checks each guest and can pause everyone with one button.
 
-**[Download for Mac](https://github.com/0vas/shadowclick/releases/latest) · [Visual guide](https://0vas.github.io/shadowclick/docs/) · [Español](README.es.md) · [Desktop source](https://github.com/0vas/shadowclick/tree/codex/desktop)**
+**[Visual guide](https://0vas.github.io/shadowclick/docs/) · [Español](README.es.md) · [Desktop source](https://github.com/0vas/shadowclick/tree/codex/desktop)**
 
 <p align="center">
   <img src="docs/assets/home-en.png" alt="Create or join a room in ShadowClick" width="30%">
@@ -20,7 +24,7 @@ ShadowClick sends clicks. Share the slide window through your video call so the 
 
 [Follow all six steps with screenshots →](https://0vas.github.io/shadowclick/docs/#quickstart)
 
-1. **Install on two computers.** Download the universal DMG directly in Safari, drag ShadowClick into Applications, eject the disk and launch the installed app. Both people can choose **Continue** to rehearse without screen or accessibility permissions.
+1. **Install on two computers.** Choose the download for each computer and follow the [installation guide](https://0vas.github.io/shadowclick/docs/#install). Both people can choose **Continue** to rehearse without screen or accessibility permissions.
 2. **Create a practice room.** The host selects **Create room → Tab → Practice**. Choose **Local network** on the same LAN or **Internet · Automatic** across networks. Press **Create room**.
 3. **Invite a speaker.** Use **WhatsApp** or copy the full invitation. The guest opens it on their computer or pastes it into **Join a room → Room code**, enters a name and selects **Join**.
 4. **Compare all six digits out loud.** If they match, the host selects the check mark next to that guest. Lock the room when everyone arrives. Press **Start presentation** and bring the slides to the front.
@@ -29,8 +33,8 @@ ShadowClick sends clicks. Share the slide window through your video call so the 
 | Platform | Where to get it | Notes |
 | --- | --- | --- |
 | macOS | [Verified DMG and SHA-256](https://github.com/0vas/shadowclick/releases/latest) | Apple Silicon and Intel. Share the download link to avoid messaging app restrictions on downloaded binaries. |
-| Windows | [Desktop workflow artifacts](https://github.com/0vas/shadowclick/actions/workflows/desktop.yml) | Sign in to GitHub and extract the EXE. This preview is unsigned. |
-| Linux | [Desktop workflow artifacts](https://github.com/0vas/shadowclick/actions/workflows/desktop.yml) | Extract the AppImage. External clicks require X11, libX11 and libXtst. On Wayland use Tab or join as a guest. |
+| Windows | [Windows installer](https://github.com/0vas/shadowclick/releases/download/v0.8.6/ShadowClick-0.8.6-windows-x64.exe) | Run the x64 EXE. This preview is unsigned. |
+| Linux | [Linux x86_64](https://github.com/0vas/shadowclick/releases/download/v0.8.6/ShadowClick-0.8.6-linux-x86_64.AppImage) | Mark the AppImage executable and open it. External clicks require X11, libX11 and libXtst. On Wayland use Tab or join as a guest. |
 
 ## Pick the right target
 
@@ -88,4 +92,4 @@ npm start
 
 Run `npm run test:e2e` in a graphical session with Chromium available and TCP 7443 free. Run `npm run build` followed by `node scripts/guide-shots.cjs` to refresh the guide images on macOS.
 
-Version tags trigger the desktop builds and a separate Mac workflow that signs, notarizes and tests the installed app before publishing the DMG and checksum. [Tests and release instructions in Spanish](https://github.com/0vas/shadowclick/blob/codex/desktop/DEVELOPMENT.md)
+Version tags build all three installers. The release workflow signs and notarizes the Mac app, tests the installed copy and publishes all three downloads with their checksums. [Tests and release instructions in Spanish](https://github.com/0vas/shadowclick/blob/codex/desktop/DEVELOPMENT.md)
