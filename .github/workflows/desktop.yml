@@ -88,9 +88,7 @@ jobs:
       - name: Windows · join Linux over the Internet
         if: runner.os == 'Windows'
         shell: pwsh
-        env:
-          SC_RUNNER: ${{ runner.environment }}
-        timeout-minutes: 7
+        timeout-minutes: 4
         run: |
           $installer = Get-Item "release/ShadowClick Setup $(node -p "require('./package.json').version").exe"
           $installDir = Join-Path $env:RUNNER_TEMP 'ShadowClickTest'
@@ -98,12 +96,10 @@ jobs:
           if ($result.ExitCode -ne 0) { throw "NSIS failed with exit code $($result.ExitCode)" }
           $binary = Join-Path $installDir 'ShadowClick.exe'
           if (!(Test-Path $binary)) { throw 'ShadowClick.exe was not installed' }
-          node scripts/wan/run.cjs "$binary"
+          "SC_BINARY=$binary" >> $env:GITHUB_ENV
       - name: Linux · host a protected presentation under X11
         if: runner.os == 'Linux'
-        env:
-          SC_RUNNER: ${{ runner.environment }}
-        timeout-minutes: 7
+        timeout-minutes: 4
         run: |
           set -euo pipefail
           sudo apt-get update -qq
@@ -111,8 +107,19 @@ jobs:
           image="$PWD/release/ShadowClick-$(node -p "require('./package.json').version").AppImage"
           chmod +x "$image"
           (cd "$RUNNER_TEMP" && "$image" --appimage-extract > /dev/null)
-          export XDG_SESSION_TYPE=x11
-          xvfb-run -a -s '-screen 0 1440x900x24' bash -ec '
-            openbox >/dev/null 2>&1 &
-            node scripts/wan/run.cjs "$RUNNER_TEMP/squashfs-root/shadowclick"
-          '
+          export DISPLAY=:99
+          Xvfb "$DISPLAY" -screen 0 1440x900x24 -nolisten tcp > /dev/null 2>&1 &
+          for i in {1..50}; do
+            if xdotool getdisplaygeometry >/dev/null 2>&1; then break; fi
+            sleep 0.1
+          done
+          xdotool getdisplaygeometry
+          openbox >/dev/null 2>&1 &
+          echo "XDG_SESSION_TYPE=x11" >> "$GITHUB_ENV"
+          echo "DISPLAY=$DISPLAY" >> "$GITHUB_ENV"
+          echo "SC_BINARY=$RUNNER_TEMP/squashfs-root/shadowclick" >> "$GITHUB_ENV"
+      - name: Test public room and native click
+        uses: ./scripts/wan
+        env:
+          SC_RUNNER: ${{ runner.environment }}
+        timeout-minutes: 7

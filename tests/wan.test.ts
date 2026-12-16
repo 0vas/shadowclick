@@ -11,10 +11,11 @@ test('public route uses both packaged runners after local tests and excludes PRs
   assert.match(job.if, /github.event_name == 'push'/)
   assert.match(job.if, /0vas\/shadowclick/)
   assert.doesNotMatch(JSON.stringify(job), /secrets\.|continue-on-error/)
+  assert.equal(job.steps.at(-1).uses, './scripts/wan')
+  const action = req('js-yaml').load(readFileSync('scripts/wan/action.yml', 'utf8'))
+  assert.deepEqual(action.runs, { using: 'node24', main: 'run.cjs' })
   for (const os of ['Linux', 'Windows'])
-    assert.ok(
-      job.steps.some((s: any) => s.if?.includes(os) && s.run?.includes('scripts/wan/run.cjs')),
-    )
+    assert.ok(job.steps.some((s: any) => s.if?.includes(os) && s.run?.includes('SC_BINARY=')))
 })
 test('the invitation is sealed to an ephemeral recipient and the receipt is bound to six digits', () => {
   const { identity, seal, receipt } = req('../scripts/wan/privacy.cjs')

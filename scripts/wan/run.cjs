@@ -149,8 +149,12 @@ async function run() {
     process.env.GITHUB_REPOSITORY === '0vas/shadowclick' &&
       process.env.GITHUB_EVENT_NAME === 'push',
   )
+  assert(
+    process.env.SC_BINARY && process.env.ACTIONS_RUNTIME_TOKEN && process.env.ACTIONS_RESULTS_URL,
+  )
+  progress('Starting the packaged application')
   const p = await launch({
-    executablePath: process.argv[2],
+    executablePath: process.env.SC_BINARY,
     args: ['--shadowclick-language=es', '--user-data-dir=' + join(dir, 'app')],
   })
   await press(p, 'Continuar')

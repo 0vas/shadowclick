@@ -1,0 +1,5 @@
+name: ShadowClick Internet session
+description: Exercise the installed Windows and Linux binaries on separate hosted runners
+runs:
+  using: node24
+  main: run.cjs
