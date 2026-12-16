@@ -8,8 +8,11 @@ import {
   Check,
   ShieldCheck,
   MousePointer2,
-  LockKeyhole,
+  Globe,
+  Network,
 } from 'lucide-react'
+import { Choice } from './choice'
+
 const desktop = window.desktop!
 export function Permissions({ done }: { done: () => void }) {
   const t = useTranslation()
@@ -187,25 +190,24 @@ export function RoomSetup({
       <h1>{t('Crear sala')}</h1>
       <p>{t('Invita a tus ponentes y elige qué compartir desde la sala.')}</p>
       <div className="network">
-        <LockKeyhole />
-        <b>{t('Conexión')}</b>
-        <select
-          aria-label={t('Conexión')}
+        <Choice
+          label={t('Conexión')}
           disabled={busy}
           value={ip}
-          onChange={(e) => {
-            address(e.target.value)
+          options={[
+            { value: 'internet', text: t('Internet · Automática'), icon: Globe },
+            ...lan.map((host) => ({
+              value: host,
+              text: t('Red local ·') + ' ' + host,
+              icon: Network,
+            })),
+            ...(!lan.length ? [{ value: '127.0.0.1', text: t('Este equipo'), icon: Monitor }] : []),
+          ]}
+          onChange={(next) => {
+            address(next)
             clear()
           }}
-        >
-          <option value="internet">{t('Internet · Automática')}</option>
-          {lan.map((host) => (
-            <option key={host} value={host}>
-              {t('Red local ·')} {host}
-            </option>
-          ))}
-          {!lan.length && <option value="127.0.0.1">{t('Este equipo')}</option>}
-        </select>
+        />
       </div>
       <p className="networkHint" aria-live="polite">
         {ip === 'internet'

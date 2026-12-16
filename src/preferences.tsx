@@ -1,6 +1,7 @@
 import { useState, useEffect, useLayoutEffect } from 'react'
-import { Languages, Sun, Moon, Monitor, Palette } from 'lucide-react'
+import { Languages, Sun, Moon, Monitor } from 'lucide-react'
 import { translator, type Language, useTranslation } from './i18n'
+import { Choice } from './choice'
 
 const languages = ['system', 'en', 'es'] as const
 const themes = ['system', 'light', 'dark'] as const
@@ -59,44 +60,26 @@ export function Preferences({
     light: t('Claro'),
     dark: t('Oscuro'),
   }
-  const icons = { system: Monitor, light: Sun, dark: Moon }
+  const icons = { system: Monitor, light: Sun, dark: Moon, es: Languages, en: Languages }
   return (
     <div className="preferences">
-      <fieldset>
-        <legend>
-          <Languages />
-          {t('Idioma')}
-        </legend>
-        <div>
-          {languages.map((v) => (
-            <button
-              key={v}
-              lang={v === 'system' ? undefined : v}
-              aria-pressed={language === v}
-              onClick={() => setLanguage(v)}
-            >
-              {names[v]}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend>
-          <Palette />
-          {t('Tema')}
-        </legend>
-        <div>
-          {themes.map((v) => {
-            const Icon = icons[v]
-            return (
-              <button key={v} aria-pressed={theme === v} onClick={() => setTheme(v)}>
-                <Icon />
-                {names[v]}
-              </button>
-            )
-          })}
-        </div>
-      </fieldset>
+      <Choice
+        label={t('Idioma')}
+        options={languages.map((value) => ({
+          value,
+          text: names[value],
+          icon: icons[value],
+          lang: value === 'system' ? undefined : value,
+        }))}
+        value={language}
+        onChange={setLanguage}
+      />
+      <Choice
+        label={t('Tema')}
+        options={themes.map((value) => ({ value, text: names[value], icon: icons[value] }))}
+        value={theme}
+        onChange={setTheme}
+      />
     </div>
   )
 }

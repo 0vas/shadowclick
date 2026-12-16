@@ -126,3 +126,28 @@ test('native jobs exercise the installed app before uploading Windows and Linux 
   }
   assert.doesNotMatch(JSON.stringify(req('../package.json').build), /"extension"/)
 })
+
+test('both repository landing pages point to the project policies, guide, and desktop source', () => {
+  for (const file of ['README.md', 'README.es.md']) {
+    const readme = readFileSync(file, 'utf8')
+    assert.match(readme, /img\.shields\.io/)
+    assert.match(readme, /github\.com\/0vas\/shadowclick\/tree\/codex\/desktop/)
+    assert.match(readme, /0vas\.github\.io\/shadowclick\/docs\//)
+    for (const name of [
+      'LICENSE',
+      'CONTRIBUTING.md',
+      'SECURITY.md',
+      'CODE_OF_CONDUCT.md',
+      'PRIVACY.md',
+    ]) {
+      assert.ok(readme.includes(name))
+      assert.ok(statSync(name).size > 200)
+    }
+  }
+  assert.match(readFileSync('LICENSE', 'utf8'), /MIT License/)
+  assert.equal(req('../package.json').license, 'MIT')
+  assert.match(
+    readFileSync('SECURITY.md', 'utf8'),
+    /github.com\/0vas\/shadowclick\/security\/advisories\/new/,
+  )
+})

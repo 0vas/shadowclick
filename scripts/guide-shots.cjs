@@ -27,7 +27,7 @@ async function capture(locale) {
         el.textContent = 'https://…/join/#••••'
       for (const el of document.querySelectorAll('.number,.digits')) el.textContent = '314159'
       for (const el of document.querySelectorAll('input#invite')) el.value = 'https://…/join/#••••'
-      for (const el of document.querySelectorAll('select option'))
+      for (const el of document.querySelectorAll('.network option span'))
         el.textContent = el.textContent.replace(/\d+\.\d+\.\d+\.\d+/g, '192.0.2.1')
     })
     await p.screenshot({ path: dir + name + '-' + locale + '.png', animations: 'disabled' })
@@ -109,8 +109,11 @@ async function capture(locale) {
     await shot(guest, 'compact')
     await press(guest, text('Expand remote', 'Expandir mando'))
     await press(guest, text('Settings', 'Preferencias'))
-    await press(guest, text('Dark', 'Oscuro'))
+    const theme = guest.getByLabel(text('Theme', 'Tema'))
+    await theme.selectOption('dark')
+    await theme.click()
     await shot(guest, 'settings')
+    await guest.keyboard.press('Escape')
     await press(guest, text('Done', 'Listo'))
     await shot(guest, 'dark')
     await press(host, text('Close room', 'Cerrar sala'))

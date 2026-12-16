@@ -1267,7 +1267,6 @@ header .pin[aria-pressed='true'] {
 .pickerTitle,
 .pickerFooter,
 .modes,
-.network,
 .permission {
   display: flex;
   gap: 10px;
@@ -1380,27 +1379,6 @@ header .pin[aria-pressed='true'] {
 .pickerBody input:not([type='checkbox']) {
   margin: 3px 0;
   min-height: 31px;
-}
-.network {
-  padding: 10px 0;
-  border-bottom: 1px solid var(--edge);
-  font-size: 12px;
-}
-.network svg {
-  width: 14px;
-  color: var(--accent);
-}
-.network select {
-  margin-left: auto;
-  padding: 5px 8px;
-  background: var(--base);
-  border: 1px solid var(--edge);
-  border-radius: 6px;
-  color: var(--ink);
-  font: inherit;
-}
-.network input {
-  width: 124px;
 }
 .pickerFooter {
   padding-top: 12px;
@@ -1588,14 +1566,6 @@ header .pin[aria-pressed='true'] {
   margin: 4px 0;
   line-height: 1.25;
 }
-.network {
-  padding: 5px 0;
-  gap: 5px;
-  border: 0;
-}
-.network select {
-  max-width: 202px;
-}
 .networkHint {
   color: var(--sub);
 }
@@ -1685,43 +1655,117 @@ header .pin[aria-pressed='true'] {
 .preferences {
   width: 248px;
   max-width: 100%;
+  display: grid;
+  gap: 22px;
+  margin: 20px 0 34px;
 }
-.preferences fieldset {
-  margin: 18px 0;
-  border: 0;
-  padding: 0;
-  min-width: 0;
+.choice {
+  display: grid;
+  gap: 5px;
+  color: var(--ink);
+  font-weight: 740;
 }
-.preferences legend {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-weight: 700;
-  margin-bottom: 8px;
-  padding: 0;
+.choiceField {
+  position: relative;
 }
-.preferences legend svg {
+.choiceField > svg {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 11px;
   color: var(--accent);
+  pointer-events: none;
 }
-.preferences fieldset div {
-  display: flex;
-  padding: 3px;
-  gap: 2px;
-  background: var(--well);
+.choice svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+.choice select,
+.choice select::picker(select) {
+  appearance: base-select;
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  font: inherit;
+  font-weight: 590;
+}
+.choice select {
+  width: 100%;
+  min-height: 38px;
+  background: var(--face);
   border-radius: 10px;
+  padding: 8px 12px 8px 37px;
+  cursor: pointer;
+  align-items: center;
 }
-.preferences button {
-  flex: 1;
-  flex-direction: column;
-  padding: 9px 0;
-  gap: 4px;
-  font-size: 12px;
-  border-radius: 8px;
+.choice select:disabled {
+  opacity: 0.55;
+  cursor: default;
 }
-.preferences button[aria-pressed='true'] {
+.choice select:is(:hover, :focus-visible, :open):enabled {
+  border-color: var(--accent);
+  outline: none;
+}
+.choice select::picker-icon {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: solid var(--accent);
+  border-width: 0 1.8px 1.8px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.choice select:open::picker-icon {
+  transform: translateY(2px) rotate(225deg);
+}
+.choice select::picker(select) {
   background: var(--base);
+  border-radius: 15px;
+  box-shadow:
+    0 10px 28px #12062335,
+    0 2px 5px #12062314;
+  padding: 5px;
+  position-try-order: normal;
+  margin-block: 5px;
+  max-height: 121px;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.choice option {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 0 10px;
+  min-height: 35px;
+  font: inherit;
+  color: var(--ink);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.choice option + option {
+  margin-top: 2px;
+}
+.choice option::checkmark {
+  display: none;
+}
+.choice option .tick {
+  margin-left: auto;
+  stroke-width: 2.6;
+  visibility: hidden;
+}
+.choice option:hover {
+  background: color-mix(in srgb, var(--accent) 7%, var(--base));
+}
+.choice option:focus-visible:not(:checked) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.choice option:checked {
   color: var(--accent);
-  box-shadow: 0 1px 4px #0002;
+  background: color-mix(in srgb, var(--accent) 13%, var(--base));
+  font-weight: 740;
+}
+.choice option:checked .tick {
+  visibility: visible;
 }
 .invite code {
   flex: 1;
@@ -1782,10 +1826,6 @@ header .pin[aria-pressed='true'] {
   margin-top: 13px;
   padding: 0;
 }
-.roomSetup .network svg {
-  display: none;
-}
-.roomSetup .network select,
 .roomSetup .passwordRow input {
   width: 100%;
   max-width: none;
@@ -1797,6 +1837,9 @@ header .pin[aria-pressed='true'] {
   padding: 7px 10px;
   background-color: var(--face);
   color: var(--ink);
+}
+.network:has(select:open) + .networkHint {
+  visibility: hidden;
 }
 .roomSetup .networkHint,
 .setupNote p {

@@ -36,7 +36,19 @@ async function smoke(executablePath) {
       )
       assert(count > 0, 'No display available for sharing')
     }
-    await press(host, 'Crear sala')
+    await press(host, 'Preferencias')
+    for (const name of ['Idioma', 'Tema', 'Conexión']) {
+      if (name === 'Conexión') {
+        await press(host, 'Listo')
+        await press(host, 'Crear sala')
+      }
+      const picker = host.getByRole('combobox', { name, exact: true })
+      await expect(picker).toHaveCSS('appearance', 'base-select')
+      await picker.click()
+      await expect(picker.locator('option:checked .tick')).toBeVisible()
+      await host.keyboard.press('Escape')
+      await expect(picker).toBeFocused()
+    }
     if (!process.env.TEST_TUNNEL) await host.getByLabel('Conexión').selectOption({ index: 1 })
     const secret = require('node:crypto').randomUUID()
     await host.getByLabel('Contraseña').fill(secret)
