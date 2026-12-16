@@ -83,6 +83,10 @@ Internet mode tries Cloudflare, then localhost.run during setup. Tunnel operator
 
 [Architecture and trust boundaries](https://0vas.github.io/shadowclick/docs/#architecture) · [Private invitations](https://0vas.github.io/shadowclick/docs/#share)
 
+The guide’s theme control next to the language switch offers **System**, **Light** and **Dark**. Your browser remembers this setting independently of the desktop app.
+
+[GitHub Actions tests the public connection](https://github.com/0vas/shadowclick/actions?query=branch%3Acodex%2Fdesktop) before each release. A Windows remote sends one click to a protected Linux room. The test checks that a separate presentation window advances from slide 1 to slide 2.
+
 ## Build from source
 
 The default branch serves GitHub Pages. Use the desktop branch for development with Node.js 22.12+ and Go 1.26+.

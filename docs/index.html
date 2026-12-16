@@ -9,6 +9,20 @@
       rel="icon"
       href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij4KPHJlY3QgeD0iMyIgeT0iMyIgd2lkdGg9IjEyMiIgaGVpZ2h0PSIxMjIiIHJ4PSIyOSIgZmlsbD0iIzY4MjhkOSIvPgo8cGF0aCBkPSJNMTggNjVRMjIgMTggNjQgMThUMTEwIDY1TDEwMiA5OSA2NSAxMTUgMjggOTlaIiBmaWxsPSIjMTcxMTI3Ii8+CjxwYXRoIGQ9Ik0xOCA1MlE3NSAzMiAxMTEgNTBMMTExIDYzUTcxIDUwIDE4IDY4WiIgZmlsbD0iI2E1N2FmZiIvPgo8cGF0aCBkPSJNNTUgMzdMNzggNDcgNjYgNTEgNjIgNjFaIiBmaWxsPSIjZmFmM2U5Ii8+CjxwYXRoIGQ9Ik0zMSA2OUw1OSA3OVEzOSA4OSAzMSA2OU03MSA3OUw5NyA2N1E5MyA4NSA3MSA3OSIgZmlsbD0iI2ZhZjNlOSIvPgo8cGF0aCBkPSJNMTkgODBMNjYgOTkgMTA4IDc5IDEwNSA5NyA2MyAxMTQgMjUgMTAwWiIgZmlsbD0iIzQ3MjQ4YSIvPgo8cGF0aCBkPSJNNDYgMTA3UTkyIDkyIDEwNiA3N0wxMDkgODZRODMgMTA0IDU1IDExMVoiIGZpbGw9IiNhNzc5ZmYiLz4KPC9zdmc+Cg=="
     />
+    <script>
+      // Set the palette before the first paint, even in the offline guide.
+      ;(() => {
+        const root = document.documentElement
+        let choice
+        try {
+          choice = localStorage.getItem('shadowclick-guide-theme')
+        } catch {}
+        if (location.protocol === 'file:') {
+          choice = new URLSearchParams(location.search).get('theme') || choice
+        }
+        root.dataset.theme = ['light', 'dark'].includes(choice) ? choice : 'system'
+      })()
+    </script>
     <style>
 @font-face {
   font-family: Archivo;
@@ -27,6 +41,7 @@
   font-display: swap;
 }
 :root {
+  color-scheme: light;
   --paper: #faf3e9;
   --ink: #211335;
   --text: #483954;
@@ -41,6 +56,30 @@
   --art: min(100vw, 144svh);
   --line: color-mix(in srgb, var(--purple) 53%, transparent);
   scroll-padding-top: var(--bar);
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #151020;
+  --ink: #fff7ef;
+  --text: #dfd4eb;
+  --purple: #c5a4ff;
+  --well: #2a203c;
+  --rule: #604d78;
+  --wash: #36274b;
+  --cover: #391684;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --paper: #151020;
+    --ink: #fff7ef;
+    --text: #dfd4eb;
+    --purple: #c5a4ff;
+    --well: #2a203c;
+    --rule: #604d78;
+    --wash: #36274b;
+    --cover: #391684;
+  }
 }
 * {
   box-sizing: border-box;
@@ -92,8 +131,57 @@ button {
 }
 header,
 .poster {
-  color: var(--paper);
-  background: var(--purple);
+  color: #faf3e9;
+  background: var(--cover, var(--purple));
+}
+.poster {
+  --paper: #faf3e9;
+  --purple: var(--cover, #6423d4);
+}
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.theme {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #faf3e97f;
+  border-radius: 50%;
+}
+.theme svg {
+  width: 22px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+}
+.theme svg > * {
+  display: none;
+}
+[data-theme='system'] .theme .system,
+[data-theme='dark'] .theme .dark,
+[data-theme='light'] .theme .light {
+  display: block;
+}
+.theme select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+.theme:focus-within {
+  outline: 3px solid #e7914c;
+  outline-offset: 2px;
+}
+.theme:hover,
+header a[hreflang]:hover {
+  background: #fff2;
 }
 header {
   position: sticky;
@@ -101,7 +189,7 @@ header {
   z-index: 6;
   display: grid;
   height: var(--bar);
-  grid-template-columns: var(--side) 1fr var(--side);
+  grid-template-columns: max(110px, var(--side)) 1fr max(110px, var(--side));
   place-items: center;
   border-bottom: 1px solid #faf3e98c;
 }
@@ -643,12 +731,6 @@ small {
 .gallery img {
   width: min(44%, 260px);
 }
-.diagram img {
-  width: 100%;
-  height: auto;
-  display: block;
-  margin: 24px 0;
-}
 kbd,
 code {
   font-size: 0.9em;
@@ -681,54 +763,188 @@ pre code {
   padding: 0;
   margin-bottom: 10px;
 }
+
 .compare label {
   cursor: pointer;
-  margin-right: 14px;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 5px 0;
-  font-size: 16px;
+  gap: 8px;
+  margin: 0 4px 0 0;
+  padding: 7px clamp(10px, 1.5vw, 20px);
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 30px;
 }
 .compare input {
-  accent-color: #6828d9;
-  width: 16px;
-  height: 16px;
   margin: 0;
+  width: 15px;
+  height: 15px;
+  accent-color: var(--purple);
 }
 .compare label:has(:checked) {
+  background: var(--well);
+  border-color: var(--purple);
   color: var(--purple);
-  font-weight: 700;
 }
 .compare:has([value='online']:checked) .lan,
 .compare:has([value='lan']:checked) .online {
   display: none;
 }
 .path {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  color: var(--purple);
-  margin: 14px 0 16px;
-  flex-wrap: wrap;
-  font-size: 15px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  text-align: center;
+  margin: 18px 0;
+  padding: 23px 0 16px;
+  background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--purple) 12%, transparent) 1px,
+      transparent 1.2px
+    )
+    center / 14px 14px var(--well);
+  border-radius: 12px;
 }
-.path b {
-  border-radius: 8px;
-  padding: 6px 13px;
-  background: var(--well);
+.hop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  color: var(--purple);
+  line-height: 1.3;
+}
+.hop svg {
+  width: min(70%, 78px);
+  height: 59px;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.hop:not(:first-child)::before,
+.hop:not(:first-child)::after {
+  content: '';
+  position: absolute;
+  top: 29px;
+  left: -25%;
+  width: 50%;
+  border-top: 2px dashed;
+}
+.hop:not(:first-child)::after {
+  width: 8px;
+  height: 8px;
+  top: 25px;
+  left: calc(25% - 11px);
+  border-top-style: solid;
+  border-right: 2px solid;
+  transform: rotate(45deg);
+}
+.hop b {
+  margin: 8px 0 3px;
+  font-size: clamp(15px, 1.6vw, 19px);
+  color: var(--ink);
+}
+.hop small {
+  font-size: clamp(12px, 1.3vw, 14px);
+  color: var(--text);
+  padding: 0 4px;
+  text-wrap: balance;
+}
+.ack {
+  grid-column: 1/-1;
+  margin: 19px auto 0;
+  width: 67%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--purple);
+  font-size: 13px;
+  font-weight: 700;
+}
+.ack::before,
+.ack::after {
+  content: '';
+  flex: 1;
+  background: currentColor;
+  height: 10px;
+  clip-path: polygon(0 50%, 8px 0, 8px 43%, 100% 43%, 100% 57%, 8px 57%, 8px 100%);
+}
+.ack::after {
+  height: 1.5px;
+  clip-path: none;
+}
+.route details {
+  border-bottom: 1px solid var(--rule);
+}
+.route details p {
+  margin: 0 0 18px;
+  font-size: 16px;
+}
+.trace {
+  list-style: none;
+  counter-reset: stage;
+  padding: 0;
+  margin: 22px 0;
+}
+.trace li {
+  position: relative;
+  padding: 0 0 24px 54px;
+  counter-increment: stage;
+}
+.trace li:last-child {
+  padding-bottom: 0;
+}
+.trace li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 36px;
+  bottom: 0;
+  left: 17px;
+  border-left: 1px solid var(--rule);
+}
+.trace li::after {
+  content: counter(stage, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--purple);
+  border-radius: 50%;
+  color: var(--purple);
+  display: grid;
+  place-items: center;
+  font: bold 14px monospace;
+}
+.trace p {
+  margin-top: 5px;
+}
+@media (max-width: 560px) {
+  .hop svg {
+    height: 46px;
+  }
+  .hop:not(:first-child)::before {
+    left: -17%;
+    width: 34%;
+    top: 23px;
+  }
+  .hop:not(:first-child)::after {
+    left: calc(17% - 9px);
+    top: 19px;
+  }
+  .ack {
+    width: 92%;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .trace li {
+    padding-left: 46px;
+  }
 }
 .steps:not(:has([open])):before {
   background: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij4KPHJlY3QgeD0iMyIgeT0iMyIgd2lkdGg9IjEyMiIgaGVpZ2h0PSIxMjIiIHJ4PSIyOSIgZmlsbD0iIzY4MjhkOSIvPgo8cGF0aCBkPSJNMTggNjVRMjIgMTggNjQgMThUMTEwIDY1TDEwMiA5OSA2NSAxMTUgMjggOTlaIiBmaWxsPSIjMTcxMTI3Ii8+CjxwYXRoIGQ9Ik0xOCA1MlE3NSAzMiAxMTEgNTBMMTExIDYzUTcxIDUwIDE4IDY4WiIgZmlsbD0iI2E1N2FmZiIvPgo8cGF0aCBkPSJNNTUgMzdMNzggNDcgNjYgNTEgNjIgNjFaIiBmaWxsPSIjZmFmM2U5Ii8+CjxwYXRoIGQ9Ik0zMSA2OUw1OSA3OVEzOSA4OSAzMSA2OU03MSA3OUw5NyA2N1E5MyA4NSA3MSA3OSIgZmlsbD0iI2ZhZjNlOSIvPgo8cGF0aCBkPSJNMTkgODBMNjYgOTkgMTA4IDc5IDEwNSA5NyA2MyAxMTQgMjUgMTAwWiIgZmlsbD0iIzQ3MjQ4YSIvPgo8cGF0aCBkPSJNNDYgMTA3UTkyIDkyIDEwNiA3N0wxMDkgODZRODMgMTA0IDU1IDExMVoiIGZpbGw9IiNhNzc5ZmYiLz4KPC9zdmc+Cg==) center / 35% no-repeat var(--well);
-}
-@media (max-width: 560px) {
-  .path {
-    gap: 5px;
-    font-size: 13px;
-  }
-  .path b {
-    padding: 5px 7px;
-  }
 }
 .steps summary {
   gap: 9px;
@@ -841,7 +1057,7 @@ footer {
     font-size: 16px;
   }
   header {
-    grid-template-columns: 1fr 46px;
+    grid-template-columns: 1fr 79px;
     padding-inline: 9px 6px;
     gap: 4px;
   }
@@ -866,6 +1082,7 @@ footer {
   .tagline {
     display: none;
   }
+  .theme,
   header a[hreflang] {
     font-size: 13px;
     width: 34px;
@@ -994,9 +1211,6 @@ footer {
     font-size: 13px;
     padding: 9px;
   }
-  .path {
-    font-size: 13px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   [data-piece] {
@@ -1041,6 +1255,17 @@ footer {
   overflow: visible;
 }
 
+@media (max-width: 410px) {
+  header button {
+    font-size: 0;
+    gap: 0;
+    padding: 12px 5px;
+  }
+  header nav a {
+    font-size: clamp(12px, 3.5vw, 14px);
+  }
+}
+
 </style>
     
   </head>
@@ -1062,7 +1287,27 @@ footer {
         <a href="#install">Download ↓</a>
         <a href="#quickstart">Quickstart</a>
       </nav>
-      <a hreflang="es" lang="es" href="es/index.html" aria-label="Español">ES</a>
+      <div class="tools">
+        <label class="theme" title="Guide theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <g class="system">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" />
+            </g>
+            <g class="light">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3" />
+            </g>
+            <path class="dark" d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z" />
+          </svg>
+          <select id="theme" aria-label="Guide theme">
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+        <a hreflang="es" lang="es" href="es/index.html" aria-label="Español">ES</a>
+      </div>
       <div id="menu" hidden>
         <a href="#install"><span>01</span>Downloads</a
         ><a href="#quickstart"><span>02</span>Quickstart</a
@@ -1679,51 +1924,147 @@ footer {
           <section id="architecture">
             <h2>Architecture</h2>
             <p>
-              One host runs the room on their computer. Up to 15 guests can ask it to click. The
-              preview images, pointer location and screen contents stay on the host.
+              The computer showing the slides runs the room. Up to 15 speakers can request a click.
+              <strong>The screen and pointer stay on the host.</strong> Share the presentation
+              window in your video call so others can see it.
             </p>
-            <a class="diagram" href="assets/architecture-en.svg"
-              ><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDkwIDI2MCIgd2lkdGg9IjEwOTAiIGhlaWdodD0iMjYwIj48cmVjdCB3aWR0aD0iMTA5MCIgaGVpZ2h0PSIyNjAiIHJ4PSIyNCIgZmlsbD0iIzI0MTUzNiIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEyNSA4NykiPjxjaXJjbGUgcj0iNTEiIGZpbGw9IiM0NzI0N2UiLz48ZyBzdHJva2U9IiNlZGRiZmYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cmVjdCB4PSItMjgiIHk9Ii0yMiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjQwIiByeD0iNSIvPjxwYXRoIGQ9Ik0tMzUgMjVIMzVNLTctMTBMLTIgOSAzIDMgMTAgMFoiLz48L2c+PGcgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkhlbHZldGljYSwgQXJpYWwsIHNhbnMtc2VyaWYiPjx0ZXh0IHk9Ijk2IiBmb250LXNpemU9IjI2IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZhZjNlOSI+U3BlYWtlcjwvdGV4dD48dGV4dCB5PSIxMjkiIGZvbnQtc2l6ZT0iMjEiIGZpbGw9IiNkMmI4ZmYiPlJlbW90ZSDDlyAxNTwvdGV4dD48L2c+PC9nPjxwYXRoIGQ9Ik0yMDIgODdoMTI2bS0xMi0xMiAxMiAxMi0xMiAxMiIgc3Ryb2tlPSIjYzRhM2ZmIiBzdHJva2Utd2lkdGg9IjQiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQwNSA4NykiPjxjaXJjbGUgcj0iNTEiIGZpbGw9IiM0NzI0N2UiLz48ZyBzdHJva2U9IiNlZGRiZmYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cmVjdCB4PSItMjAiIHk9Ii02IiB3aWR0aD0iNDAiIGhlaWdodD0iMzIiIHJ4PSI1Ii8+PHBhdGggZD0iTS0xMy02Vi0xNEExMyAxMyAwIDAgMSAxMy0xNFYtNk0wIDdWMTQiLz48L2c+PGcgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkhlbHZldGljYSwgQXJpYWwsIHNhbnMtc2VyaWYiPjx0ZXh0IHk9Ijk2IiBmb250LXNpemU9IjI2IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZhZjNlOSI+RW5jcnlwdGVkIGxpbms8L3RleHQ+PHRleHQgeT0iMTI5IiBmb250LXNpemU9IjIxIiBmaWxsPSIjZDJiOGZmIj5JbnRlcm5ldCBvciBMQU48L3RleHQ+PC9nPjwvZz48cGF0aCBkPSJNNDgyIDg3aDEyNm0tMTItMTIgMTIgMTItMTIgMTIiIHN0cm9rZT0iI2M0YTNmZiIgc3Ryb2tlLXdpZHRoPSI0IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2ODUgODcpIj48Y2lyY2xlIHI9IjUxIiBmaWxsPSIjNDcyNDdlIi8+PGcgc3Ryb2tlPSIjZWRkYmZmIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTTAtMjggMjQtMThWMVEyNCAxOCAwIDI5US0yNCAxOC0yNCAxVi0xOFpNLTExIDAtMyA5IDEzLTkiLz48L2c+PGcgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkhlbHZldGljYSwgQXJpYWwsIHNhbnMtc2VyaWYiPjx0ZXh0IHk9Ijk2IiBmb250LXNpemU9IjI2IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZhZjNlOSI+SG9zdDwvdGV4dD48dGV4dCB5PSIxMjkiIGZvbnQtc2l6ZT0iMjEiIGZpbGw9IiNkMmI4ZmYiPlJvb20gKyBjaGVja3M8L3RleHQ+PC9nPjwvZz48cGF0aCBkPSJNNzYyIDg3aDEyNm0tMTItMTIgMTIgMTItMTIgMTIiIHN0cm9rZT0iI2M0YTNmZiIgc3Ryb2tlLXdpZHRoPSI0IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg5NjUgODcpIj48Y2lyY2xlIHI9IjUxIiBmaWxsPSIjNDcyNDdlIi8+PGcgc3Ryb2tlPSIjZWRkYmZmIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSI+PHJlY3QgeD0iLTMxIiB5PSItMjMiIHdpZHRoPSI2MiIgaGVpZ2h0PSI0MiIgcng9IjQiLz48cGF0aCBkPSJNMCAxOVYyOE0tMTUgMjhIMTVNLTctMTJWOUw5LTJaIi8+PC9nPjxnIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJIZWx2ZXRpY2EsIEFyaWFsLCBzYW5zLXNlcmlmIj48dGV4dCB5PSI5NiIgZm9udC1zaXplPSIyNiIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiNmYWYzZTkiPlNsaWRlczwvdGV4dD48dGV4dCB5PSIxMjkiIGZvbnQtc2l6ZT0iMjEiIGZpbGw9IiNkMmI4ZmYiPkxvY2FsIGNsaWNrPC90ZXh0PjwvZz48L2c+PC9zdmc+Cg==" alt="Speaker → Encrypted link → Host → Slides"
-            /></a>
-
             <fieldset class="compare">
-              <legend>Compare connections</legend>
-              <label><input type="radio" name="route" value="online" checked /> Internet</label>
-              <label><input type="radio" name="route" value="lan" /> Local network</label>
+              <legend>How does a click get there?</legend>
+              <label><input type="radio" name="route" value="online" checked />Internet</label>
+              <label><input type="radio" name="route" value="lan" />Local network</label>
               <div class="route online">
                 <div class="path">
-                  <b>Guest</b> → <b>WSS</b> → <b>Cloudflare / localhost.run</b> → <b>Host</b>
+                  <div class="hop">
+                    <svg aria-hidden="true" viewBox="0 0 80 64">
+                      <rect x="10" y="10" width="60" height="38" rx="4" />
+                      <path d="M4 54h72l-5 5H9ZM19 20h9m-4-5v10m8-2 23 8-9 4 6 7-5 4-6-8-5 6Z" />
+                      <path d="M52 19h9m-5 5h5" opacity=".5" /></svg
+                    ><b>Guest</b><small>Sends a click</small>
+                  </div>
+                  <div class="hop">
+                    <svg aria-hidden="true" viewBox="0 0 80 64">
+                      <path d="M24 49h-3a13 13 0 1 1 1-26 19 19 0 0 1 37 2 12 12 0 1 1 0 24h-3" />
+                      <rect x="29" y="38" width="22" height="19" rx="4" />
+                      <path d="M34 38v-5a6 6 0 0 1 12 0v5m-6 8v4" /></svg
+                    ><b>Tunnel</b><small>Cloudflare / localhost.run</small>
+                  </div>
+                  <div class="hop">
+                    <svg aria-hidden="true" viewBox="0 0 80 64">
+                      <rect x="7" y="8" width="66" height="43" rx="4" />
+                      <path
+                        d="M7 18h66M34 51l-2 7m14-7 2 7m-23 0h30M14 13h.1m5 0h.1m5 0h.1M16 27h14m-14 6h9m-9 6h6"
+                      />
+                      <path
+                        d="m32 44 13-15 6 7 6-5 9 13Z"
+                        fill="currentColor"
+                        fill-opacity=".2"
+                      /></svg
+                    ><b>Host</b><small>Checks and clicks</small>
+                  </div>
+                  <span class="ack">Host acknowledgement</span>
                 </div>
                 <p>
-                  The Go server opens a temporary Cloudflare tunnel, trying localhost.run if setup
-                  fails. The apps establish an inner TLS 1.3 connection over WebSocket, check the
-                  host certificate fingerprint and prove possession of the room secret with
-                  HMAC-SHA-256. The provider sees connection metadata. Free tunnels can fail or
-                  disconnect.
+                  <strong>On different networks.</strong> The host opens an outbound Cloudflare
+                  tunnel. If setup fails, it tries localhost.run. Guests connect to the public
+                  tunnel address. Neither side needs to open a router port.
                 </p>
+                <details>
+                  <summary>How this connection is protected</summary>
+                  <p>
+                    Inside the secure WebSocket (WSS), the apps establish a second channel using TLS
+                    1.3. The guest checks the certificate fingerprint against the invitation. Both
+                    apps prove knowledge of the room secret with HMAC-SHA-256. The provider can see
+                    IP addresses, timing and traffic volume. If a live tunnel drops, create another
+                    room and send a fresh link.
+                  </p>
+                </details>
               </div>
               <div class="route lan">
-                <div class="path"><b>Guest</b> → <b>WebRTC</b> → <b>Host</b></div>
+                <div class="path">
+                  <div class="hop">
+                    <svg aria-hidden="true" viewBox="0 0 80 64">
+                      <rect x="10" y="10" width="60" height="38" rx="4" />
+                      <path d="M4 54h72l-5 5H9ZM19 20h9m-4-5v10m8-2 23 8-9 4 6 7-5 4-6-8-5 6Z" />
+                      <path d="M52 19h9m-5 5h5" opacity=".5" /></svg
+                    ><b>Guest</b><small>Sends a click</small>
+                  </div>
+                  <div class="hop">
+                    <svg aria-hidden="true" viewBox="0 0 80 64">
+                      <rect x="26" y="7" width="28" height="16" rx="3" />
+                      <rect x="6" y="40" width="28" height="16" rx="3" />
+                      <rect x="46" y="40" width="28" height="16" rx="3" />
+                      <path d="M40 23v8m-20 9v-9h40v9M34 15h3m-23 33h3m37 0h3" /></svg
+                    ><b>WebRTC</b><small>Data channel</small>
+                  </div>
+                  <div class="hop">
+                    <svg aria-hidden="true" viewBox="0 0 80 64">
+                      <rect x="7" y="8" width="66" height="43" rx="4" />
+                      <path
+                        d="M7 18h66M34 51l-2 7m14-7 2 7m-23 0h30M14 13h.1m5 0h.1m5 0h.1M16 27h14m-14 6h9m-9 6h6"
+                      />
+                      <path
+                        d="m32 44 13-15 6 7 6-5 9 13Z"
+                        fill="currentColor"
+                        fill-opacity=".2"
+                      /></svg
+                    ><b>Host</b><small>Checks and clicks</small>
+                  </div>
+                  <span class="ack">Host acknowledgement</span>
+                </div>
                 <p>
-                  The host runs signaling and TURN. Guests use pinned WSS and encrypted WebRTC data
-                  channels. Paste the full invitation into the app to skip the web landing page.
-                  Local mode needs direct network reachability between computers.
+                  <strong>On the same network.</strong> The host connects remotes over your local
+                  network. Both computers must be able to reach each other. If guest Wi-Fi isolates
+                  devices, choose Internet.
                 </p>
+                <details>
+                  <summary>How this connection is protected</summary>
+                  <p>
+                    The Go server sets up the connection over WSS. The guest checks the certificate
+                    fingerprint. Each remote uses an encrypted WebRTC data channel. The host also
+                    runs TURN to relay data locally when needed. Paste the invitation in the app to
+                    skip the web page.
+                  </p>
+                </details>
               </div>
             </fieldset>
-            <h3>Access checks</h3>
-            <p>
-              Both connection modes support passwords. Each device derives a key using
-              PBKDF2-SHA-256 and the random room secret. The guest answers a one-time challenge with
-              HMAC. The password stays on each device. The host still approves each person.
-            </p>
-            <h3>One click at a time</h3>
-            <p>
-              After admission and start, the host validates a single-use ticket and checks the
-              selected target. The native adapter dispatches the click. The counter confirms
-              dispatch. The slide software decides what happens next. Pausing invalidates
-              outstanding tickets.
-            </p>
+            <h3>From invitation to first click</h3>
+            <ol class="trace">
+              <li>
+                <strong>The host creates a room</strong>
+                <p>
+                  Choose an app window or a display. The Go server starts on the host computer. The
+                  link contains the room secret and certificate fingerprint. Share it privately.
+                </p>
+              </li>
+              <li>
+                <strong>Each speaker checks in</strong>
+                <p>
+                  Send the optional password separately. The apps derive a key using PBKDF2-SHA-256
+                  and verify a one-time HMAC response. The password stays on each device. Compare
+                  the six digits by voice before admitting each person.
+                </p>
+              </li>
+              <li>
+                <strong>The host authorizes one click</strong>
+                <p>
+                  When the talk starts, remotes receive short-lived permits. The first valid click
+                  clears all outstanding permits. If two people press together, only one request is
+                  accepted. Pausing cancels all permits.
+                </p>
+              </li>
+              <li>
+                <strong>The operating system sends the click</strong>
+                <p>
+                  Electron checks the selected target and pointer position before requesting a local
+                  click. The counter confirms dispatch. If the slide stays put, check that the
+                  window is active and a manual click at that point works.
+                </p>
+              </li>
+            </ol>
+            <a
+              href="https://github.com/0vas/shadowclick/blob/codex/desktop/DEVELOPMENT.md#ensayo-de-internet"
+              >See how GitHub Actions tests the connection ↗</a
+            >
           </section>
           <section id="help">
             <h2>Troubleshooting</h2>
@@ -1780,9 +2121,18 @@ footer {
               <code>codex/desktop</code>.
             </p>
             <p>
-              Before each release, GitHub Actions runs the Windows installation, the extracted Linux
-              AppImage under X11 and the installed Mac app. Two instances test the password,
-              admission, slide advance, pause and shutdown.
+              Before each release, GitHub Actions tests two copies per platform using the Windows
+              installer, the extracted AppImage under Linux X11 and the Mac app from the DMG.
+            </p>
+            <p>
+              The
+              <a href="https://github.com/0vas/shadowclick/actions?query=branch%3Acodex%2Fdesktop"
+                >Internet test</a
+              >
+              runs the same Windows and Linux packages on separate machines. Windows joins with a
+              password and sends a click through the public tunnel. Linux checks that a separate
+              test presentation advances from slide 1 to slide 2. Both machines then check pause and
+              shutdown.
             </p>
             <pre><code>git clone -b codex/desktop https://github.com/0vas/shadowclick.git
 cd shadowclick
@@ -1828,7 +2178,23 @@ document.addEventListener('focusin', (e) => {
 const steps = all('.steps details')
 const controls = all('.advance button')
 const localeLink = $('a[hreflang]'),
-  base = localeLink.href
+  base = new URL(localeLink.href)
+const theme = $('#theme')
+theme.value = document.documentElement.dataset.theme
+function applyTheme() {
+  document.documentElement.dataset.theme = theme.value
+  try {
+    localStorage.setItem('shadowclick-guide-theme', theme.value)
+  } catch {}
+  // Offline files may each get a separate storage area.
+  if (location.protocol === 'file:') {
+    base.searchParams.set('theme', theme.value)
+    localeLink.href = base.href + location.hash
+    if (location.search) history.replaceState(null, '', location.pathname + location.hash)
+  }
+}
+theme.onchange = applyTheme
+applyTheme()
 function reflect() {
   const i = steps.findIndex((d) => d.open)
   controls[0].disabled = i < 1
