@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs'
 import { test, expect, chromium } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 
+const version = JSON.parse(readFileSync('package.json', 'utf8')).version
 test('visual guides work in both languages on desktop and phone', async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_TEST })
   try {
@@ -20,7 +22,8 @@ test('visual guides work in both languages on desktop and phone', async () => {
       await expect(page.locator('.stats dd')).toHaveCount(6)
       for (const name of ['universal.dmg', 'windows-x64.exe', 'linux-x86_64.AppImage']) {
         const url =
-          'https://github.com/0vas/shadowclick/releases/download/v0.8.6/ShadowClick-0.8.6-' + name
+          `https://github.com/0vas/shadowclick/releases/download/v${version}/ShadowClick-${version}-` +
+          name
         await expect(page.locator('#install a[href="' + url + '"]')).toBeVisible()
         await expect(page.locator('#install a[href="' + url + '.sha256"]')).toBeVisible()
       }
@@ -86,5 +89,15 @@ test('visual guides work in both languages on desktop and phone', async () => {
     expect(failures).toEqual([])
   } finally {
     await browser.close()
+  }
+})
+
+test('guides start on Internet, describe passwords and only offer desktop targets', async () => {
+  for (const lang of ['', 'es']) {
+    const html = readFileSync(resolve(process.env.GUIDE_ROOT || 'docs', lang, 'index.html'), 'utf8')
+    const guide = html.slice(html.indexOf('id="quickstart"'))
+    expect(guide).not.toMatch(/Pestaña|Practice deck|Chrome (?:or|o) Edge/i)
+    expect(guide).toMatch(/password|contraseña/i)
+    expect(guide).toMatch(/different networks|redes diferentes|distintas redes/i)
   }
 })

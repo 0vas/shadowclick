@@ -15,10 +15,10 @@ npm run package
 ```
 
 - Las pruebas de Electron requieren una sesión gráfica y TCP 7443 libre. La prueba de sala usa un anfitrión y nueve clientes locales en dos procesos. La prueba de selección simula la lista de ventanas y permisos. El portapapeles se sustituye en la prueba para conservar su contenido.
-- Para incluir Chrome, instala Chromium con `npx playwright install chromium --no-shell` y ejecuta `TEST_EXTENSION=1 npm run test:e2e`. Puedes indicar el ejecutable con `CHROME_TEST`. Solo el perfil desechable de prueba amplía el permiso de captura para simular la activación de la extensión desde la barra del navegador.
-- Para comprobar el instalador abre dos instancias aisladas con `node scripts/smoke.cjs "/ruta/al/ejecutable"`. El script verifica admisión, avance, pausa y cierre usando la presentación integrada. El modo predeterminado de este script es local. Con `TEST_TUNNEL=1` abre un túnel temporal real.
+- Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e`. Puedes indicar otro ejecutable con `CHROME_TEST` para las pruebas de las guías y del mando portátil. El selector normal solo ofrece Aplicación y Pantalla. La opción de arranque `--shadowclick-test-deck` proporciona una ventana interna de prueba para verificar clics sin capturar ventanas personales.
+- Para comprobar el instalador abre dos instancias aisladas con `node scripts/smoke.cjs "/ruta/al/ejecutable"`. El script verifica rechazo de una contraseña errónea, admisión con contraseña válida, avance, pausa y cierre usando la presentación integrada. El modo predeterminado de este script es local. Con `TEST_TUNNEL=1` abre un túnel temporal real.
 - Prueba opcional en macOS con Brave instalado y ambos permisos otorgados a la app compilada. Ejecuta `node scripts/smoke-brave.cjs "/ruta/ShadowClick.app"` solo si puedes dejar el equipo libre. Mueve el puntero y prueba clics reales en una presentación ficticia con dos perfiles independientes de ShadowClick. Verifica los contadores, el bloqueo de una segunda ventana de Brave y la recuperación al regresar. Con `TEST_TUNNEL=1` usa el túnel de Internet. Con `GUEST_APP` puedes elegir otra versión para el invitado. Con `TEST_FULLSCREEN=1` comprueba la selección desde otro espacio y dos avances en pantalla completa.
-- Para probar el HTML con un túnel real, ejecuta `PORTABLE="$PWD/release/ShadowClick-Mando-0.8.6.html" TEST_TUNNEL=1 node scripts/smoke.cjs "/ruta/al/ejecutable"`. Usa Brave en la ruta habitual de macOS o indica el navegador en `CHROME_TEST`. Para combinar el mando HTML con clics reales en Brave, usa `TEST_FULLSCREEN=1 TEST_TUNNEL=1 PORTABLE="$PWD/release/ShadowClick-Mando-0.8.6.html" node scripts/smoke-brave.cjs "/ruta/ShadowClick.app"`.
+- Para probar el HTML con un túnel real, ejecuta `PORTABLE="$PWD/release/ShadowClick-Mando-0.8.7.html" TEST_TUNNEL=1 node scripts/smoke.cjs "/ruta/al/ejecutable"`. Usa Brave en la ruta habitual de macOS o indica el navegador en `CHROME_TEST`. Para combinar el mando HTML con clics reales en Brave, usa `TEST_FULLSCREEN=1 TEST_TUNNEL=1 PORTABLE="$PWD/release/ShadowClick-Mando-0.8.7.html" node scripts/smoke-brave.cjs "/ruta/ShadowClick.app"`.
 - Antes de distribuir, prueba una presentación externa con permisos reales en cada plataforma y verifica la conexión entre redes diferentes. Los instaladores de desarrollo se guardan en `release/`.
 
 ## Firma local en macOS
@@ -29,25 +29,34 @@ Para generar también un ZIP de pruebas con la firma ad hoc de Electron antes de
 
 Para verificar dos compilaciones firmadas localmente ejecuta `node scripts/check-mac-signature.cjs "/ruta/previa/ShadowClick.app" "/ruta/nueva/ShadowClick.app"`. La prueba verifica la firma y la compatibilidad de los requisitos de identidad en ambos sentidos. La autorización de cada permiso corresponde al usuario en macOS.
 
-## Publicar una versión de macOS
+## Publicar una versión de escritorio
 
 El código de escritorio se mantiene en `codex/desktop`. GitHub Pages usa su rama independiente. El flujo `.github/workflows/release-mac.yml` se activa con una etiqueta nueva `vX.Y.Z` en un commit de la rama de escritorio. Tras revisar y confirmar tus cambios puedes crear una actualización de parche desde esa rama.
 
 ```sh
-npm version patch
+npm version patch --no-git-tag-version
+# Actualiza las versiones en los README y ambas guías antes de etiquetar.
+npm test
+git add package.json package-lock.json README.md README.es.md docs/index.html docs/es/index.html
+git commit -m 'Prepare desktop release'
+git tag -a "v$(node -p "require('./package.json').version")" -m 'ShadowClick release'
 git push origin codex/desktop --follow-tags
 ```
 
 La etiqueta debe coincidir con las versiones de `package.json` y `package-lock.json`. Actions ejecuta las pruebas de JavaScript y Go y compila los componentes para arm64 y x86_64. La firma usa los cinco secretos de Actions de ShadowClick únicamente en el paso de notarización. Se necesitan `CSC_LINK` (PKCS#12 de Developer ID Application en base64), `CSC_KEY_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD` y `APPLE_TEAM_ID`. No guardes certificados ni contraseñas en el repositorio.
 
-El flujo adjunta el ticket de Apple a la app y al DMG, comprueba la firma y Gatekeeper, copia la app fuera del volumen, expulsa el disco y la abre con Launch Services. Tras verificar una sala de prueba, guarda el DMG como artefacto de Actions. El flujo reutilizable `desktop.yml` genera el EXE x64 y el AppImage x86_64. El trabajo de publicación espera las tres compilaciones, verifica los artefactos y publica los tres instaladores con sus sumas SHA-256 en una sola versión de Releases.
+El flujo adjunta el ticket de Apple a la app y al DMG, comprueba la firma y Gatekeeper, copia la app fuera del volumen, expulsa el disco y la abre con Launch Services. Tras verificar una sala de prueba, guarda el DMG como artefacto de Actions. El flujo reutilizable `desktop.yml` genera el EXE x64 y el AppImage x86_64. El instalador NSIS se instala en un directorio temporal y el AppImage se extrae en Linux. Ambos ejecutan `scripts/smoke.cjs` con dos perfiles aislados antes de subir artefactos. Linux usa Xvfb y Openbox. El trabajo de publicación espera las tres pruebas, verifica los artefactos y publica los tres instaladores con sus sumas SHA-256 en una sola versión de Releases.
 
 Para ensayar la compilación universal en macOS ejecuta `npm run package:mac`. El ZIP resultante es una entrada para el proceso de firma. Para distribución utiliza el DMG de Releases. La identidad de distribución es distinta de la identidad local y macOS puede solicitar otra vez los permisos del anfitrión.
+
+### Ensayo de Internet
+
+Las pruebas automáticas de paquetes usan el transporte local para que el resultado sea reproducible. El trabajo de Go prueba TLS dentro de WebSocket con un servidor de prueba. Para verificar la ruta pública con datos ficticios ejecuta `TEST_TUNNEL=1 node scripts/smoke.cjs "/ruta/al/ejecutable"`. En un ensayo con dos redes independientes, usa Internet · Automática en el anfitrión y abre la invitación en un equipo conectado a otra red. Comprueba el rechazo de la clave incorrecta, la coincidencia de los seis dígitos, la admisión, el avance sobre una ventana de prueba, la pausa y el cierre.
 
 ## Guía visual y capturas
 
 Las páginas estáticas se encuentran en `docs/index.html` y `docs/es/index.html`. Abre cualquiera de ellas en el navegador. Ambas usan los archivos locales de `docs/assets/`.
 
-- Para renovar las capturas en macOS ejecuta `npm run build` y luego `node scripts/guide-shots.cjs`. Deja libre el foco mientras la prueba abre dos perfiles aislados y avanza la presentación de práctica en cada idioma. Sustituye los datos de conexión y verificación antes de guardar las imágenes. Revisa las capturas antes de publicarlas.
+- Para renovar las capturas en macOS ejecuta `npm run build` y luego `TEST_TUNNEL=1 node scripts/guide-shots.cjs`. Deja libre el foco mientras la prueba abre dos perfiles aislados y avanza la presentación de práctica en cada idioma. Sustituye los datos de conexión y verificación antes de guardar las imágenes. Revisa las capturas antes de publicarlas.
 - Ejecuta `npx playwright test tests/docs.spec.ts` para revisar la navegación, las imágenes y los tamaños de pantalla. Puedes usar `CHROME_TEST` para indicar el navegador.
 - Usa `node scripts/docs-page.cjs` para exportar las dos páginas independientes a `release/docs/`. Prueba la exportación con `GUIDE_ROOT=release/docs npx playwright test tests/docs.spec.ts`. Publica las dos versiones del README y la carpeta `docs/` en `codex/mando-web`, reemplazando únicamente sus dos archivos HTML con las copias exportadas. Conserva el mando anterior de la raíz y el manejador de invitaciones de `join/`. Las guías se sirven en [GitHub Pages](https://0vas.github.io/shadowclick/docs/).

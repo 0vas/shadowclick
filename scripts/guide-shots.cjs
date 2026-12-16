@@ -1,4 +1,4 @@
-// Run after npm run build. Isolated Electron profiles, local practice deck only.
+// Run after npm run build. Isolated Electron profiles, sample previews and a disposable test deck. Set TEST_TUNNEL=1 for Internet.
 const { _electron, expect } = require('@playwright/test')
 const { writeFileSync } = require('node:fs')
 const dir = 'docs/assets/'
@@ -8,7 +8,7 @@ async function capture(locale) {
   const apps = []
   const open = async () => {
     const app = await _electron.launch({
-      args: ['.', '--shadowclick-language=' + locale],
+      args: ['.', '--shadowclick-test-deck', '--shadowclick-language=' + locale],
       env: { ...process.env, SHADOWCLICK_TEST: '1' },
     })
     apps.push(app)
@@ -42,18 +42,51 @@ async function capture(locale) {
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="25 47 278 178">' + ninja + '</svg>\n',
       )
     }
+    // Never photograph other apps or include real window titles in the guide.
+    const { Resvg } = require('@resvg/resvg-js')
+    const previews = [
+      [
+        'Orbit · Keynote',
+        '<rect width="320" height="180" fill="#211539"/><circle cx="243" cy="91" r="64" fill="#884df9"/><ellipse cx="242" cy="90" rx="94" ry="28" transform="rotate(-32 242 90)" stroke="#ffdabc" stroke-width="5" fill="none"/><text x="20" y="106" font-family="Arial" font-weight="bold" font-size="50" fill="#fff0db">Orbit</text>',
+      ],
+      [
+        text('Notes', 'Notas'),
+        '<rect width="320" height="180" fill="#fff5dd"/><rect width="320" height="20" fill="#ffc554"/><path stroke="#64477e" stroke-width="8" d="M24 52h120M24 84h250M24 108h200M24 132h230"/>',
+      ],
+    ].map(([name, shape], i) => ({
+      name,
+      id: i ? 'notes' : 'fixture',
+      image:
+        'data:image/png;base64,' +
+        new Resvg(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180">' + shape + '</svg>',
+        )
+          .render()
+          .asPng()
+          .toString('base64'),
+    }))
+    await apps[0].evaluate(({ ipcMain }, shots) => {
+      ipcMain.removeHandler('sources')
+      ipcMain.handle('sources', () => shots)
+    }, previews)
     await press(host, text('Create room', 'Crear sala'))
-    await press(host, text('Practice deck', 'Presentación de práctica'))
-    await host.locator('select').selectOption({ index: 1 })
+    await press(host, 'Orbit · Keynote')
+    const secret = require('node:crypto').randomBytes(8).toString('hex')
+    await host.locator('input[type=password]').fill(secret)
     await shot(host, 'target')
+    if (!process.env.TEST_TUNNEL) await host.locator('select').selectOption({ index: 1 })
     await press(host, text('Create room', 'Crear sala'))
-    const code = await host.locator('code').innerText({ timeout: 16000 })
+    const code = await host.locator('code').innerText({ timeout: 29000 })
     const guest = await open()
     await press(guest, text('Join a room', 'Unirme a una sala'))
     await guest.locator('#name').fill('Alex')
     await guest.locator('#invite').fill(code)
     await shot(guest, 'join')
     await press(guest, text('Join', 'Unirme'))
+    await guest.locator('input[type=password]').waitFor({ timeout: 32000 })
+    await shot(guest, 'password')
+    await guest.locator('input[type=password]').fill(secret)
+    await press(guest, text('Verify password', 'Verificar contraseña'))
     const number = await guest.locator('.digits').innerText({ timeout: 14000 })
     await expect(host.locator('.person')).toContainText(number)
     await shot(guest, 'verify')
@@ -65,8 +98,7 @@ async function capture(locale) {
     const deck = await next
     await expect(deck.locator('html')).toHaveAttribute('lang', locale)
     await expect(guest.locator('.clicker')).toBeEnabled()
-    await apps[0].evaluate(({ app }) => app.focus({ steal: true }))
-    await (await apps[0].browserWindow(deck)).evaluate((w) => w.focus())
+    await require('./focus-deck.cjs').focusDeck(apps[0], deck)
     await guest.locator('.clicker').evaluate((el) => el.click())
     await expect(deck.locator('.pageNumber')).toHaveText('2 / 4')
     await expect(guest.locator('.signal')).toContainText('1 clic')

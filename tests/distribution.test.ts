@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 const req = createRequire(import.meta.url)
 const yaml = req('js-yaml')
+const version = req('../package.json').version
 
 test('solo las etiquetas de versión de ShadowClick permiten firmar la distribución', () => {
   const flow = yaml.load(readFileSync('.github/workflows/release-mac.yml', 'utf8'))
@@ -102,7 +103,8 @@ test('both READMEs link directly to all three published packages', () => {
     for (const asset of ['linux-x86_64.AppImage', 'windows-x64.exe', 'universal.dmg']) {
       assert.ok(
         text.includes(
-          'https://github.com/0vas/shadowclick/releases/download/v0.8.6/ShadowClick-0.8.6-' + asset,
+          `https://github.com/0vas/shadowclick/releases/download/v${version}/ShadowClick-${version}-` +
+            asset,
         ),
         filename + ' ' + asset,
       )
