@@ -39,6 +39,7 @@ contextBridge.exposeInMainWorld('desktop', {
     }
   },
   pin: (enabled) => ipcRenderer.invoke('pin', enabled),
+  compact: (value) => ipcRenderer.invoke('compact', value),
   minimize: () => ipcRenderer.invoke('minimize'),
   close: () => ipcRenderer.invoke('close'),
   prepare: (target) => ipcRenderer.invoke('prepare', target),

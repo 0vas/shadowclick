@@ -113,6 +113,9 @@ async function run() {
         ),
       )
     }
+    await press(page, 'Crear sala')
+    await page.locator('code').waitFor({ timeout: 26000 })
+    await press(page, 'Elegir destino')
     await press(page, 'Aplicación')
     if (fullscreen) {
       const item = page.locator('.source').filter({ hasText: title })
@@ -127,7 +130,7 @@ async function run() {
       if (process.env.PREVIEW_ONLY) return
     }
     await page.locator('.source').filter({ hasText: title }).click({ timeout: 5000 })
-    await press(page, 'Crear sala')
+    await press(page, 'Compartir')
     const code = await page.locator('code').innerText({ timeout: 22000 })
     assert(code.startsWith('https://0vas.github.io/shadowclick/join/#'))
     console.log(

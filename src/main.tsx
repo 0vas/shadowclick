@@ -1,5 +1,13 @@
 import { Preferences, usePreferences } from './preferences'
-import { Settings, MessageCircle } from 'lucide-react'
+import {
+  Settings,
+  MessageCircle,
+  Minimize2,
+  Maximize2,
+  MonitorUp,
+  Pencil,
+  GripVertical,
+} from 'lucide-react'
 import { useTranslation, LanguageContext } from './i18n'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -25,7 +33,7 @@ import {
 import { Dial } from './dial'
 import { Crest, Wordmark } from './poster'
 import { JoinForm, GuestControl } from './guest'
-import { Picker, Permissions } from './picker'
+import { Picker, Permissions, RoomSetup } from './picker'
 import { Session, initial, cleanName, capacity, type Status } from './session'
 import { createInvite, passwordKey, type Role } from './auth'
 import './style.css'
@@ -103,6 +111,8 @@ function App() {
   const [page, go] = useState<Screen>('home')
   const [modal, show] = useState<Modal>()
   const [pinned, pin] = useState(false)
+  const [choosing, choose] = useState(false)
+  const [compact, setCompact] = useState(false)
   const [managing, manage] = useState(false)
   const [preview, demo] = useState(0)
   const [name, setName] = useState('')
@@ -127,10 +137,19 @@ function App() {
   const full = active || paused
   const room = host && (phase === 'lobby' || full)
   const panel = room && (!full || managing)
+  const picking = choosing && room
+  const mini = compact && full && !managing && !picking
+  useEffect(() => {
+    if (!full) setCompact(false)
+    if (!room) choose(false)
+  }, [full, room])
+  useEffect(() => {
+    if (desktop?.compact) void desktop.compact(mini)
+  }, [mini])
   const setup = panel || page === 'create' || page === 'join'
   const layout = access
     ? 'setup'
-    : page === 'create'
+    : page === 'create' || picking
       ? 'picker'
       : setup
         ? 'setup'
@@ -177,7 +196,7 @@ function App() {
       )
         return
       e.preventDefault()
-      session.current?.click()
+      document.querySelector<HTMLButtonElement>('.clicker:enabled')?.click()
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
@@ -202,6 +221,9 @@ function App() {
     copySet(false)
     reveal(false)
     manage(false)
+    choose(false)
+    setDestination('')
+    select('app')
     demo(0)
     go('home')
   }
@@ -225,22 +247,43 @@ function App() {
     client.open().catch(() => client.end('No pudimos iniciar el canal seguro.'))
   }
 
-  async function create(choice: Target, host: string, title: string, password: string) {
+  function openPicker() {
+    session.current?.pause()
+    fail('')
+    choose(true)
+  }
+  async function applyTarget(choice: Target, title: string) {
+    if (!desktop || busy) return
+    const id = ++operation.current
+    wait(true)
+    fail('')
+    try {
+      const error = await desktop.prepare(choice)
+      if (id !== operation.current) return
+      if (error) return fail(error)
+      select(choice.scope)
+      setDestination(title || t(scopes.find((item) => item.value === choice.scope)!.name))
+      choose(false)
+    } catch {
+      if (id === operation.current) fail('No se pudo activar el destino.')
+    } finally {
+      if (id === operation.current) wait(false)
+    }
+  }
+
+  async function create(host: string, password: string) {
     if (!desktop) return fail('Abre la aplicación de escritorio para recibir clics.')
     const id = ++operation.current
     wait(true)
     fail('')
     try {
-      const result = await desktop.prepare(choice)
-      if (id !== operation.current) return
-      if (result) return fail(result)
       const key = createInvite()
       const protection = password ? await passwordKey(password, key) : undefined
       if (id !== operation.current) return
       const network = await desktop.openRoom(host, key)
       if (id !== operation.current) return
-      select(choice.scope)
-      setDestination(title)
+      setDestination('')
+      select('app')
       connect('host', network, protection)
     } catch {
       if (id !== operation.current) return
@@ -280,14 +323,16 @@ function App() {
   }
 
   const targetLabel = destinationName || t(selected.name)
-  const toolbar = page === 'create' || page === 'join' || (managing && full)
+  const targetAction = t(destinationName ? 'Cambiar destino' : 'Elegir destino')
+  const toolbar = picking || page === 'create' || page === 'join' || (managing && full)
   const people = pending
     ? pending + t(' en espera')
     : admitted + 1 + '/' + capacity + t(' ponentes')
   return (
     <LanguageContext.Provider value={locale}>
-      <div className={'shell ' + layout + (desktop ? ' native' : '')}>
+      <div className={'shell ' + layout + (desktop ? ' native' : '') + (mini ? ' compact' : '')}>
         <header>
+          {mini && <GripVertical className="dragGrip" aria-hidden="true" />}
           <div className="barCrest">
             <Crest />
           </div>
@@ -317,6 +362,19 @@ function App() {
             >
               <Settings />
             </button>
+            {desktop?.compact && full && !managing && !picking && (
+              <button
+                className="miniToggle"
+                aria-label={t(mini ? 'Expandir mando' : 'Modo compacto')}
+                title={t(mini ? 'Expandir mando' : 'Modo compacto')}
+                onClick={(e) => {
+                  e.currentTarget.blur()
+                  setCompact(!mini)
+                }}
+              >
+                {mini ? <Maximize2 /> : <Minimize2 />}
+              </button>
+            )}
             {desktop && (
               <button
                 className="pin"
@@ -375,7 +433,7 @@ function App() {
         ) : (
           <main
             className={
-              page === 'create'
+              page === 'create' || picking
                 ? 'pickerPage'
                 : panel
                   ? 'room'
@@ -387,17 +445,40 @@ function App() {
             }
           >
             {toolbar && (
-              <button className="back" onClick={full ? () => manage(false) : back}>
+              <button
+                className="back"
+                disabled={picking && busy}
+                onClick={
+                  picking
+                    ? () => {
+                        choose(false)
+                        fail('')
+                      }
+                    : full
+                      ? () => manage(false)
+                      : back
+                }
+              >
                 <ArrowLeft />
-                {full ? t('Volver al mando') : busy ? t('Cancelar') : t('Inicio')}
+                {picking
+                  ? t('Cancelar')
+                  : full
+                    ? t('Volver al mando')
+                    : busy
+                      ? t('Cancelar')
+                      : t('Inicio')}
               </button>
             )}
             {page === 'create' && (
+              <RoomSetup busy={busy} error={error} clear={() => fail('')} create={create} />
+            )}
+            {picking && (
               <Picker
                 busy={busy}
                 error={error}
                 clear={() => fail('')}
-                create={create}
+                apply={applyTarget}
+                initialScope={scope}
                 access={() => ask(true)}
               />
             )}
@@ -406,7 +487,7 @@ function App() {
                 <JoinForm {...{ name, setName, code, codeSet, fail, join }} />
               </>
             )}
-            {page === 'session' && (
+            {page === 'session' && !picking && (
               <>
                 {phase === 'opening' && (
                   <>
@@ -416,9 +497,14 @@ function App() {
                 )}
                 {full && host && !managing && (
                   <>
-                    <div className="signal" role="status" aria-live="polite">
+                    <div
+                      className="signal"
+                      title={message ? t(message) : undefined}
+                      role="status"
+                      aria-live="polite"
+                    >
                       <i className={paused ? 'idle' : ''} />
-                      {active ? t('En vivo') : t('En pausa')}
+                      <b>{active ? t('En vivo') : t('En pausa')}</b>
                       <span>·</span>
                       {count} {count === 1 ? t('clic') : t('clics')}
                     </div>
@@ -436,6 +522,16 @@ function App() {
                       </p>
                     ) : null}
                     <div className="remoteTools">
+                      <button
+                        className="outline"
+                        aria-label={targetAction}
+                        title={targetAction + ' · ' + targetLabel}
+                        disabled={status.busy}
+                        onClick={openPicker}
+                      >
+                        <MonitorUp />
+                        {targetAction}
+                      </button>
                       <button
                         aria-label={t('Gestionar ponentes')}
                         className={'outline' + (pending ? ' attention' : '')}
@@ -458,10 +554,6 @@ function App() {
                           {full ? t('Ponentes') : t('Tu sala')}
                           <Crest />
                         </h1>
-                        <span className="meta">
-                          <selected.icon />
-                          <span title={targetLabel}>{targetLabel}</span>
-                        </span>
                       </div>
                       <button
                         className="outline lock"
@@ -486,6 +578,17 @@ function App() {
                         )}
                       </button>
                     </div>
+                    <button
+                      className="destination"
+                      disabled={status.busy}
+                      onClick={openPicker}
+                      aria-label={targetAction}
+                      title={destinationName || targetAction}
+                    >
+                      {destinationName ? <selected.icon /> : <MonitorUp />}
+                      <span>{destinationName || targetAction}</span>
+                      {destinationName ? <Pencil /> : <ArrowRight />}
+                    </button>
                     {!status.locked && (
                       <>
                         <div className="invite">
@@ -594,7 +697,7 @@ function App() {
                     <div className="roomControls">
                       <button
                         className="primary"
-                        disabled={(!active && !admitted) || status.busy}
+                        disabled={!destinationName || (!active && !admitted) || status.busy}
                         onClick={() => {
                           if (active) session.current?.pause()
                           else session.current?.start()
@@ -648,7 +751,7 @@ function App() {
                 )}
               </>
             )}
-            {error && page !== 'create' && <p role="alert">{t(error)}</p>}
+            {error && !picking && page !== 'create' && <p role="alert">{t(error)}</p>}
           </main>
         )}
         {modal && (
@@ -662,7 +765,7 @@ function App() {
                   <li>
                     {t('Quien presenta elige')} <strong>{t('Crear sala')}</strong>
                     {t(
-                      ', selecciona el destino y comparte el código en privado. Los invitados necesitan la app de escritorio.',
+                      ', comparte el enlace en privado y pulsa Elegir destino. Cambiar destino pausa los clics hasta que reanudes.',
                     )}
                   </li>
                   <li>

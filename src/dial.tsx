@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from './i18n'
 import { Crest } from './poster'
 import { Pause, Play } from 'lucide-react'
@@ -28,6 +29,7 @@ type Props = {
 }
 export function Dial({ label, action, disabled, mode }: Props) {
   const t = useTranslation()
+  const [pulse, setPulse] = useState(0)
   return (
     <button
       type="button"
@@ -35,14 +37,19 @@ export function Dial({ label, action, disabled, mode }: Props) {
       title={label}
       className={'dial ' + mode + (mode === 'send' || mode === 'paused' ? ' clicker' : '')}
       disabled={disabled}
-      onClick={action}
+      aria-keyshortcuts={mode === 'send' ? 'Space' : undefined}
+      onClick={() => {
+        if (mode === 'send') setPulse((prev) => prev + 1)
+        action()
+      }}
       onKeyDown={(e) => {
         if (e.repeat) e.preventDefault()
       }}
     >
-      <span className="seal" aria-hidden="true" />
+      {pulse > 0 && mode === 'send' && <span key={pulse} className="pulse" aria-hidden="true" />}
+      <span key={'seal-' + pulse} className="seal" aria-hidden="true" />
       <Crest />
-      <span className="key">
+      <span key={'face-' + pulse} className="key">
         {mode === 'resume' ? (
           <Play />
         ) : mode === 'pause' || mode === 'paused' ? (

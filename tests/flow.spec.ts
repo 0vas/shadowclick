@@ -78,10 +78,12 @@ test('sala con varios mandos independientes, pausa y cierre', async ({}, info) =
     await press(host, 'Crear sala')
     await fits(host, 328, 464)
     await host.getByLabel('Conexión').selectOption({ index: 1 })
-    await press(host, 'Presentación de práctica')
-    await snap(host, 'destino')
     await press(host, 'Crear sala')
     const code = await host.locator('code').innerText({ timeout: 18000 })
+    await press(host, 'Elegir destino')
+    await press(host, 'Presentación de práctica')
+    await snap(host, 'destino')
+    await press(host, 'Compartir')
     // Exercise the write path without touching the user's clipboard.
     await apps[0].evaluate(({ clipboard }) => {
       clipboard.writeText = async (value) => {

@@ -54,17 +54,9 @@ async function launch(options) {
 async function host(p) {
   progress('Waiting for Windows guest key')
   const key = await receive('public')
-  progress('Selecting external Orbit Slides window under X11')
-  const deck = await launch({
-    args: [join(__dirname, 'slides.cjs'), '--user-data-dir=' + join(dir, 'slides')],
-  })
-  await expect(deck.locator('span')).toHaveText('1')
-  const win = await apps[1].browserWindow(deck)
-  const id = await win.evaluate((w) => w.getMediaSourceId().split(':')[1])
-  assert(/^\d+$/.test(id))
   await press(p, 'Crear sala')
   await expect(p.getByLabel('Conexión')).toHaveValue('internet')
-  await p.locator('.source').filter({ hasText: 'Orbit Slides' }).click()
+  await expect(p.locator('.source')).toHaveCount(0)
   const password = randomUUID()
   await p.getByLabel('Contraseña').fill(password)
   progress('Opening an Internet room')
@@ -90,28 +82,56 @@ async function host(p) {
   const pin = await p.locator('.person .number').innerText()
   assert.equal(receipt(password, pin), confirmation)
   await press(p, 'Admitir a Alex')
-  await press(p, 'Iniciar presentación')
-  await expect(p.getByRole('button', { name: 'Pausar clics' })).toBeVisible()
-  execFileSync('xdotool', [
-    'windowactivate',
-    '--sync',
-    id,
-    'mousemove',
-    '--window',
-    id,
-    '400',
-    '300',
-  ])
-  await expect.poll(() => win.evaluate((w) => w.isFocused())).toBe(true)
-  progress('Waiting for a native click on the external slide')
-  await publish('ready', 'ready')
-  await expect(deck.locator('span')).toHaveText('2', { timeout: 60000 })
-  await expect(p.locator('.signal')).toContainText('1 clic')
-  progress('Verified slide 1 → 2. Pausing the room')
+  const first = await present(p, 'Orbit', invitation)
+  progress('Verified slide 1 → 2. Changing to an independent window')
+  const second = await present(p, 'Luna', invitation)
+  await expect(first.locator('span')).toHaveText('2')
+  await expect(second.locator('span')).toHaveText('2')
+  progress('Verified target change, guest admission, two isolated native clicks and same room')
   await press(p, 'Pausar clics')
-  await receive('paused')
-  await expect(deck.locator('span')).toHaveText('2')
+  await receive('finished')
   await press(p, 'Cerrar sala')
+}
+async function present(p, title, invitation) {
+  const second = title === 'Luna'
+  const deck = await launch({
+    args: [
+      join(__dirname, 'slides.cjs'),
+      '--user-data-dir=' + join(dir, title),
+      ...(second ? ['--second-deck'] : []),
+    ],
+  })
+  await expect(deck.locator('span')).toHaveText('1')
+  const win = await apps.at(-1).browserWindow(deck)
+  const id = await win.evaluate((w) => w.getMediaSourceId().split(':')[1])
+  assert(/^\d+$/.test(id))
+  await press(p, second ? 'Cambiar destino' : 'Elegir destino')
+  if (second) await receive('paused')
+  await p
+    .locator('.source')
+    .filter({ hasText: title + ' Slides' })
+    .click()
+  await press(p, 'Compartir')
+  if (second) {
+    await press(p, 'Gestionar ponentes')
+    await press(p, 'Mostrar código')
+  }
+  assert.equal(await p.locator('code').innerText(), invitation)
+  await expect(p.locator('.person')).toContainText('Alex')
+  if (second) await press(p, 'Volver al mando')
+  await press(p, second ? 'Reanudar clics' : 'Iniciar presentación')
+  await expect(p.getByRole('button', { name: 'Pausar clics' })).toBeVisible()
+  execFileSync(
+    'xdotool',
+    ['windowactivate', '--sync', id, 'mousemove', '--window', id, '400', '300'],
+    { timeout: 10000 },
+  )
+  await expect.poll(() => win.evaluate((w) => w.isFocused())).toBe(true)
+  progress('Waiting for a native click on ' + title)
+  await publish('ready-' + title, 'ready')
+  await expect(deck.locator('span')).toHaveText('2', { timeout: 60000 })
+  await expect(p.locator('.signal')).toContainText(second ? '2 clics' : '1 clic')
+  return deck
 }
 async function guest(p) {
   progress('Requesting encrypted invitation from Linux')
@@ -146,13 +166,21 @@ async function guest(p) {
   const digits = await p.locator('.digits').innerText()
   await expect(p.locator('.clicker')).toHaveCount(0)
   await publish('receipt', receipt(password, digits))
-  await receive('ready')
+  await receive('ready-Orbit')
   progress('Sending one click from Windows')
   await p.locator('.clicker:enabled').click()
   await expect(p.locator('.signal')).toContainText('1 clic', { timeout: 15000 })
   await expect(p.locator('.signal')).toContainText('En pausa', { timeout: 15000 })
   await expect(p.locator('.clicker')).toBeDisabled()
+  await press(p, 'Modo compacto')
+  await expect.poll(() => p.evaluate(() => innerHeight)).toBeLessThanOrEqual(60)
   await publish('paused', 'paused')
+  await receive('ready-Luna')
+  progress('Sending a click from the compact remote to the new target')
+  await p.locator('.clicker:enabled').click()
+  await expect(p.locator('.signal')).toContainText('2 clics', { timeout: 15000 })
+  await expect(p.locator('.clicker')).toBeDisabled()
+  await publish('finished', 'finished')
   await expect(p.getByText('Sesión finalizada')).toBeVisible({ timeout: 45000 })
 }
 async function run() {

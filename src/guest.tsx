@@ -162,9 +162,14 @@ export function GuestControl({
       )}
       {full && (
         <>
-          <div className="signal" role="status" aria-live="polite">
+          <div
+            className="signal"
+            title={message ? t(message) : undefined}
+            role="status"
+            aria-live="polite"
+          >
             <i className={paused ? 'idle' : ''} />
-            {paused ? t('En pausa') : t('En vivo')}
+            <b>{paused ? t('En pausa') : t('En vivo')}</b>
             <span>·</span>
             {count} {count === 1 ? t('clic') : t('clics')}
           </div>
@@ -182,7 +187,20 @@ export function GuestControl({
                 t('Toca el botón para avanzar')
               ) : (
                 <>
-                  {t('O pulsa')} <kbd>{t('Espacio')}</kbd>
+                  <kbd>
+                    <svg viewBox="0 0 20 10" aria-hidden="true">
+                      <path
+                        d="M2 2v5h16V2"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    {t('Espacio')}
+                  </kbd>{' '}
+                  {t('para avanzar')}
                 </>
               )}
             </p>

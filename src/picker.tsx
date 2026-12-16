@@ -141,29 +141,20 @@ const modes = [
   ['desktop', 'Pantalla completa', Monitor],
 ] as const
 
-export function Picker({
+type FormState = { busy: boolean; error: string; clear: () => void }
+export function RoomSetup({
   busy,
   error,
   clear,
   create,
-  access,
-}: {
-  busy: boolean
-  error: string
-  clear: () => void
-  create: (target: Target, host: string, title: string, password: string) => void
-  access: () => void
+}: FormState & {
+  create: (host: string, password: string) => void
 }) {
   const t = useTranslation()
-  const [scope, change] = useState<Scope>('app')
-  const [items, list] = useState<Destination[]>([])
-  const [selected, choose] = useState('')
   const [password, edit] = useState('')
   const [ip, address] = useState('internet')
   const [lan, networks] = useState<string[]>([])
 
-  const [loading, wait] = useState(false)
-  const [failure, fail] = useState('')
   const [backup, usingBackup] = useState(false)
   useEffect(() => {
     if (!busy) {
@@ -181,6 +172,104 @@ export function Picker({
     const interval = setInterval(() => seconds((n) => n + 1), 1000)
     return () => clearInterval(interval)
   }, [busy])
+  useEffect(() => {
+    desktop?.permissions().then((s) => {
+      networks(s.addresses)
+    })
+  }, [])
+  const tooShort = !!password && password.trim().length < 8
+
+  return (
+    <div className="roomSetup">
+      <div className="setupMark">
+        <ShieldCheck />
+      </div>
+      <h1>{t('Crear sala')}</h1>
+      <p>{t('Invita a tus ponentes y elige qué compartir desde la sala.')}</p>
+      <div className="network">
+        <LockKeyhole />
+        <b>{t('Conexión')}</b>
+        <select
+          aria-label={t('Conexión')}
+          disabled={busy}
+          value={ip}
+          onChange={(e) => {
+            address(e.target.value)
+            clear()
+          }}
+        >
+          <option value="internet">{t('Internet · Automática')}</option>
+          {lan.map((host) => (
+            <option key={host} value={host}>
+              {t('Red local ·')} {host}
+            </option>
+          ))}
+          {!lan.length && <option value="127.0.0.1">{t('Este equipo')}</option>}
+        </select>
+      </div>
+      <p className="networkHint" aria-live="polite">
+        {ip === 'internet'
+          ? busy
+            ? (backup ? t('Probando localhost.run') : t('Probando Cloudflare')) +
+              ' · ' +
+              elapsed +
+              ' s'
+            : t('Cloudflare y, si falla, localhost.run · Cifrado')
+          : t('Solo en tu red. Sin túnel externo.')}
+      </p>
+      <label className="passwordRow">
+        {t('Contraseña')}
+        <input
+          type="password"
+          autoComplete="new-password"
+          maxLength={128}
+          disabled={busy}
+          value={password}
+          placeholder={t('Opcional · 8 caracteres o más')}
+          onChange={(e) => {
+            edit(e.target.value)
+            clear()
+          }}
+        />
+      </label>
+
+      <div className="setupNote">
+        {error || tooShort ? (
+          <p role="alert">{t(error || 'Usa al menos 8 caracteres.')}</p>
+        ) : (
+          <p>{t('Comparte la contraseña por separado.')}</p>
+        )}
+      </div>
+      <button
+        className="primary wide"
+        disabled={busy || !ip || tooShort}
+        onClick={() => create(ip, password)}
+      >
+        {busy ? t('Conectando…') : t('Crear sala')}
+        <ArrowRight />
+      </button>
+    </div>
+  )
+}
+
+export function Picker({
+  busy,
+  error,
+  clear,
+  apply,
+  access,
+  initialScope,
+}: FormState & {
+  apply: (target: Target, title: string) => void
+  access: () => void
+  initialScope: Scope
+}) {
+  const t = useTranslation()
+  const [scope, change] = useState<Scope>(initialScope)
+  const [items, list] = useState<Destination[]>([])
+  const [selected, choose] = useState('')
+  const [loading, wait] = useState(false)
+  const [failure, fail] = useState('')
   const [generation, refresh] = useState(0)
   useEffect(() => {
     if (desktop?.platform !== 'darwin' || scope !== 'app' || busy) return
@@ -194,11 +283,6 @@ export function Picker({
       clearTimeout(timer)
     }
   }, [scope, busy])
-  useEffect(() => {
-    desktop?.permissions().then((s) => {
-      networks(s.addresses)
-    })
-  }, [])
   useEffect(() => {
     if (!desktop) return
     let active = true
@@ -229,7 +313,6 @@ export function Picker({
     scope === 'app'
       ? t('Activa la ventana y deja el puntero sobre las diapositivas.')
       : t('Deja el puntero sobre la presentación en la pantalla elegida.')
-  const tooShort = !!password && password.trim().length < 8
   return (
     <div className="pickerBody">
       <div className="pickerTitle">
@@ -308,66 +391,20 @@ export function Picker({
         )}
       </div>
       <p className="hint">{help}</p>
-      <label className="passwordRow">
-        {t('Contraseña')}
-        <input
-          type="password"
-          autoComplete="new-password"
-          maxLength={128}
-          disabled={busy}
-          value={password}
-          placeholder={t('Opcional · 8 caracteres o más')}
-          onChange={(e) => {
-            edit(e.target.value)
-            clear()
-          }}
-        />
-      </label>
-      <div className="network">
-        <LockKeyhole />
-        <b>{t('Conexión')}</b>
-        <select
-          aria-label={t('Conexión')}
-          disabled={busy}
-          value={ip}
-          onChange={(e) => {
-            address(e.target.value)
-            clear()
-          }}
-        >
-          <option value="internet">{t('Internet · Automática')}</option>
-          {lan.map((host) => (
-            <option key={host} value={host}>
-              {t('Red local ·')} {host}
-            </option>
-          ))}
-          {!lan.length && <option value="127.0.0.1">{t('Este equipo')}</option>}
-        </select>
-      </div>
-      <p className="networkHint" aria-live="polite">
-        {ip === 'internet'
-          ? busy
-            ? (backup ? t('Probando localhost.run') : t('Probando Cloudflare')) +
-              ' · ' +
-              elapsed +
-              ' s'
-            : t('Cloudflare y, si falla, localhost.run · Cifrado')
-          : t('Solo en tu red. Sin túnel externo.')}
-      </p>
       <div className="pickerFooter">
         <div>
-          {error || failure || tooShort ? (
-            <p role="alert">{t(error || failure || 'Usa al menos 8 caracteres.')}</p>
+          {error || failure ? (
+            <p role="alert">{t(error || failure)}</p>
           ) : (
             <p>{target?.name || t('Selecciona un destino')}</p>
           )}
         </div>
         <button
           className="primary"
-          disabled={busy || !ip || !target || tooShort}
-          onClick={() => target && create({ scope, id: target.id }, ip, target.name, password)}
+          disabled={busy || loading || !target}
+          onClick={() => target && apply({ scope, id: target.id }, target.name)}
         >
-          {busy ? t('Conectando…') : t('Crear sala')}
+          {t('Compartir')}
           <ArrowRight />
         </button>
       </div>

@@ -42,6 +42,7 @@ interface Window {
     copy: (invitation: string) => Promise<void>
     onInvite?: (callback: (url: string) => void) => () => void
     pin: (enabled: boolean) => Promise<boolean>
+    compact: (enabled: boolean) => Promise<void>
     minimize: () => Promise<void>
     close: () => Promise<void>
     prepare: (target: Target) => Promise<string>

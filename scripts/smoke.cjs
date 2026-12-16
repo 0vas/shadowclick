@@ -38,8 +38,6 @@ async function smoke(executablePath) {
     }
     await press(host, 'Crear sala')
     if (!process.env.TEST_TUNNEL) await host.getByLabel('Conexión').selectOption({ index: 1 })
-    await expect(host.locator('.modes button')).toHaveCount(2)
-    await press(host, 'Presentación de práctica')
     const secret = require('node:crypto').randomUUID()
     await host.getByLabel('Contraseña').fill(secret)
     await press(host, 'Crear sala')
@@ -105,6 +103,11 @@ async function smoke(executablePath) {
         BrowserWindow.getAllWindows().forEach((w) => w.hide()),
       )
     const next = apps[0].waitForEvent('window')
+    await press(host, 'Elegir destino')
+    await expect(host.locator('.modes button')).toHaveCount(2)
+    await press(host, 'Presentación de práctica')
+    await press(host, 'Compartir')
+    await expect(host.locator('code')).toHaveText(code)
     await press(host, 'Iniciar presentación')
     const deck = await next
     await expect(guest.locator('.clicker')).toBeEnabled({ timeout: 12000 })

@@ -35,7 +35,24 @@ const hardened = {
   nodeIntegration: false,
   webviewTag: false,
 }
-let main, deck, target, native, tray
+let main, deck, target, native, tray, room
+const regularSize = { width: 328, height: 464 }
+const compactSize = { width: 292, height: 54 }
+let compact = false
+function resizeRemote(value) {
+  if (main.isDestroyed() || compact === value) return
+  compact = value
+  const current = main.getBounds()
+  const { width, height } = value ? compactSize : regularSize
+  const area = screen.getDisplayMatching(current).workArea
+  if (process.platform === 'darwin') main.setWindowButtonVisibility(!value)
+  main.setBounds({
+    x: Math.max(area.x, Math.min(current.x, area.x + area.width - width)),
+    y: Math.max(area.y, Math.min(current.y, area.y + area.height - height)),
+    width,
+    height,
+  })
+}
 let locale = 'en',
   theme = 'light',
   paused = false
@@ -65,6 +82,8 @@ function restrict(s) {
 
 function stop(notify = false) {
   gate.stop()
+  room = null
+  if (compact) resizeRemote(false)
   network?.stop()
   globalShortcut.unregisterAll()
   native?.dispose()
@@ -140,9 +159,12 @@ async function sources(scope, verify = false) {
 }
 
 async function prepare(choice) {
-  stop()
+  const current = room
   if (!['app', 'desktop'].includes(choice?.scope)) return 'Elige un destino.'
+  if (gate.enabled) return 'Pausa la presentación para cambiar el destino.'
+  let replacement
   if (testDeck && choice.scope === 'app' && choice.id === 'fixture') {
+    if (!current?.invitation) return 'La sesión se cerró.'
     target = { scope: 'app', fixture: true }
   } else {
     const access = permissions()
@@ -154,21 +176,30 @@ async function prepare(choice) {
       ].filter(Boolean)
       return 'Autoriza ' + missing.join(' y ') + ' en Permisos.'
     }
+    if (!current?.invitation) return 'La sesión se cerró.'
     const selected = (await sources(choice.scope, true)).find((s) => s.id === choice.id)
+    if (current !== room || gate.enabled) return 'La sesión se cerró.'
     if (!selected) return 'El destino ya no está disponible. Actualiza la lista.'
     if (choice.scope === 'desktop' && !selected.displayId)
       return 'No pudimos identificar este monitor de forma segura.'
     try {
-      native = require('./native.cjs').createTarget(
+      replacement = require('./native.cjs').createTarget(
         { ...selected, scope: choice.scope },
         () => screen.getCursorScreenPoint(),
         (p) => String(screen.getDisplayNearestPoint(p).id),
       )
       target = { scope: choice.scope }
+      if (deck) {
+        const previous = deck
+        deck = null
+        previous.destroy()
+      }
     } catch {
       return 'No se pudo vincular la ventana. Comprueba los permisos del sistema.'
     }
   }
+  native?.dispose()
+  native = replacement
   return ''
 }
 
@@ -207,7 +238,7 @@ async function openDeck() {
 }
 
 async function start() {
-  if (!target) return 'Selecciona de nuevo el destino.'
+  if (!room?.invitation || !target) return 'Selecciona de nuevo el destino.'
   if (
     !globalShortcut.isRegistered(abortKey) &&
     !globalShortcut.register(abortKey, () => stop(true)) &&
@@ -224,7 +255,7 @@ async function start() {
   }
   paused = false
   refreshTray()
-  gate.enable(target.online)
+  gate.enable(room.online)
   deck?.show()
   return ''
 }
@@ -292,8 +323,7 @@ app.whenReady().then(() => {
   const mac = process.platform === 'darwin'
   main = new BrowserWindow({
     title: 'ShadowClick',
-    width: 328,
-    height: 464,
+    ...regularSize,
     resizable: false,
     maximizable: false,
     fullscreenable: false,
@@ -341,7 +371,7 @@ app.whenReady().then(() => {
     permissions,
     requestPermissions,
     restart: () => {
-      if (!mac || target) throw Error('Cierra la sala antes de reiniciar')
+      if (!mac || room) throw Error('Cierra la sala antes de reiniciar')
       app.relaunch({ args: app.isPackaged ? [] : [app.getAppPath()] })
       app.quit()
     },
@@ -360,26 +390,31 @@ app.whenReady().then(() => {
       refreshPractice()
     },
     shareWhatsApp: async () => {
-      const link = target?.invitation
+      const link = room?.invitation
       if (!link || !parseConnection(link)) throw Error('Invalid room')
       try {
         await shell.openExternal('whatsapp://send?text=' + encodeURIComponent(link))
         return 'native'
       } catch {
         // Keep the room key out of browser URLs, history and HTTP requests.
-        if (target?.invitation !== link) throw Error('Room closed')
+        if (room?.invitation !== link) throw Error('Room closed')
         await clipboard.writeText(link)
         await shell.openExternal('https://web.whatsapp.com/')
         return 'web'
       }
     },
     openRoom: async (host, key) => {
-      if (!target) throw Error('Elige un destino')
-      target.online = host === 'internet'
-      const selected = target
-      const room = await network.open(host, key)
-      if (selected === target) selected.invitation = room.invitation
-      return room
+      stop()
+      const current = (room = { online: host === 'internet' })
+      try {
+        const connection = await network.open(host, key)
+        if (current !== room) throw Error('Sala cancelada')
+        current.invitation = connection.invitation
+        return connection
+      } catch (error) {
+        if (room === current) stop()
+        throw error
+      }
     },
     sendPacket: (id, data) => network.send(id, data),
     dial: (invite) => network.dial(invite),
@@ -397,6 +432,7 @@ app.whenReady().then(() => {
       main.setAlwaysOnTop(enabled === true)
       return main.isAlwaysOnTop()
     },
+    compact: (value) => resizeRemote(value === true),
     minimize: () => main.minimize(),
     close: () => main.close(),
     prepare,

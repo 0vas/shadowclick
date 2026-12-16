@@ -6,6 +6,12 @@ const launch = (fixture = true) =>
     args: ['.', ...(fixture ? ['--shadowclick-test-deck'] : []), '--shadowclick-language=es'],
     env: { ...process.env, SHADOWCLICK_TEST: '1' },
   })
+async function openPicker(p: Page) {
+  await p.getByLabel('Conexión').selectOption({ index: 1 })
+  await press(p, 'Crear sala')
+  await p.locator('code').waitFor({ timeout: 13000 })
+  await press(p, 'Elegir destino')
+}
 test('Al iniciar se explican permisos y el usuario puede continuar sin captura', async ({}, info) => {
   const app = await launch()
   try {
@@ -17,7 +23,8 @@ test('Al iniciar se explican permisos y el usuario puede continuar sin captura',
     await p.screenshot({ path: info.outputPath('permisos.png'), scale: 'css' })
     await press(p, 'Continuar')
     await press(p, 'Crear sala')
-    await expect(p.getByRole('button', { name: 'Presentación de práctica' })).toBeVisible()
+    await expect(p.locator('.source')).toHaveCount(0)
+    await expect(p.getByLabel('Conexión')).toBeVisible()
   } finally {
     await app.close()
   }
@@ -44,6 +51,7 @@ test('Selector con vistas previas, selección por ID sin atajo y rechazo de fuen
         }))
     })
     await press(p, 'Crear sala')
+    await openPicker(p)
     await press(p, 'Aplicación')
     await expect(p.getByRole('button', { name: 'Diapositivas' })).toBeVisible({ timeout: 2500 })
     await press(p, 'Diapositivas')
@@ -56,9 +64,10 @@ test('Selector con vistas previas, selección por ID sin atajo y rechazo de fuen
     await app.evaluate(({ desktopCapturer }) => {
       desktopCapturer.getSources = async () => []
     })
-    await press(p, 'Crear sala')
+    await press(p, 'Compartir')
     await expect(p.getByRole('alert')).toContainText('disponible')
-    await expect(p.locator('.room')).toHaveCount(0)
+    await press(p, 'Cancelar')
+    await expect(p.locator('.room code')).toBeVisible()
   } finally {
     await app.close()
   }
@@ -71,7 +80,6 @@ test('Internet automático sin IP pública y ventana fija en el selector', async
     expect(await p.evaluate(() => [innerWidth, innerHeight])).toEqual([328, 464])
     await press(p, 'Continuar')
     await press(p, 'Crear sala')
-    await press(p, 'Presentación de práctica')
     await expect(p.getByLabel('Conexión')).toHaveValue('internet')
     await expect(p.getByLabel('IP pública')).toHaveCount(0)
     await expect(p.getByText(/Cloudflare/)).toBeVisible()
@@ -135,7 +143,6 @@ test('Una huella TLS alterada impide entrar incluso con el secreto de sala corre
     await press(p, 'Continuar')
     await press(p, 'Crear sala')
     await p.getByLabel('Conexión').selectOption({ index: 1 })
-    await press(p, 'Presentación de práctica')
     await press(p, 'Crear sala')
     const invite = await p.locator('code').innerText({ timeout: 14000 })
     await press(g, 'Continuar')
@@ -154,13 +161,12 @@ test('Una huella TLS alterada impide entrar incluso con el secreto de sala corre
   }
 })
 
-test('Cancelar la verificación conserva el destino y permite crear una sala local', async ({}, info) => {
+test('Cancelar la verificación conserva la configuración y permite crear una sala local', async ({}, info) => {
   const app = await launch()
   try {
     const p = await app.firstWindow()
     await press(p, 'Continuar')
     await press(p, 'Crear sala')
-    await press(p, 'Presentación de práctica')
     await app.evaluate(({ ipcMain }) => {
       const original = (ipcMain as any)._invokeHandlers.get('openRoom')
       ipcMain.removeHandler('openRoom')
@@ -179,11 +185,7 @@ test('Cancelar la verificación conserva el destino y permite crear una sala loc
     await expect(p.getByText(/Probando localhost.run/)).toBeVisible()
     await p.screenshot({ path: info.outputPath('backup.png'), scale: 'css' })
     await press(p, 'Cancelar')
-    await expect(p.getByRole('button', { name: 'Presentación de práctica' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-      { timeout: 1000 },
-    )
+    await expect(p.getByLabel('Conexión')).toHaveValue('internet')
     await app.evaluate(() => (globalThis as any).rejectStale())
     await p.getByLabel('Conexión').focus()
     await expect(p.getByRole('alert')).toHaveCount(0)
@@ -203,6 +205,10 @@ test('solo aplicación y pantalla, contraseña opcional, sin acceso por pestaña
     const p = await app.firstWindow()
     await press(p, 'Continuar')
     await press(p, 'Crear sala')
+    await expect(p.locator('input[type=password]')).toHaveValue('')
+    await expect(p.getByLabel('Conexión')).toHaveValue('internet')
+    expect(await p.locator('main').evaluate((m) => m.scrollHeight - m.clientHeight)).toBe(0)
+    await openPicker(p)
     await expect(p.locator('.modes button')).toHaveCount(2, { timeout: 1000 })
     await expect(p.getByRole('button', { name: 'Aplicación' })).toHaveAttribute(
       'aria-pressed',
@@ -211,9 +217,6 @@ test('solo aplicación y pantalla, contraseña opcional, sin acceso por pestaña
     expect(
       await p.evaluate(() => window.desktop!.prepare({ scope: 'tab', practice: true } as any)),
     ).toBe('Elige un destino.')
-    await expect(p.locator('input[type=password]')).toHaveValue('')
-    await expect(p.getByLabel('Conexión')).toHaveValue('internet')
-    expect(await p.locator('main').evaluate((m) => m.scrollHeight - m.clientHeight)).toBe(0)
   } finally {
     await app.close()
   }
@@ -227,7 +230,6 @@ test('contraseña incorrecta bloquea el acceso y la correcta aún requiere admis
       g = await guest.firstWindow()
     await press(h, 'Continuar')
     await press(h, 'Crear sala')
-    await press(h, 'Presentación de práctica')
     await h.getByLabel('Conexión').selectOption({ index: 1 })
     await h.getByLabel('Contraseña').fill('abc')
     await expect(h.getByRole('button', { name: 'Crear sala' })).toBeDisabled()
