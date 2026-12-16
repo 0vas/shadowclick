@@ -2,7 +2,7 @@
 
 # ShadowClick
 
-**Download 0.8.7** &nbsp; [macOS · DMG](https://github.com/0vas/shadowclick/releases/download/v0.8.7/ShadowClick-0.8.7-universal.dmg) &nbsp; | &nbsp; [Windows · EXE](https://github.com/0vas/shadowclick/releases/download/v0.8.7/ShadowClick-0.8.7-windows-x64.exe) &nbsp; | &nbsp; [Linux · AppImage](https://github.com/0vas/shadowclick/releases/download/v0.8.7/ShadowClick-0.8.7-linux-x86_64.AppImage)
+**Download 0.9.0** &nbsp; [macOS · DMG](https://github.com/0vas/shadowclick/releases/download/v0.9.0/ShadowClick-0.9.0-universal.dmg) &nbsp; | &nbsp; [Windows · EXE](https://github.com/0vas/shadowclick/releases/download/v0.9.0/ShadowClick-0.9.0-windows-x64.exe) &nbsp; | &nbsp; [Linux · AppImage](https://github.com/0vas/shadowclick/releases/download/v0.9.0/ShadowClick-0.9.0-linux-x86_64.AppImage)
 
 [SHA-256 · GitHub Releases](https://github.com/0vas/shadowclick/releases/latest)
 
@@ -13,7 +13,7 @@
 <p align="center">
   <img src="docs/assets/home-en.png" alt="Create or join a room in ShadowClick" width="30%">
   <img src="docs/assets/room-en.png" alt="The host checks Alex’s six digits" width="30%">
-  <img src="docs/assets/dark-en.png" alt="Guest remote in dark mode with one click confirmed" width="30%">
+  <img src="docs/assets/dark-en.png" alt="Guest remote in dark mode" width="30%">
 </p>
 
 _Real desktop screens from a practice room. Invitations, names, network addresses and verification numbers are examples. [How we capture them](https://github.com/0vas/shadowclick/blob/codex/desktop/scripts/guide-shots.cjs)._
@@ -24,14 +24,20 @@ ShadowClick sends clicks. Share the slide window through your video call so the 
 
 [Follow all six steps with screenshots →](https://0vas.github.io/shadowclick/docs/#quickstart)
 
-1. **Host.** Open the slide show, select **Create room → App** and choose its window. For a presentation that switches windows, choose **Screen** and select the monitor.
-2. **Connection.** Keep **Internet · Automatic** for computers on different networks. No router setup is needed. Leave **Password** blank or enter a unique passphrase of at least 8 characters. Select **Create room**.
+1. **Host.** Select **Create room**. Use **Internet · Automatic** across networks. Optionally add a password of eight characters or more. Confirm with **Create room**.
+2. **Target.** From the room, invite people first or select **Choose target**. Pick an **App** window or a **Screen**, then select **Share**.
 3. **Invite.** Share the link privately via **WhatsApp** or copy it. If you set a password, tell guests by phone or use a separate channel. The invitation omits the password.
 4. **Guest.** Open the link or paste it into **Join a room**. Enter your name and select **Join**. Enter the password if prompted. Everyone needs 0.8.7 or later for protected rooms.
 5. **Together.** Compare the six digits out loud. The host admits each guest, starts the presentation and leaves the pointer over the active slide. Press **Send click** or the space bar on the guest computer. Check that the slide advances and that **Pause** disables the remote.
 
+**Change target** pauses all remotes. Pick another window or display, then select **Share** and **Resume**. The room keeps its guests, password, link and counter. Cancelling keeps the previous target paused.
+
+**Compact mode** sits next to the pin. It shrinks the remote to a single 292 × 54 row. Select the arrows to expand it again.
+
+![Compact remote](docs/assets/compact-en.png)
+
 <p align="center">
-  <img src="docs/assets/target-en.png" width="30%" alt="App, Internet and optional password">
+  <img src="docs/assets/target-en.png" width="30%" alt="App selection">
   <img src="docs/assets/password-en.png" width="30%" alt="Verify password">
   <img src="docs/assets/verify-en.png" width="30%" alt="Compare the six digits">
 </p>
@@ -39,8 +45,8 @@ ShadowClick sends clicks. Share the slide window through your video call so the 
 | Platform | Where to get it | Notes |
 | --- | --- | --- |
 | macOS | [Verified DMG and SHA-256](https://github.com/0vas/shadowclick/releases/latest) | Apple Silicon and Intel. Share the download link to avoid messaging app restrictions on downloaded binaries. |
-| Windows | [Windows installer](https://github.com/0vas/shadowclick/releases/download/v0.8.7/ShadowClick-0.8.7-windows-x64.exe) | Run the x64 EXE. This preview is unsigned. |
-| Linux | [Linux x86_64](https://github.com/0vas/shadowclick/releases/download/v0.8.7/ShadowClick-0.8.7-linux-x86_64.AppImage) | Mark the AppImage executable and open it. External clicks require X11, libX11 and libXtst. On Wayland you can join as a guest. |
+| Windows | [Windows installer](https://github.com/0vas/shadowclick/releases/download/v0.9.0/ShadowClick-0.9.0-windows-x64.exe) | Run the x64 EXE. This preview is unsigned. |
+| Linux | [Linux x86_64](https://github.com/0vas/shadowclick/releases/download/v0.9.0/ShadowClick-0.9.0-linux-x86_64.AppImage) | Mark the AppImage executable and open it. External clicks require X11, libX11 and libXtst. On Wayland you can join as a guest. |
 
 ## Pick the right target
 
@@ -59,7 +65,7 @@ On macOS, allow Screen Recording for local previews and Accessibility for extern
   <img src="docs/assets/dark-en.png" alt="Dark guest remote" width="27%">
 </p>
 
-- **Settings** opens from the gear on any screen. Follow the system or choose English or Spanish and a light or dark theme. Other locales fall back to English. Preferences stay on the device. The remote stays at 328 × 464 logical pixels.
+- **Settings** opens from the gear on any screen. Follow the system or choose English or Spanish and a light or dark theme. Other locales fall back to English. Preferences stay on the device. The expanded remote measures 328 × 464 logical pixels.
 - **WhatsApp** prepares the invitation for you to send. If the desktop handler fails, the app copies the link and opens WhatsApp Web. Paste it into a private conversation. Locking the room hides sharing controls.
 - **Speaker count** opens access management. Revoke a speaker, pause or close the room. The emergency shortcut is **⌘ ⇧ X** on Mac or **Ctrl + Shift + X** on Windows and Linux.
 

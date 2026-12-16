@@ -148,3 +148,17 @@ test('guide theme follows the system, remembers overrides, and supports both net
     await browser.close()
   }
 })
+
+test('create first, share later, switch targets and collapse the remote in both languages', () => {
+  for (const language of ['es', 'en']) {
+    const html = readFileSync(
+      resolve(process.env.GUIDE_ROOT || 'docs', language === 'es' ? 'es' : '', 'index.html'),
+      'utf8',
+    )
+    const flow = html.slice(html.indexOf('id="host"'), html.indexOf('id="targets"'))
+    expect(flow).not.toMatch(/Crear sala → Aplicación|Create room → App/)
+    expect(flow).toMatch(language === 'es' ? /Elegir destino/ : /Choose target/)
+    expect(html).toMatch(language === 'es' ? /Cambiar destino/ : /Change target/)
+    expect(html).toMatch(language === 'es' ? /Modo compacto/ : /Compact mode/)
+  }
+})

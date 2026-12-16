@@ -2,7 +2,7 @@
 
 # ShadowClick
 
-**Descargar 0.8.7** &nbsp; [macOS · DMG](https://github.com/0vas/shadowclick/releases/download/v0.8.7/ShadowClick-0.8.7-universal.dmg) &nbsp; | &nbsp; [Windows · EXE](https://github.com/0vas/shadowclick/releases/download/v0.8.7/ShadowClick-0.8.7-windows-x64.exe) &nbsp; | &nbsp; [Linux · AppImage](https://github.com/0vas/shadowclick/releases/download/v0.8.7/ShadowClick-0.8.7-linux-x86_64.AppImage)
+**Descargar 0.9.0** &nbsp; [macOS · DMG](https://github.com/0vas/shadowclick/releases/download/v0.9.0/ShadowClick-0.9.0-universal.dmg) &nbsp; | &nbsp; [Windows · EXE](https://github.com/0vas/shadowclick/releases/download/v0.9.0/ShadowClick-0.9.0-windows-x64.exe) &nbsp; | &nbsp; [Linux · AppImage](https://github.com/0vas/shadowclick/releases/download/v0.9.0/ShadowClick-0.9.0-linux-x86_64.AppImage)
 
 [SHA-256 · GitHub Releases](https://github.com/0vas/shadowclick/releases/latest)
 
@@ -15,21 +15,27 @@ El anfitrión utiliza la app de escritorio. Para participar puedes usar la app o
 <p align="center">
   <img src="docs/assets/home-es.png" width="30%" alt="Inicio del mando">
   <img src="docs/assets/room-es.png" width="30%" alt="Solicitud de ingreso de Alex">
-  <img src="docs/assets/dark-es.png" width="30%" alt="Mando oscuro con un clic confirmado">
+  <img src="docs/assets/dark-es.png" width="30%" alt="Mando en modo oscuro">
 </p>
 
 _Capturas de una sala de ensayo con datos de ejemplo._
 
 ## Inicio rápido
 
-1. **Anfitrión.** Abre las diapositivas en modo presentación. Pulsa **Crear sala → Aplicación** y elige la ventana. Si necesitas cambiar de ventana, elige **Pantalla** y selecciona el monitor.
-2. **Conexión.** Deja **Internet · Automática** para equipos en distintas redes. No necesitas configurar el router. En **Contraseña** escribe una frase de al menos 8 caracteres o deja el campo vacío. Pulsa **Crear sala**.
+1. **Anfitrión.** Pulsa **Crear sala**. Para distintas redes deja **Internet · Automática**. Puedes añadir una contraseña de ocho caracteres o más. Confirma con **Crear sala**.
+2. **Destino.** Desde la sala puedes invitar primero o pulsar **Elegir destino**. Elige una ventana en **Aplicación** o un monitor en **Pantalla** y pulsa **Compartir**.
 3. **Invitación.** Envía el enlace por WhatsApp en privado. Si elegiste una contraseña, dila por teléfono o usa otro canal. La invitación no la incluye.
 4. **Invitado.** Abre el enlace en ShadowClick o pégalo en **Unirme a una sala**. Escribe tu nombre, pulsa **Unirme** e introduce la contraseña si se solicita. Para salas protegidas usen la versión 0.8.7 o posterior.
 5. **Ambos.** Comparen los seis dígitos por voz. El anfitrión admite a cada persona, pulsa **Iniciar presentación**, vuelve a la ventana y deja el puntero sobre la diapositiva. El invitado pulsa **Enviar clic** o la barra espaciadora. Comprueben que la diapositiva avanza y que **Pausar** desactiva el mando.
 
+**Cambiar destino** pausa los mandos. Elige otra ventana o pantalla, pulsa **Compartir** y luego **Reanudar**. Los invitados, la contraseña, el enlace y el contador se conservan. Cancelar mantiene el destino anterior en pausa.
+
+**Modo compacto** está junto a la chincheta. Reduce el mando a una fila de 292 × 54 píxeles. Pulsa las flechas para expandirlo.
+
+![Mando compacto](docs/assets/compact-es.png)
+
 <p align="center">
-  <img src="docs/assets/target-es.png" width="30%" alt="Aplicación, Internet y contraseña opcional">
+  <img src="docs/assets/target-es.png" width="30%" alt="Selector de aplicaciones">
   <img src="docs/assets/password-es.png" width="30%" alt="Verificar contraseña">
   <img src="docs/assets/verify-es.png" width="30%" alt="Comparar los seis dígitos">
 </p>
@@ -53,11 +59,11 @@ Abre el engranaje de la barra superior para cambiar el idioma o el tema sin sali
 2. Abre el DMG y arrastra ShadowClick sobre Aplicaciones. Si actualizas la app, cierra la copia anterior antes de reemplazarla.
 3. Expulsa la imagen de disco y abre ShadowClick desde Aplicaciones. Confirma el diálogo de apertura de macOS. Los invitados pueden pulsar **Continuar** sin autorizar capturas ni clics locales.
 
-Comparte el enlace de descarga. Si una app de mensajería guardó el archivo y macOS informa «File created by an AppSandbox, exec/open not allowed», descarga una copia nueva directamente desde el navegador y repite la instalación. No es necesario desactivar Gatekeeper. El archivo `.dmg.sha256` de la misma versión permite comprobar la descarga con `shasum -a 256 -c ShadowClick-0.8.7-universal.dmg.sha256`.
+Comparte el enlace de descarga. Si una app de mensajería guardó el archivo y macOS informa «File created by an AppSandbox, exec/open not allowed», descarga una copia nueva directamente desde el navegador y repite la instalación. No es necesario desactivar Gatekeeper. El archivo `.dmg.sha256` de la misma versión permite comprobar la descarga con `shasum -a 256 -c ShadowClick-0.9.0-universal.dmg.sha256`.
 
 ## Unirse cuando la otra Mac no abre la aplicación
 
-1. En el equipo que presenta, usa ShadowClick 0.8.7 o posterior y crea una sala con **Internet · Automática**. Comparte en privado la invitación completa y el archivo `ShadowClick-Mando-0.8.7.html`. El archivo es reutilizable y no contiene la clave de tu sala.
+1. En el equipo que presenta, usa ShadowClick 0.9.0 o posterior y crea una sala con **Internet · Automática**. Comparte en privado la invitación completa y el archivo `ShadowClick-Mando-0.9.0.html`. El archivo es reutilizable y no contiene la clave de tu sala.
 2. En la computadora invitada, guarda el HTML de confianza y ábrelo localmente en Brave o Chrome actualizado. En **Enlace de sala** pega el enlace original completo, incluido el fragmento después de #. Si ya abriste la página de invitación, copia el enlace del mensaje original.
 3. Escribe tu nombre, pulsa **Unirme** y verifica la contraseña si se solicita. Comparen los seis dígitos por voz antes de pulsar **Admitir** en el anfitrión. Al iniciar la presentación se activa **Enviar clic**. El mando HTML no requiere permisos de pantalla o accesibilidad. En modo Red local ambos equipos necesitan la app.
 
@@ -70,7 +76,7 @@ Comparte el enlace de descarga. Si una app de mensajería guardó el archivo y m
 
 **Aplicación y Pantalla completa.** En Windows se usan ventanas de escritorio Win32. En Linux se requieren X11, libX11 y libXtst. En Wayland puedes participar como invitado. El sistema puede pedir autorización de red al iniciar el servidor. macOS puede volver a solicitar permisos tras cambiar la instalación.
 
-**Pantalla completa en otro espacio de macOS.** Con ShadowClick 0.8.4 o posterior, activa primero la pantalla completa en Brave y vuelve a **Crear sala → Aplicación**. Busca el título de las diapositivas con la etiqueta **Otro espacio**. Si macOS no entrega una miniatura, puedes elegir la ventana por su título e icono. Puedes fijar el mando con la chincheta y cambiar de espacio para actualizar la lista. Al iniciar la presentación, vuelve a las diapositivas y deja el puntero donde normalmente haces clic para avanzar.
+**Pantalla completa en otro espacio de macOS.** Con ShadowClick 0.8.4 o posterior, activa primero la pantalla completa en Brave y vuelve a **Elegir destino → Aplicación**. Busca el título de las diapositivas con la etiqueta **Otro espacio**. Si macOS no entrega una miniatura, puedes elegir la ventana por su título e icono. Puedes fijar el mando con la chincheta y cambiar de espacio para actualizar la lista. Al iniciar la presentación, vuelve a las diapositivas y deja el puntero donde normalmente haces clic para avanzar.
 
 **Clics en Brave y otras ventanas en macOS.** El anfitrión debe usar la versión 0.8.3 o posterior. Elige **Aplicación** y selecciona la ventana con las diapositivas. Una vez iniciada la presentación, activa esa ventana y deja el puntero en una zona donde un clic manual avance. Se comprueban el foco, la ventana que recibiría el clic según macOS y su proceso. Las capas del sistema que dejan pasar clics ya no bloquean el avance. Si el clic se bloquea, revisa la indicación en ambos mandos. Los contadores reflejan los clics que ShadowClick envió al destino. La presentación decide cómo responder a cada clic.
 

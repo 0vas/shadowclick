@@ -90,7 +90,10 @@ async function host(p) {
   progress('Verified target change, guest admission, two isolated native clicks and same room')
   await press(p, 'Pausar clics')
   await receive('finished')
-  await press(p, 'Cerrar sala')
+  progress('Closing the room and checking the host returns home')
+  await p.getByRole('button', { name: 'Cerrar sala', exact: true }).press('Enter')
+  await expect(p.getByRole('button', { name: 'Crear sala', exact: true })).toBeVisible()
+  await receive('closed')
 }
 async function present(p, title, invitation) {
   const second = title === 'Luna'
@@ -180,8 +183,11 @@ async function guest(p) {
   await p.locator('.clicker:enabled').click()
   await expect(p.locator('.signal')).toContainText('2 clics', { timeout: 15000 })
   await expect(p.locator('.clicker')).toBeDisabled()
+  await expect(p.locator('.clicker')).toHaveAccessibleName('En pausa')
   await publish('finished', 'finished')
   await expect(p.getByText('Sesión finalizada')).toBeVisible({ timeout: 45000 })
+  await expect.poll(() => p.evaluate(() => innerHeight)).toBe(464)
+  await publish('closed', 'closed')
 }
 async function run() {
   assert(process.env.GITHUB_ACTIONS === 'true' && process.env.SC_RUNNER === 'github-hosted')
