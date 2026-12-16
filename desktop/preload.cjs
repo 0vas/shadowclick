@@ -2,6 +2,9 @@ const { contextBridge, ipcRenderer } = require('electron')
 
 contextBridge.exposeInMainWorld('desktop', {
   platform: process.platform,
+  locale: process.argv.find((a) => a.startsWith('--sc-locale='))?.split('=')[1],
+  appearance: (language, theme) => ipcRenderer.invoke('appearance', language, theme),
+  shareWhatsApp: () => ipcRenderer.invoke('shareWhatsApp'),
   permissions: () => ipcRenderer.invoke('permissions'),
   requestPermissions: () => ipcRenderer.invoke('requestPermissions'),
   restart: () => ipcRenderer.invoke('restart'),

@@ -27,8 +27,8 @@ config = {
  'title': title, 'format':'UDZO', 'filesystem':'HFS+', 'icon-size':100, 'text-size':13,
  'background':str(pathlib.Path('build/install.png').resolve()),
  'window':{'position':{'x':200,'y':180},'size':{'width':560,'height':320}},
- 'contents':[{'type':'file','path':app,'x':135,'y':165},
-             {'type':'link','path':'/Applications','x':425,'y':165}],
+ 'contents':[{'type':'file','path':app,'x':135,'y':139},
+             {'type':'link','path':'/Applications','x':425,'y':139}],
 }
 pathlib.Path(layout).write_text(json.dumps(config))
 PY

@@ -10,6 +10,7 @@ async function verify(app, profile) {
     '-g',
     app,
     '--args',
+    '--shadowclick-language=en',
     '--user-data-dir=' + profile,
     '--remote-debugging-port=0',
   ])
@@ -27,8 +28,8 @@ async function verify(app, profile) {
   const page = ctx.pages()[0] || (await ctx.waitForEvent('page', { timeout: 10000 }))
   try {
     await page.locator('.access').waitFor({ timeout: 13000 })
-    await page.getByRole('button', { name: 'Continuar', exact: true }).click({ timeout: 8000 })
-    await expect(page.getByRole('button', { name: 'Crear sala', exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Continue', exact: true }).click({ timeout: 8000 })
+    await expect(page.getByRole('button', { name: 'Create room', exact: true })).toBeVisible()
     console.log('Launch Services opened the installed copy')
   } finally {
     await page.evaluate(() => window.desktop.close()).catch(() => {})

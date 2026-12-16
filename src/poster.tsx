@@ -1,3 +1,4 @@
+import { useTranslation } from './i18n'
 export function Crest() {
   return (
     <svg className="crest" aria-hidden="true" viewBox="-24 -24 48 48" fill="currentColor">
@@ -31,8 +32,14 @@ function Ninja() {
         />
       </g>
       <path d="M109 160L94 187 57 201Q41 207 33 226H254Q246 204 225 199L193 187 179 159Z" />
-      <path fill="#402867" d="M39 225L55 208 102 189 116 202 85 225M178 190L225 204 239 224 191 223Z" />
-      <path fill="#8350c6" d="M49 217L57 208 101 191 82 205 66 206ZM236 216L210 208 191 193 224 206Z" />
+      <path
+        fill="#402867"
+        d="M39 225L55 208 102 189 116 202 85 225M178 190L225 204 239 224 191 223Z"
+      />
+      <path
+        fill="#8350c6"
+        d="M49 217L57 208 101 191 82 205 66 206ZM236 216L210 208 191 193 224 206Z"
+      />
       <path d="M57 226L84 207 94 203 74 226M205 226L191 201 208 209 223 226" />
       <path
         fill="#25173e"
@@ -40,7 +47,10 @@ function Ninja() {
         strokeWidth="4"
         d="M101 161L98 137Q96 102 119 91Q140 82 163 89Q188 97 190 133L185 169 174 193 138 208 109 187Z"
       />
-      <path fill="#50307d" d="M100 134Q99 89 141 89L157 90 135 95 126 105 150 98 130 111 112 123Z" />
+      <path
+        fill="#50307d"
+        d="M100 134Q99 89 141 89L157 90 135 95 126 105 150 98 130 111 112 123Z"
+      />
       <path fill="#9364de" d="M103 119Q115 86 146 90L126 95 117 104 122 103Z" />
       <path d="M141 110L169 96 159 106 178 106 172 110 186 116 189 142 101 142 102 126Z" />
       <path fill="#171127" d="M96 124Q138 103 191 119L194 135 184 151 100 146 94 136Z" />
@@ -55,7 +65,10 @@ function Ninja() {
           d="M114 145L138 140 166 136 146 149 141 154 131 149 124 155ZM149 153L172 142 166 155Z"
         />
         <path d="M108 139L119 143 141 151 140 155 117 148ZM146 151L162 140 181 134 173 142 148 155Z" />
-        <path fill="#fff5dc" d="M119 148L137 155Q124 158 119 148M151 153L171 143Q168 154 151 153Z" />
+        <path
+          fill="#fff5dc"
+          d="M119 148L137 155Q124 158 119 148M151 153L171 143Q168 154 151 153Z"
+        />
         <path d="M125 149Q127 159 132 152ZM157 149Q164 157 165 145Z" />
       </g>
       <path d="M105 152L123 160 145 152 168 157 183 145 179 178 150 201 123 190 108 176Z" />
@@ -68,13 +81,17 @@ function Ninja() {
       <path fill="#553290" d="M97 165Q120 190 167 194L112 200 90 183Z" />
       <path fill="#975bea" d="M88 179L101 165Q117 188 162 193L133 192 101 174Z" />
       <path fill="#331f56" d="M89 187L144 206 173 223 139 211 111 211Z" />
-      <path fill="#5c2ea8" d="M109 216C138 197 176 188 194 161L202 176Q180 205 136 216L117 225H98Z" />
+      <path
+        fill="#5c2ea8"
+        d="M109 216C138 197 176 188 194 161L202 176Q180 205 136 216L117 225H98Z"
+      />
       <path fill="#ab75ff" d="M141 200Q184 182 194 161L197 169 186 181Z" />
       <path fill="#392258" d="M140 224Q179 207 202 184L195 201 171 222 182 210 158 224Z" />
     </g>
   )
 }
 export function Wordmark({ pulse = 0 }: { pulse?: number }) {
+  const t = useTranslation()
   return (
     <div className="art" aria-hidden="true">
       <svg className="wordmark" viewBox="0 0 288 224">
@@ -87,7 +104,7 @@ export function Wordmark({ pulse = 0 }: { pulse?: number }) {
         />
         <g className="margins" fill="currentColor" textAnchor="middle">
           <text transform="translate(12 112)rotate(-90)">SHADOWCLICK　 /　 01</text>
-          <text transform="translate(276 42)rotate(90)">REMOTO</text>
+          <text transform="translate(276 42)rotate(90)">{t('REMOTO')}</text>
         </g>
         <g fill="currentColor" className="title">
           <text x="27" y="67" textLength="234" lengthAdjust="spacingAndGlyphs">

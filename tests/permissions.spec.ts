@@ -3,7 +3,7 @@ import { test, expect, _electron as electron } from '@playwright/test'
 test('macOS vuelve a comprobar ambos permisos con Ajustes abierto y refleja una revocación', async ({}, info) => {
   test.skip(process.platform !== 'darwin')
   const instance = await electron.launch({
-    args: ['.'],
+    args: ['.', '--shadowclick-language=es'],
     env: { ...process.env, SHADOWCLICK_TEST: '1' },
   })
   try {

@@ -1,11 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="560" height="320" viewBox="0 0 560 320">
   <rect width="560" height="320" fill="#fbf6ed"/>
-  <path d="M0 0h560v76H0z" fill="#6125d7"/>
-  <g fill="#fff9ef" text-anchor="middle" font-family="Helvetica Neue,Helvetica,sans-serif">
-    <text x="280" y="33" font-size="22" font-weight="bold">Instala ShadowClick</text>
-    <text x="280" y="57" font-size="15">Arrastra el icono a la carpeta Aplicaciones</text>
-  </g>
-  <path d="M244 165h71m-19-19 19 19-19 19" fill="none" stroke="#6828d9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M35 268h490" stroke="#d8c9e4"/>
-  <text x="280" y="298" fill="#362751" text-anchor="middle" font-family="Helvetica Neue,Helvetica,sans-serif" font-size="14">Después, expulsa el disco y abre ShadowClick desde Aplicaciones.</text>
+  <path d="M0 0h560v55H0z" fill="#6125d7"/>
+  <text x="280" y="36" fill="#fff9ef" text-anchor="middle" font-family="Helvetica Neue,Helvetica,sans-serif" font-size="23" font-weight="bold">ShadowClick</text>
+  <path d="M244 139h71m-19-19 19 19-19 19" fill="none" stroke="#6828d9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

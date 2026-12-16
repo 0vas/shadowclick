@@ -20,8 +20,14 @@ type Connection = {
 }
 type Target = { id?: string; scope: Scope; url: string; practice: boolean }
 interface Window {
+  practice?: {
+    onAppearance: (callback: (language: 'en' | 'es', theme: string) => void) => () => void
+  }
   desktop?: {
     platform: string
+    locale: string
+    appearance: (locale: string, theme: string) => Promise<void>
+    shareWhatsApp: () => Promise<'native' | 'web'>
     permissions: () => Promise<Access>
     requestPermissions: () => Promise<Access>
     restart: () => Promise<void>

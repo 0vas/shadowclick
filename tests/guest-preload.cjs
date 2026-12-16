@@ -1,6 +1,7 @@
 // Test-only clients share the certificate policy of the real guest process.
 const { contextBridge } = require('electron')
 contextBridge.exposeInMainWorld('desktop', {
+  locale:'es',
   stop: async () => {},
   onStop: () => () => {},
   joinRoom: async (invitation) => {

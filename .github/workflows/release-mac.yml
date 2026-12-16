@@ -114,5 +114,5 @@ jobs:
           printf '%s  %s\n' "$EXPECTED_SHA" "$dmg" > "$dmg.sha256"
           sha256sum -c "$dmg.sha256"
           gh release create "$GITHUB_REF_NAME" "$dmg" "$dmg.sha256" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "ShadowClick $VERSION para macOS" \
-            --notes "Para Apple Silicon e Intel. Descarga el DMG directamente en Safari. Arrastra ShadowClick a Aplicaciones, expulsa el disco y abre la app desde Aplicaciones. Para invitar a otros usuarios, comparte el enlace de descarga."
+            --title "ShadowClick $VERSION for macOS" \
+            --notes "Universal for Apple Silicon and Intel. Download the DMG directly in Safari. Drag ShadowClick into Applications, eject the disk and open the installed app. [Quickstart](https://0vas.github.io/shadowclick/docs/#quickstart) · [Guía en español](https://0vas.github.io/shadowclick/docs/es/#quickstart)"

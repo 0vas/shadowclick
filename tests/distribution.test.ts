@@ -64,3 +64,12 @@ test('la publicación comprueba el SHA del DMG firmado y separa permisos de escr
   )
   assert.match(run, /--verify-tag/)
 })
+
+test('Finder installer is language neutral with space for the status bar', () => {
+  const svg = readFileSync('build/install.svg', 'utf8')
+  assert.doesNotMatch(svg, /Instala|Arrastra|Después/)
+  const layout = readFileSync('scripts/mac-dmg.sh', 'utf8')
+  const centers = [...layout.matchAll(/'y':(\d+)}/g)].slice(-2)
+  assert.equal(centers.length, 2)
+  for (const [, y] of centers) assert.ok(Number(y) + 82 <= 240)
+})

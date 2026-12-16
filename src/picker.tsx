@@ -1,3 +1,4 @@
+import { useTranslation } from './i18n'
 import { useEffect, useState, useRef } from 'react'
 import {
   Monitor,
@@ -16,6 +17,7 @@ import {
 import { Wordmark } from './poster'
 const desktop = window.desktop!
 export function Permissions({ done }: { done: () => void }) {
+  const t = useTranslation()
   const [state, set] = useState<Access>()
   const [failed, fail] = useState(false)
   const mac = desktop.platform === 'darwin'
@@ -50,16 +52,18 @@ export function Permissions({ done }: { done: () => void }) {
   return (
     <main className="access">
       <ShieldCheck className="badge" />
-      <h1>{help ? 'Renovar permisos' : 'Permisos del equipo'}</h1>
+      <h1>{help ? t('Renovar permisos') : t('Permisos del equipo')}</h1>
       <p>
         {help
-          ? 'Tras actualizar, macOS puede guardar los permisos de una versión anterior.'
-          : 'Para mostrar vistas previas y enviar clics a otras aplicaciones se necesitan estos permisos.'}
+          ? t('Tras actualizar, macOS puede guardar los permisos de una versión anterior.')
+          : t(
+              'Para mostrar vistas previas y enviar clics a otras aplicaciones se necesitan estos permisos.',
+            )}
       </p>
       {(
         [
-          ['screen', 'Grabación de pantalla', Monitor],
-          ['accessibility', 'Accesibilidad', MousePointer2],
+          ['screen', t('Grabación de pantalla'), Monitor],
+          ['accessibility', t('Accesibilidad'), MousePointer2],
         ] as const
       ).map(([key, label, Icon]) => (
         <div className="permission" key={key}>
@@ -68,20 +72,20 @@ export function Permissions({ done }: { done: () => void }) {
             <b>{label}</b>
             <p aria-live="polite" className={mac && state?.[key] && !failed ? 'granted' : ''}>
               {failed
-                ? 'Error al comprobar'
+                ? t('Error al comprobar')
                 : state?.wayland
-                  ? 'Requiere una sesión X11'
+                  ? t('Requiere una sesión X11')
                   : !state
-                    ? 'Comprobando…'
+                    ? t('Comprobando…')
                     : !mac
-                      ? 'Sin solicitud adicional'
+                      ? t('Sin solicitud adicional')
                       : state[key]
-                        ? 'Permitido'
-                        : 'Sin acceso'}
+                        ? t('Permitido')
+                        : t('Sin acceso')}
             </p>
           </div>
           {mac && !state?.[key] ? (
-            <button onClick={() => desktop.openSettings(key)}>Ajustes</button>
+            <button onClick={() => desktop.openSettings(key)}>{t('Ajustes')}</button>
           ) : (
             state && !failed && !state.wayland && <Check />
           )}
@@ -90,24 +94,25 @@ export function Permissions({ done }: { done: () => void }) {
       {help ? (
         <>
           <p>
-            Primero reinicia la app. Si sigue sin acceso, quita ShadowClick con − en Ajustes. Usa +
-            para añadirla desde Aplicaciones y activa el permiso.
+            {t(
+              'Primero reinicia la app. Si sigue sin acceso, quita ShadowClick con − en Ajustes. Usa + para añadirla desde Aplicaciones y activa el permiso.',
+            )}
           </p>
           <button
             className="primary wide"
             onClick={() => desktop.restart().catch(() => fail(true))}
           >
-            Reiniciar ShadowClick
+            {t('Reiniciar ShadowClick')}
           </button>
           <button className="outline wide" onClick={() => showHelp(false)}>
-            Volver
+            {t('Volver')}
           </button>
         </>
       ) : (
         <>
           {missing && (
             <button className="accessHelp" onClick={() => showHelp(true)}>
-              ¿Ya los activaste?
+              {t('¿Ya los activaste?')}
             </button>
           )}
           {mac && (missing || failed) && (
@@ -120,16 +125,16 @@ export function Permissions({ done }: { done: () => void }) {
                 request(false)
               }}
             >
-              Solicitar permisos
+              {t('Solicitar permisos')}
             </button>
           )}
           <button
             className={missing ? 'outline wide' : 'primary wide continueAccess'}
             onClick={done}
           >
-            Continuar
+            {t('Continuar')}
           </button>
-          <p className="hint">Para unirte o ensayar no necesitas permisos.</p>
+          <p className="hint">{t('Para unirte o ensayar no necesitas permisos.')}</p>
         </>
       )}
     </main>
@@ -155,6 +160,7 @@ export function Picker({
   create: (target: Target, host: string, title: string) => void
   access: () => void
 }) {
+  const t = useTranslation()
   const [scope, change] = useState<Scope>('tab')
   const [items, list] = useState<Destination[]>([])
   const [selected, choose] = useState('')
@@ -232,19 +238,19 @@ export function Picker({
 
   const help =
     scope === 'app'
-      ? 'Activa la ventana y deja el puntero sobre las diapositivas.'
+      ? t('Activa la ventana y deja el puntero sobre las diapositivas.')
       : scope === 'desktop'
-        ? 'Deja el puntero sobre la presentación en la pantalla elegida.'
-        : 'El clic llega al centro de la pestaña activa.'
+        ? t('Deja el puntero sobre la presentación en la pantalla elegida.')
+        : t('El clic llega al centro de la pestaña activa.')
   return (
     <div className="pickerBody">
       <div className="pickerTitle">
-        <h1>¿Dónde recibir clics?</h1>
+        <h1>{t('¿Dónde recibir clics?')}</h1>
         <button
           className="round"
           disabled={busy}
-          title="Actualizar"
-          aria-label="Actualizar"
+          title={t('Actualizar')}
+          aria-label={t('Actualizar')}
           onClick={() => {
             clear()
             refresh((n) => n + 1)
@@ -253,12 +259,12 @@ export function Picker({
           <RefreshCw />
         </button>
       </div>
-      <p>Solo se envían clics. Las vistas previas son privadas.</p>
+      <p>{t('Solo se envían clics. Las vistas previas son privadas.')}</p>
       <div className="modes">
         {modes.map(([id, label, Icon]) => (
           <button
             key={id}
-            aria-label={label}
+            aria-label={t(label)}
             disabled={busy}
             aria-pressed={scope === id}
             onClick={() => {
@@ -271,7 +277,7 @@ export function Picker({
             }}
           >
             <Icon />
-            {id === 'desktop' ? <span aria-label={label}>Pantalla</span> : label}
+            {id === 'desktop' ? <span aria-label={t(label)}>{t('Pantalla')}</span> : t(label)}
           </button>
         ))}
       </div>
@@ -279,7 +285,7 @@ export function Picker({
         {scope === 'tab' && (
           <>
             <button
-              aria-label="Presentación de práctica"
+              aria-label={t('Presentación de práctica')}
               className="source"
               aria-pressed={selected === 'practice'}
               onClick={() => select('practice')}
@@ -289,7 +295,7 @@ export function Picker({
               </div>
               <span>
                 <Presentation />
-                Práctica
+                {t('Práctica')}
               </span>
             </button>
             <button
@@ -300,7 +306,7 @@ export function Picker({
               <div className="thumb">
                 <Link />
               </div>
-              <span>Enlace HTTPS</span>
+              <span>{t('Enlace HTTPS')}</span>
             </button>
             <button
               className="source"
@@ -313,7 +319,7 @@ export function Picker({
               <div className="thumb">
                 <PanelsTopLeft />
               </div>
-              <span>Chrome o Edge</span>
+              <span>{t('Chrome o Edge')}</span>
             </button>
           </>
         )}
@@ -322,7 +328,7 @@ export function Picker({
             key={item.id}
             aria-pressed={selected === item.id}
             className="source"
-            title={item.otherSpace ? item.name + ' · Otro espacio' : item.name}
+            title={item.otherSpace ? item.name + ' · ' + t('Otro espacio') : item.name}
             onClick={() => {
               select(item.id)
               pair(false)
@@ -334,7 +340,7 @@ export function Picker({
               ) : (
                 <Monitor />
               )}
-              {item.otherSpace && <small className="spaceTag">Otro espacio</small>}
+              {item.otherSpace && <small className="spaceTag">{t('Otro espacio')}</small>}
             </div>
             <span>{item.name}</span>
           </button>
@@ -342,14 +348,14 @@ export function Picker({
         {scope !== 'tab' && !items.length && (
           <div className="noSources">
             {loading ? (
-              'Buscando…'
+              t('Buscando…')
             ) : (
               <>
                 <Monitor />
-                <b>Sin vistas previas disponibles</b>
-                <p>Abre el destino, revisa los permisos y pulsa Actualizar.</p>
+                <b>{t('Sin vistas previas disponibles')}</b>
+                <p>{t('Abre el destino, revisa los permisos y pulsa Actualizar.')}</p>
                 <button className="outline" onClick={access}>
-                  Revisar permisos
+                  {t('Revisar permisos')}
                 </button>
               </>
             )}
@@ -360,7 +366,7 @@ export function Picker({
         <input
           type="url"
           autoFocus
-          aria-label="Enlace de la presentación"
+          aria-label={t('Enlace de la presentación')}
           placeholder="https://…"
           value={url}
           onChange={(e) => {
@@ -371,8 +377,8 @@ export function Picker({
       )}
       {scope === 'tab' && pairing ? (
         <div className="pair">
-          <p>Carga la extensión y pega la clave en la pestaña.</p>
-          <button onClick={() => desktop.extension()}>Ver extensión</button>
+          <p>{t('Carga la extensión y pega la clave en la pestaña.')}</p>
+          <button onClick={() => desktop.extension()}>{t('Ver extensión')}</button>
           <button
             onClick={async () => {
               try {
@@ -383,7 +389,7 @@ export function Picker({
               }
             }}
           >
-            {paired ? 'Clave copiada' : 'Copiar clave'}
+            {paired ? t('Clave copiada') : t('Copiar clave')}
           </button>
         </div>
       ) : (
@@ -391,9 +397,9 @@ export function Picker({
       )}
       <div className="network">
         <LockKeyhole />
-        <b>Conexión</b>
+        <b>{t('Conexión')}</b>
         <select
-          aria-label="Conexión"
+          aria-label={t('Conexión')}
           disabled={busy}
           value={ip}
           onChange={(e) => {
@@ -401,34 +407,37 @@ export function Picker({
             clear()
           }}
         >
-          <option value="internet">Internet · Automática</option>
+          <option value="internet">{t('Internet · Automática')}</option>
           {lan.map((host) => (
             <option key={host} value={host}>
-              Red local · {host}
+              {t('Red local ·')} {host}
             </option>
           ))}
-          {!lan.length && <option value="127.0.0.1">Este equipo</option>}
+          {!lan.length && <option value="127.0.0.1">{t('Este equipo')}</option>}
         </select>
       </div>
       <p className="networkHint" aria-live="polite">
         {ip === 'internet'
           ? busy
-            ? (backup ? 'Probando localhost.run' : 'Probando Cloudflare') + ' · ' + elapsed + ' s'
-            : 'Cloudflare y, si falla, localhost.run · Cifrado'
-          : 'Solo en tu red. Sin túnel externo.'}
+            ? (backup ? t('Probando localhost.run') : t('Probando Cloudflare')) +
+              ' · ' +
+              elapsed +
+              ' s'
+            : t('Cloudflare y, si falla, localhost.run · Cifrado')
+          : t('Solo en tu red. Sin túnel externo.')}
       </p>
       <div className="pickerFooter">
         <div>
           {error || failure ? (
-            <p role="alert">{error || failure}</p>
+            <p role="alert">{t(error || failure)}</p>
           ) : (
             <p>
               {target?.name ||
                 (selected === 'practice'
-                  ? 'Presentación de práctica'
+                  ? t('Presentación de práctica')
                   : selected === 'url'
-                    ? 'Pestaña de ShadowClick'
-                    : 'Selecciona un destino')}
+                    ? t('Pestaña de ShadowClick')
+                    : t('Selecciona un destino'))}
             </p>
           )}
         </div>
@@ -443,7 +452,7 @@ export function Picker({
             )
           }
         >
-          {busy ? 'Conectando…' : 'Crear sala'}
+          {busy ? t('Conectando…') : t('Crear sala')}
           <ArrowRight />
         </button>
       </div>

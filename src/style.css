@@ -1659,3 +1659,83 @@ header .pin[aria-pressed='true'] {
   height: 34px;
   margin-bottom: 12px;
 }
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --base: #1c1629;
+  --ink: #fff6ec;
+  --accent: #bd9aff;
+  --live: #77dfab;
+  --warn: #ff92a7;
+}
+:root[data-theme='dark'] header {
+  background: #5821b2;
+  color: #fff6ec;
+}
+:root[data-theme='dark'] header :is(button, .crest, .pin[aria-pressed='true']) {
+  color: inherit;
+}
+:root[data-theme='dark'] .thumb {
+  background: #392951;
+}
+:root[data-theme='dark'] .outline {
+  border-color: var(--edge);
+}
+.preferences {
+  width: 248px;
+  max-width: 100%;
+}
+.preferences fieldset {
+  margin: 18px 0;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.preferences legend {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  padding: 0;
+}
+.preferences legend svg {
+  color: var(--accent);
+}
+.preferences fieldset div {
+  display: flex;
+  padding: 3px;
+  gap: 2px;
+  background: var(--well);
+  border-radius: 10px;
+}
+.preferences button {
+  flex: 1;
+  flex-direction: column;
+  padding: 9px 0;
+  gap: 4px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+.preferences button[aria-pressed='true'] {
+  background: var(--base);
+  color: var(--accent);
+  box-shadow: 0 1px 4px #0002;
+}
+.invite code {
+  flex: 1;
+  min-width: 0;
+}
+.invite .whatsapp {
+  gap: 4px;
+  color: var(--live);
+  margin-left: auto;
+  padding-inline: 5px;
+}
+.invite .whatsapp:hover {
+  background: var(--base);
+}
+:root[data-theme='dark'] .art {
+  background: #5821b2;
+  color: #fff6ec;
+}

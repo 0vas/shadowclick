@@ -1,0 +1,288 @@
+import { createContext, useContext } from 'react'
+
+export type Language = 'en' | 'es'
+export const LanguageContext = createContext<Language>('es')
+export function useTranslation() {
+  return translator(useContext(LanguageContext))
+}
+
+export function translator(language: Language) {
+  return (text: string): string => {
+    if (language === 'es') return text
+    const prefix = 'Clic bloqueado. '
+    if (text.startsWith(prefix) && !english[text])
+      return english[prefix] + (english[text.slice(prefix.length)] ?? text.slice(prefix.length))
+    return Object.hasOwn(english, text) ? english[text] : text
+  }
+}
+
+const english: Record<string, string> = {
+  REMOTO: 'REMOTE',
+  Preferencias: 'Settings',
+  Idioma: 'Language',
+  Tema: 'Theme',
+  Sistema: 'System',
+  Claro: 'Light',
+  Oscuro: 'Dark',
+  'Compartir por WhatsApp': 'Share via WhatsApp',
+  'Pega el enlace en WhatsApp Web.': 'Paste the link into WhatsApp Web.',
+  'No se pudo abrir WhatsApp. Copia el enlace.': 'Could not open WhatsApp. Copy the link.',
+  ' ponentes': ' speakers',
+  'Autoriza Accesibilidad en Permisos.': 'Allow Accessibility in Permissions.',
+  'Autoriza Grabación de pantalla en Permisos.': 'Allow Screen Recording in Permissions.',
+  'Autoriza Grabación de pantalla y Accesibilidad en Permisos.':
+    'Allow Screen Recording and Accessibility in Permissions.',
+  Pestaña: 'Tab',
+  Aplicación: 'App',
+  'Pantalla completa': 'Full screen',
+  'Cómo funciona': 'How it works',
+  'Seguridad de la sesión': 'Session security',
+  Cerrar: 'Close',
+  'Presentación de práctica': 'Practice deck',
+  'La sesión terminó. Comprueba la conexión o pide otra invitación.':
+    'The session ended. Check your connection or ask for a new invitation.',
+  'No pudimos iniciar el canal seguro.': 'Could not start the secure channel.',
+  'Abre la aplicación de escritorio para recibir clics.': 'Open the desktop app to receive clicks.',
+  'Ambos túneles fallaron. Reintenta o elige Red local.':
+    'Both tunnels failed. Retry or choose Local network.',
+  'Revisa la red y el puerto TCP 7443.': 'Check your network and TCP port 7443.',
+  'Abre el enlace en un navegador compatible con WebRTC.':
+    'Open the link in a browser that supports WebRTC.',
+  'Escribe tu nombre para que el anfitrión te reconozca.':
+    'Enter your name so the host can recognize you.',
+  'Pega la invitación completa de ShadowClick para escritorio.':
+    'Paste the full ShadowClick desktop invitation.',
+  'No se pudo verificar la invitación.': 'Could not verify the invitation.',
+  'Selecciona y copia el código manualmente.': 'Select and copy the code manually.',
+  ' en espera': ' waiting',
+  'Cerrar ventana': 'Close window',
+  Minimizar: 'Minimize',
+  'Dejar de fijar': 'Unpin',
+  'Fijar encima': 'Keep on top',
+  'Probar botón': 'Test button',
+  'Haz un clic de prueba': 'Try a click',
+  'Clic de prueba · ': 'Test click · ',
+  'Mando para presentaciones': 'Presentation remote',
+  'Crear sala': 'Create room',
+  'Unirme a una sala': 'Join a room',
+  'Cifrado de extremo a extremo': 'End-to-end encryption',
+  'Volver al mando': 'Back to remote',
+  Cancelar: 'Cancel',
+  Inicio: 'Home',
+  'Conectando…': 'Connecting…',
+  'En vivo': 'Live',
+  'En pausa': 'Paused',
+  clic: 'click',
+  clics: 'clicks',
+  'Pausar clics': 'Pause clicks',
+  'Reanudar clics': 'Resume clicks',
+  'Deja la presentación al frente y el puntero sobre la diapositiva.':
+    'Keep the slides in front and the pointer on the slide.',
+  'Gestionar ponentes': 'Manage speakers',
+  'Ver presentación': 'Show deck',
+  'Cerrar sala': 'Close room',
+  Ponentes: 'Speakers',
+  'Tu sala': 'Your room',
+  'Abrir admisión': 'Unlock room',
+  'Bloquear acceso': 'Lock room',
+  Abrir: 'Unlock',
+  Bloquear: 'Lock',
+  'Mostrar código': 'Show code',
+  'Ocultar código': 'Hide code',
+  Copiado: 'Copied',
+  'Copiar código': 'Copy code',
+  'Internet · Enlace privado': 'Internet · Private link',
+  'Red local · Solo en la misma red': 'Local · Same network only',
+  'Ponentes ·': 'Speakers ·',
+  ' clics': ' clicks',
+  'Comparen los números por voz.': 'Compare the numbers out loud.',
+  'La admisión está cerrada.': 'The room is locked.',
+  'Esperando a los demás ponentes…': 'Waiting for other speakers…',
+  'Abre la admisión para recibir solicitudes.': 'Unlock to receive join requests.',
+  'Comparte la invitación en privado.': 'Share the invitation privately.',
+  'Admitir a ': 'Admit ',
+  Retirar: 'Remove',
+  Rechazar: 'Deny',
+  'Retirar a ': 'Remove ',
+  'Rechazar a ': 'Deny ',
+  'Iniciar presentación': 'Start presentation',
+  'Sesión finalizada': 'Session ended',
+  'clic confirmado': 'confirmed click',
+  'clics confirmados': 'confirmed clicks',
+  'Volver al inicio': 'Back home',
+  'Salir de la sala': 'Leave room',
+  'Usa la chincheta para fijar el mando sobre las demás ventanas.':
+    'Use the pin to keep the remote above other windows.',
+  'Quien presenta elige': 'The host chooses',
+  ', selecciona el destino y comparte el código en privado. Los invitados necesitan la app de escritorio.':
+    ', selects a target and shares the invitation privately. Each guest needs the desktop app.',
+  'Cada ponente abre el enlace o lo pega en': 'Guests open the link or paste it into',
+  'y escribe su nombre. Comparen por voz el número individual antes de admitirlo.':
+    'and enter their name. Compare numbers out loud before admitting each person.',
+  Pulsa: 'Select',
+  'y mantén las diapositivas al frente. Cada invitado puede avanzar con su mando o la barra espaciadora.':
+    'and keep the slides in front. Guests can use their remote or the space bar to advance.',
+  'Pulsa el contador de ponentes para gestionar el acceso. Para cerrar la sala usa':
+    'Select the speaker count to manage access. To close the room press',
+  'El anfitrión aprueba a cada persona y recibe sus clics por un canal cifrado. La sala dura hasta dos horas. El código sirve para todo el equipo.':
+    'The host approves each person and receives clicks over an encrypted channel. Rooms last up to two hours. Everyone uses the same invitation.',
+  'ShadowClick no transmite tu pantalla, audio ni posición del puntero. El servidor corre en tu equipo. Internet usa un túnel temporal de Cloudflare o localhost.run. En red local la invitación incluye la IP del anfitrión.':
+    'ShadowClick keeps your screen, audio and pointer position private. The server runs on your computer. Internet mode uses a temporary Cloudflare or localhost.run tunnel. Local invitations include the host’s IP.',
+  'Comparte solo la ventana de la presentación en tu videollamada. Así mantendrás en privado el código y la lista de ponentes.':
+    'Share only the presentation window on your video call to keep the code and speaker list private.',
+  Listo: 'Done',
+  'Unirme a la sala': 'Join room',
+  'Pega la invitación de Internet que te envió el anfitrión.':
+    'Paste the Internet invitation from the host.',
+  'Escribe tu nombre para que el anfitrión te admita.':
+    'Enter your name so the host can admit you.',
+  'Usa el código de quien presenta.': 'Use the host’s code.',
+  'Sala por Internet · Túnel de localhost.run': 'Online room · localhost.run tunnel',
+  'Sala por Internet · Túnel de Cloudflare': 'Online room · Cloudflare tunnel',
+  'Sala local · Usa la misma red del anfitrión.': 'Local room · Join the host’s network.',
+  'Pega la invitación completa de quien presenta.': 'Paste the host’s full invitation.',
+  'Tu nombre': 'Your name',
+  'Cómo te reconocerán': 'How others will recognize you',
+  'Enlace de sala': 'Room link',
+  'Código de sala': 'Room code',
+  'Pega la invitación completa': 'Paste the full invitation',
+  'Pega el código del anfitrión': 'Paste the host’s code',
+  Unirme: 'Join',
+  'Verifica el acceso': 'Verify access',
+  'Compara este número por voz con quien presenta.': 'Read this number to the host to verify it.',
+  'Esperando a que te admitan…': 'Waiting for approval…',
+  'Estás en la sala': 'You’re in',
+  'El mando se activará cuando empiece la presentación.':
+    'The remote will unlock when the presentation starts.',
+  'Enviar clic': 'Send click',
+  'Control en pausa': 'Remote paused',
+  'Toca el botón para avanzar': 'Tap the button to advance',
+  'O pulsa': 'Or press',
+  Espacio: 'Space',
+  'Renovar permisos': 'Refresh permissions',
+  'Permisos del equipo': 'Device permissions',
+  'Tras actualizar, macOS puede guardar los permisos de una versión anterior.':
+    'After an update, macOS may keep permissions for a previous version.',
+  'Para mostrar vistas previas y enviar clics a otras aplicaciones se necesitan estos permisos.':
+    'ShadowClick needs these permissions to show previews and send clicks to other apps.',
+  'Grabación de pantalla': 'Screen Recording',
+  Accesibilidad: 'Accessibility',
+  'Error al comprobar': 'Check failed',
+  'Requiere una sesión X11': 'Requires an X11 session',
+  'Comprobando…': 'Checking…',
+  'Sin solicitud adicional': 'No additional prompt',
+  Permitido: 'Allowed',
+  'Sin acceso': 'No access',
+  Ajustes: 'Open settings',
+  'Primero reinicia la app. Si sigue sin acceso, quita ShadowClick con − en Ajustes. Usa + para añadirla desde Aplicaciones y activa el permiso.':
+    'Restart the app first. If access is still blocked, remove ShadowClick with − in Settings. Use + to add it from Applications and enable access.',
+  'Reiniciar ShadowClick': 'Restart ShadowClick',
+  Volver: 'Back',
+  '¿Ya los activaste?': 'Already enabled?',
+  'Solicitar permisos': 'Request access',
+  Continuar: 'Continue',
+  'Para unirte o ensayar no necesitas permisos.': 'You can join or practice without permissions.',
+  'No se pudieron leer las vistas previas. Revisa los permisos.':
+    'Could not load previews. Check permissions.',
+  'Activa la ventana y deja el puntero sobre las diapositivas.':
+    'Focus the window and leave the pointer on the slides.',
+  'Deja el puntero sobre la presentación en la pantalla elegida.':
+    'Leave the pointer on the slides on the selected display.',
+  'El clic llega al centro de la pestaña activa.': 'Clicks go to the center of the active tab.',
+  '¿Dónde recibir clics?': 'Where should clicks go?',
+  Actualizar: 'Refresh',
+  'Solo se envían clics. Las vistas previas son privadas.':
+    'Only clicks are sent. Previews stay private.',
+  Pantalla: 'Screen',
+  Práctica: 'Practice',
+  'Enlace HTTPS': 'HTTPS link',
+  'Chrome o Edge': 'Chrome or Edge',
+  'Otro espacio': 'Other Space',
+  'Buscando…': 'Searching…',
+  'Sin vistas previas disponibles': 'No previews available',
+  'Abre el destino, revisa los permisos y pulsa Actualizar.':
+    'Open the target, check permissions and refresh.',
+  'Revisar permisos': 'Review permissions',
+  'Enlace de la presentación': 'Presentation link',
+  'Carga la extensión y pega la clave en la pestaña.':
+    'Load the extension and paste the key in the tab.',
+  'Ver extensión': 'Show extension',
+  'No se pudo iniciar el enlace con el navegador.': 'Could not pair with the browser.',
+  'Clave copiada': 'Key copied',
+  'Copiar clave': 'Copy key',
+  Conexión: 'Connection',
+  'Internet · Automática': 'Internet · Automatic',
+  'Red local ·': 'Local network ·',
+  'Este equipo': 'This computer',
+  'Probando localhost.run': 'Trying localhost.run',
+  'Probando Cloudflare': 'Trying Cloudflare',
+  'Cloudflare y, si falla, localhost.run · Cifrado':
+    'Cloudflare with localhost.run fallback · Encrypted',
+  'Solo en tu red. Sin túnel externo.': 'Local network only. No external tunnel.',
+  'Pestaña de ShadowClick': 'ShadowClick tab',
+  'Selecciona un destino': 'Choose a target',
+  Pausar: 'Pause',
+  Reanudar: 'Resume',
+  'Envía un clic para avanzar': 'Send a click to advance',
+  '¡Primer clic!': 'First click!',
+  'Ahora puede probar otro ponente': 'Now another speaker can try',
+  'Tu turno': 'Your turn',
+  'Prueba la barra espaciadora en el mando': 'Try the space bar on the remote',
+  'Fin del ensayo': 'End of practice',
+  'Envía un clic para volver al inicio': 'Send a click to start again',
+  'El clic llegó tarde o coincidió con otro. Pide otro clic.':
+    'The click was late or overlapped another. Ask for another click.',
+  'Espera a que se active el botón y vuelve a pulsar.':
+    'Wait for the button to light up and try again.',
+  'Activa la presentación y deja el puntero sobre ella.':
+    'Focus the presentation and leave the pointer on it.',
+  'El anfitrión debe activar la presentación.': 'The host needs to focus the presentation.',
+  'Activa la pestaña vinculada y revisa la extensión.':
+    'Activate the paired tab and check the extension.',
+  'El anfitrión debe revisar la pestaña.': 'The host needs to check the tab.',
+  'Activa la ventana elegida y deja el puntero quieto sobre la diapositiva.':
+    'Focus the selected window and hold the pointer still on a slide.',
+  'El anfitrión debe revisar la ventana y el puntero.':
+    'The host needs to check the window and pointer.',
+  'Deja el puntero quieto sobre la presentación en la pantalla elegida.':
+    'Hold the pointer still on the slides on the selected screen.',
+  'El anfitrión debe revisar la pantalla y el puntero.':
+    'The host needs to check the screen and pointer.',
+  'Revisa Accesibilidad y Grabación de pantalla.': 'Check Accessibility and Screen Recording.',
+  'El anfitrión debe revisar sus permisos.': 'The host needs to check permissions.',
+  'Se perdió la conexión con la sala.': 'Lost connection to the room.',
+  'La sala alcanzó el límite de dos horas.': 'The room reached its two-hour limit.',
+  'No se pudo conectar al túnel. Revisa que la sala siga abierta.':
+    'Could not reach the tunnel. Check that the room is still open.',
+  'Se requiere una invitación de escritorio': 'A desktop invitation is required',
+  'No se pudo conectar. Revisa tu red y el código.':
+    'Could not connect. Check the network and code.',
+  'Se interrumpió la admisión. Las conexiones activas siguen disponibles.':
+    'Admissions interrupted. Existing connections remain available.',
+  'No encontramos la sala. Revisa el código.': 'Room not found. Check the code.',
+  'Reconectando la sala…': 'Reconnecting…',
+  'Se agotó el tiempo de espera.': 'Connection timed out.',
+  'No se pudo verificar la conexión.': 'Could not verify the connection.',
+  'El código de seguridad no coincide.': 'The security code does not match.',
+  'Clic bloqueado. ': 'Click blocked. ',
+  'No pudimos enviar el clic al destino.': 'Could not send the click to the target.',
+  'Clic bloqueado. Revisa el destino o espera tu turno.':
+    'Click blocked. Check the target or wait your turn.',
+  'No se pudo activar el destino.': 'Could not activate the target.',
+  'Elige un destino.': 'Choose a target.',
+  'La pestaña ya no está disponible. Vuelve a enlazarla.': 'Tab unavailable. Pair it again.',
+  'Selecciona una pestaña, un enlace HTTPS o la presentación de práctica.':
+    'Select a tab, HTTPS link or practice deck.',
+  'Este modo requiere X11. Puedes usar Pestaña en Wayland.':
+    'This mode needs X11. Use Tab on Wayland.',
+  'El destino ya no está disponible. Actualiza la lista.': 'Target unavailable. Refresh the list.',
+  'No pudimos identificar este monitor de forma segura.': 'Could not safely identify this display.',
+  'No se pudo vincular la ventana. Comprueba los permisos del sistema.':
+    'Could not link the window. Check system permissions.',
+  'Selecciona de nuevo el destino.': 'Select the target again.',
+  'El atajo de emergencia no está disponible. Libéralo o usa Pestaña.':
+    'Emergency shortcut unavailable. Free it or use Tab.',
+  'No pudimos abrir la presentación. Revisa el enlace y los permisos de acceso.':
+    'Could not open the deck. Check the link and permissions.',
+  'La sesión se cerró.': 'The session closed.',
+}

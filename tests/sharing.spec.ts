@@ -1,7 +1,7 @@
 import { test, expect, _electron as electron, type Page } from '@playwright/test'
 const press = (p: Page, name: string) =>
   p.getByRole('button', { name, exact: true }).click({ timeout: 2500 })
-const launch = () => electron.launch({ args: ['.'], env: { ...process.env, SHADOWCLICK_TEST: '1' } })
+const launch = () => electron.launch({ args: ['.', '--shadowclick-language=es'], env: { ...process.env, SHADOWCLICK_TEST: '1' } })
 test('Al iniciar se explican permisos y el usuario puede continuar sin captura', async ({}, info) => {
   const app = await launch()
   try {
@@ -78,7 +78,7 @@ test('Internet automático sin IP pública y ventana fija en el selector', async
 test('El enlace de escritorio abre el formulario y espera confirmación', async () => {
   const link = 'shadowclick://join/#one-two.trycloudflare.com/' + 's'.repeat(22) + '.' + 'a'.repeat(64)
   const app = await electron.launch({
-    args: ['.', link],
+    args: ['.', '--shadowclick-language=es', link],
     env: { ...process.env, SHADOWCLICK_TEST: '1' },
   })
   try {

@@ -14,7 +14,7 @@ test('sala con varios mandos independientes, pausa y cierre', async ({}, info) =
   const apps: ElectronApplication[] = []
   const open = async () => {
     const app = await electron.launch({
-      args: ['.'],
+      args: ['.', '--shadowclick-language=es'],
       env: { ...process.env, SHADOWCLICK_TEST: '1' },
     })
     apps.push(app)

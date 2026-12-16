@@ -1,3 +1,4 @@
+import { useTranslation } from './i18n'
 import { Crest } from './poster'
 import { Pause, Play } from 'lucide-react'
 
@@ -26,6 +27,7 @@ type Props = {
   mode: 'send' | 'pause' | 'resume' | 'paused'
 }
 export function Dial({ label, action, disabled, mode }: Props) {
+  const t = useTranslation()
   return (
     <button
       type="button"
@@ -41,8 +43,14 @@ export function Dial({ label, action, disabled, mode }: Props) {
       <span className="seal" aria-hidden="true" />
       <Crest />
       <span className="key">
-        {mode === 'resume' ? <Play /> : mode === 'pause' || mode === 'paused' ? <Pause /> : <Pointer />}
-        <span>{mode === 'pause' ? 'Pausar' : mode === 'resume' ? 'Reanudar' : label}</span>
+        {mode === 'resume' ? (
+          <Play />
+        ) : mode === 'pause' || mode === 'paused' ? (
+          <Pause />
+        ) : (
+          <Pointer />
+        )}
+        <span>{mode === 'pause' ? t('Pausar') : mode === 'resume' ? t('Reanudar') : label}</span>
       </span>
     </button>
   )

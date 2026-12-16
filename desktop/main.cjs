@@ -35,6 +35,27 @@ const hardened = {
   webviewTag: false,
 }
 let main, deck, target, native, tray
+let locale = 'en',
+  theme = 'light',
+  paused = false
+function refreshTray() {
+  if (!tray) return
+  const es = locale === 'es'
+  tray.setContextMenu(
+    Menu.buildFromTemplate([
+      { label: es ? 'Mostrar ShadowClick' : 'Show ShadowClick', click: () => main.show() },
+      { label: es ? 'Finalizar sesión' : 'End session', click: () => stop(true) },
+    ]),
+  )
+  tray.setToolTip(
+    'ShadowClick · ' +
+      (paused ? (es ? 'En pausa' : 'Paused') : es ? 'Recibiendo clics' : 'Receiving clicks'),
+  )
+}
+function refreshPractice() {
+  if (deck && !deck.isDestroyed() && target?.scope === 'tab' && !target.url)
+    deck.webContents.send('appearance', locale, theme)
+}
 function restrict(s) {
   s.setPermissionRequestHandler((_wc, _permission, callback) => callback(false))
   s.setPermissionCheckHandler(() => false)
@@ -160,7 +181,12 @@ async function openDeck(url) {
     width: 1120,
     height: 720,
     autoHideMenuBar: true,
-    webPreferences: { ...hardened, partition, disableDialogs: true },
+    webPreferences: {
+      ...hardened,
+      partition,
+      disableDialogs: true,
+      ...(!url && { preload: path.join(__dirname, 'practice.cjs') }),
+    },
   }))
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   const allowed = (location) =>
@@ -178,7 +204,10 @@ async function openDeck(url) {
   })
   try {
     if (url) await win.loadURL(url)
-    else await win.loadFile(file('practice.html'))
+    else {
+      await win.loadFile(file('practice.html'))
+      refreshPractice()
+    }
     return win === deck && !win.isDestroyed()
   } catch {
     if (win === deck) deck = null
@@ -202,14 +231,9 @@ async function start() {
   if (!tray) {
     const image = nativeImage.createFromPath(file('tray.png')).resize({ width: 18, height: 18 })
     tray = new Tray(image)
-    tray.setContextMenu(
-      Menu.buildFromTemplate([
-        { label: 'Mostrar ShadowClick', click: () => main.show() },
-        { label: 'Finalizar sesión', click: () => stop(true) },
-      ]),
-    )
   }
-  tray.setToolTip('ShadowClick · Recibiendo clics')
+  paused = false
+  refreshTray()
   gate.enable(target.online)
   deck?.show()
   return ''
@@ -291,6 +315,12 @@ app.whenReady().then(() => {
     ...(mac && { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 13, y: 13 } }),
     webPreferences: {
       ...hardened,
+      additionalArguments: [
+        '--sc-locale=' +
+          (app.commandLine.getSwitchValue('shadowclick-language') ||
+            app.getPreferredSystemLanguages()[0] ||
+            app.getLocale()),
+      ],
       backgroundThrottling: false,
       preload: path.join(__dirname, 'preload.cjs'),
     },
@@ -344,10 +374,33 @@ app.whenReady().then(() => {
           ? path.join(process.resourcesPath, 'extension')
           : path.join(__dirname, '../extension'),
       ),
-    openRoom: (host, key) => {
+    appearance: (language, mode) => {
+      locale = language === 'es' ? 'es' : 'en'
+      theme = mode === 'dark' ? 'dark' : 'light'
+      refreshTray()
+      refreshPractice()
+    },
+    shareWhatsApp: async () => {
+      const link = target?.invitation
+      if (!link || !parseConnection(link)) throw Error('Invalid room')
+      try {
+        await shell.openExternal('whatsapp://send?text=' + encodeURIComponent(link))
+        return 'native'
+      } catch {
+        // Keep the room key out of browser URLs, history and HTTP requests.
+        if (target?.invitation !== link) throw Error('Room closed')
+        await clipboard.writeText(link)
+        await shell.openExternal('https://web.whatsapp.com/')
+        return 'web'
+      }
+    },
+    openRoom: async (host, key) => {
       if (!target) throw Error('Elige un destino')
       target.online = host === 'internet'
-      return network.open(host, key)
+      const selected = target
+      const room = await network.open(host, key)
+      if (selected === target) selected.invitation = room.invitation
+      return room
     },
     sendPacket: (id, data) => network.send(id, data),
     dial: (invite) => network.dial(invite),
@@ -373,7 +426,8 @@ app.whenReady().then(() => {
     ticket: () => gate.issue(),
     pause: () => {
       gate.stop()
-      tray?.setToolTip('ShadowClick · En pausa')
+      paused = true
+      refreshTray()
     },
     cancelOpen: () => stop(false, true),
     stop: () => stop(),

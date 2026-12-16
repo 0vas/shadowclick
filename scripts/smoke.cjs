@@ -13,7 +13,7 @@ async function smoke(executablePath) {
     const app = await electron.launch({
       executablePath,
       timeout: 16000,
-      args: [...(process.env.TEST_DEV ? ['.'] : []), '--user-data-dir=' + join(profiles, name)],
+      args: ['--shadowclick-language=es', ...(process.env.TEST_DEV ? ['.'] : []), '--user-data-dir=' + join(profiles, name)],
     })
     apps.push(app)
     const p = await app.firstWindow()

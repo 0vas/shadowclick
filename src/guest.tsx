@@ -1,3 +1,4 @@
+import { useTranslation } from './i18n'
 import { ShieldCheck, Radio, ArrowRight } from 'lucide-react'
 import { Dial } from './dial'
 import { Wordmark, Crest } from './poster'
@@ -25,28 +26,29 @@ export function JoinForm({
   scanned,
   portable,
 }: FormProps) {
+  const t = useTranslation()
   return (
     <>
       {' '}
       {mobile && <Wordmark />}
       <h1>
-        {scanned ? 'Unirme a la sala' : 'Unirme a una sala'}
+        {scanned ? t('Unirme a la sala') : t('Unirme a una sala')}
         <Crest />
       </h1>
       <p>
         {portable
-          ? 'Pega la invitación de Internet que te envió el anfitrión.'
+          ? t('Pega la invitación de Internet que te envió el anfitrión.')
           : scanned
-            ? 'Escribe tu nombre para que el anfitrión te admita.'
+            ? t('Escribe tu nombre para que el anfitrión te admita.')
             : mobile
-              ? 'Usa el código de quien presenta.'
+              ? t('Usa el código de quien presenta.')
               : code.includes('.app.lhr.life/')
-                ? 'Sala por Internet · Túnel de localhost.run'
+                ? t('Sala por Internet · Túnel de localhost.run')
                 : code.includes('.trycloudflare.com/')
-                  ? 'Sala por Internet · Túnel de Cloudflare'
+                  ? t('Sala por Internet · Túnel de Cloudflare')
                   : code
-                    ? 'Sala local · Usa la misma red del anfitrión.'
-                    : 'Pega la invitación completa de quien presenta.'}
+                    ? t('Sala local · Usa la misma red del anfitrión.')
+                    : t('Pega la invitación completa de quien presenta.')}
       </p>
       <form
         className="fields"
@@ -55,14 +57,14 @@ export function JoinForm({
           join()
         }}
       >
-        <label htmlFor="name">Tu nombre</label>
+        <label htmlFor="name">{t('Tu nombre')}</label>
         <input
           id="name"
           autoFocus={!mobile}
           autoComplete="off"
           maxLength={28}
           value={name}
-          placeholder="Cómo te reconocerán"
+          placeholder={t('Cómo te reconocerán')}
           onChange={(e) => {
             setName(e.target.value)
             fail('')
@@ -70,13 +72,13 @@ export function JoinForm({
         />
         {!scanned && (
           <>
-            <label htmlFor="invite">{portable ? 'Enlace de sala' : 'Código de sala'}</label>
+            <label htmlFor="invite">{portable ? t('Enlace de sala') : t('Código de sala')}</label>
             <input
               id="invite"
               autoComplete="off"
               spellCheck={false}
               placeholder={
-                portable ? 'Pega la invitación completa' : 'Pega el código del anfitrión'
+                portable ? t('Pega la invitación completa') : t('Pega el código del anfitrión')
               }
               value={code}
               onChange={(e) => {
@@ -87,8 +89,7 @@ export function JoinForm({
           </>
         )}
         <button disabled={!code.trim() || !name.trim()} className="primary wide">
-          Unirme
-          <ArrowRight />
+          {t('Unirme')} <ArrowRight />
         </button>
       </form>
     </>
@@ -107,35 +108,36 @@ export function GuestControl({
   const paused = phase === 'paused'
   const full = phase === 'active' || paused
   const canClick = phase === 'active' && status.ready
+  const t = useTranslation()
   return (
     <>
       {' '}
       {phase === 'checking' && (
         <>
           <ShieldCheck className="stateIcon" />
-          <h1>Verifica el acceso</h1>
-          <p>Compara este número por voz con quien presenta.</p>
+          <h1>{t('Verifica el acceso')}</h1>
+          <p>{t('Compara este número por voz con quien presenta.')}</p>
           <div className="digits">{status.number}</div>
-          <p className="hint">Esperando a que te admitan…</p>
+          <p className="hint">{t('Esperando a que te admitan…')}</p>
         </>
       )}
       {phase === 'waiting' && (
         <>
           <Radio className="stateIcon" />
-          <h1>Estás en la sala</h1>
-          <p>El mando se activará cuando empiece la presentación.</p>
+          <h1>{t('Estás en la sala')}</h1>
+          <p>{t('El mando se activará cuando empiece la presentación.')}</p>
         </>
       )}
       {full && (
         <>
           <div className="signal" role="status" aria-live="polite">
             <i className={paused ? 'idle' : ''} />
-            {paused ? 'En pausa' : 'En vivo'}
+            {paused ? t('En pausa') : t('En vivo')}
             <span>·</span>
-            {count} {count === 1 ? 'clic' : 'clics'}
+            {count} {count === 1 ? t('clic') : t('clics')}
           </div>
           <Dial
-            label={paused ? 'En pausa' : 'Enviar clic'}
+            label={paused ? t('En pausa') : t('Enviar clic')}
             mode={paused ? 'paused' : 'send'}
             disabled={!canClick}
             action={click}
@@ -143,12 +145,12 @@ export function GuestControl({
           {!message && (
             <p className="shortcut">
               {paused ? (
-                'Control en pausa'
+                t('Control en pausa')
               ) : mobile ? (
-                'Toca el botón para avanzar'
+                t('Toca el botón para avanzar')
               ) : (
                 <>
-                  O pulsa <kbd>Espacio</kbd>
+                  {t('O pulsa')} <kbd>{t('Espacio')}</kbd>
                 </>
               )}
             </p>
