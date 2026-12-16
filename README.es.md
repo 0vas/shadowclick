@@ -2,7 +2,11 @@
 
 # ShadowClick
 
-**[Descargar para Mac](https://github.com/0vas/shadowclick/releases/latest) · [Guía visual](https://0vas.github.io/shadowclick/docs/es/) · [English](README.md) · [Código de escritorio](https://github.com/0vas/shadowclick/tree/codex/desktop)**
+**Descargar 0.8.6** &nbsp; [macOS · DMG](https://github.com/0vas/shadowclick/releases/download/v0.8.6/ShadowClick-0.8.6-universal.dmg) &nbsp; | &nbsp; [Windows · EXE](https://github.com/0vas/shadowclick/releases/download/v0.8.6/ShadowClick-0.8.6-windows-x64.exe) &nbsp; | &nbsp; [Linux · AppImage](https://github.com/0vas/shadowclick/releases/download/v0.8.6/ShadowClick-0.8.6-linux-x86_64.AppImage)
+
+[SHA-256 · GitHub Releases](https://github.com/0vas/shadowclick/releases/latest)
+
+**[Guía visual](https://0vas.github.io/shadowclick/docs/es/) · [English](README.md) · [Código de escritorio](https://github.com/0vas/shadowclick/tree/codex/desktop)**
 
 Una persona presenta y hasta 15 invitados envían clics desde sus computadoras. Cada uno tiene un mando y necesita aprobación individual. ShadowClick transmite órdenes de clic. Para que la audiencia vea las diapositivas, comparte la presentación por separado en tu videollamada. Las vistas previas del selector se quedan en el equipo del anfitrión.
 
@@ -30,6 +34,11 @@ _Capturas de una sala de ensayo con datos de ejemplo._
 Abre el engranaje de la barra superior para cambiar el idioma o el tema sin salir de la sala. Desde la versión 0.8.6, la app sigue el sistema por defecto. Permite elegir español o inglés y tema claro u oscuro. Si el idioma del equipo no es compatible usa inglés.
 
 **WhatsApp** prepara el enlace en la app de escritorio. Elige el destinatario antes de enviarlo. Si la app no se abre, ShadowClick intenta copiar el enlace y abrir WhatsApp Web para que lo pegues en privado. Bloquear la admisión oculta el enlace y el botón.
+
+## Instalar en Windows o Linux
+
+- **Windows x64**. Descarga el EXE y ejecuta el instalador. Esta versión aún no tiene firma de editor. El sistema puede bloquearla.
+- **Linux x86_64**. En las propiedades del AppImage permite ejecutarlo como programa y ábrelo. Para controlar aplicaciones o pantallas usa X11. En Wayland puedes usar Pestaña o unirte como invitado.
 
 ## Instalar en macOS
 

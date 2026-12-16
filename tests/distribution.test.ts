@@ -55,7 +55,7 @@ test(
 )
 test('la publicación comprueba el SHA del DMG firmado y separa permisos de escritura y firma', () => {
   const { jobs } = yaml.load(readFileSync('.github/workflows/release-mac.yml', 'utf8'))
-  assert.deepEqual(jobs.publish.needs, ['build', 'sign'])
+  assert.deepEqual(jobs.publish.needs, ['build', 'sign', 'desktop'])
   assert.equal(jobs.publish.permissions.contents, 'write')
   assert.doesNotMatch(JSON.stringify(jobs.publish), /CSC_LINK|APPLE_|checkout@/)
   const run = jobs.publish.steps.at(-1).run
@@ -72,4 +72,40 @@ test('Finder installer is language neutral with space for the status bar', () =>
   const centers = [...layout.matchAll(/'y':(\d+)}/g)].slice(-2)
   assert.equal(centers.length, 2)
   for (const [, y] of centers) assert.ok(Number(y) + 82 <= 240)
+})
+
+test('every tag releases Windows and Linux with individual checksums alongside the signed DMG', () => {
+  const { jobs } = yaml.load(readFileSync('.github/workflows/release-mac.yml', 'utf8'))
+  const desktop = yaml.load(readFileSync('.github/workflows/desktop.yml', 'utf8'))
+  assert.ok(Object.hasOwn(desktop.on, 'workflow_call'))
+  assert.equal(jobs.desktop.uses, './.github/workflows/desktop.yml')
+  assert.equal(jobs.desktop.secrets, undefined)
+  const steps = jobs.publish.steps
+  for (const os of ['windows-latest', 'ubuntu-latest']) {
+    assert.ok(
+      steps.some(
+        (s: any) => s.with?.name === 'ShadowClick-' + os && s.with['digest-mismatch'] === 'error',
+      ),
+    )
+  }
+  const run = steps.at(-1).run
+  assert.match(run, /windows-x64\.exe/)
+  assert.match(run, /linux-x86_64\.AppImage/)
+  assert.ok(run.indexOf('gh release create') > run.indexOf('sha256sum -c'))
+  for (const v of ['win', 'linux', 'dmg'])
+    assert.ok(run.slice(run.indexOf('gh release create')).includes('$' + v + '.sha256'))
+})
+
+test('both READMEs link directly to all three published packages', () => {
+  for (const filename of ['README.md', 'README.es.md']) {
+    const text = readFileSync(filename, 'utf8')
+    for (const asset of ['linux-x86_64.AppImage', 'windows-x64.exe', 'universal.dmg']) {
+      assert.ok(
+        text.includes(
+          'https://github.com/0vas/shadowclick/releases/download/v0.8.6/ShadowClick-0.8.6-' + asset,
+        ),
+        filename + ' ' + asset,
+      )
+    }
+  }
 })

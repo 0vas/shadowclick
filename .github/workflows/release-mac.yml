@@ -1,4 +1,4 @@
-name: ShadowClick macOS
+name: ShadowClick releases
 on:
   push:
     tags: ['v*.*.*']
@@ -39,6 +39,10 @@ jobs:
       - run: npx --no-install tsc --noEmit && npx --no-install vite build
       - working-directory: relay
         run: go test -race ./... && go vet ./...
+
+  desktop:
+    needs: build
+    uses: ./.github/workflows/desktop.yml
 
   sign:
     needs: build
@@ -93,7 +97,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    needs: [build, sign]
+    needs: [build, sign, desktop]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -104,7 +108,17 @@ jobs:
         with:
           name: ShadowClick-${{ needs.build.outputs.version }}-universal.dmg
           digest-mismatch: error
-      - name: Publicar el DMG verificado y su SHA-256
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: ShadowClick-windows-latest
+          path: windows
+          digest-mismatch: error
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: ShadowClick-ubuntu-latest
+          path: ubuntu
+          digest-mismatch: error
+      - name: Publish all three verified installers and their checksums
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.build.outputs.version }}
@@ -113,6 +127,16 @@ jobs:
           dmg="ShadowClick-$VERSION-universal.dmg"
           printf '%s  %s\n' "$EXPECTED_SHA" "$dmg" > "$dmg.sha256"
           sha256sum -c "$dmg.sha256"
-          gh release create "$GITHUB_REF_NAME" "$dmg" "$dmg.sha256" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "ShadowClick $VERSION for macOS" \
-            --notes "Universal for Apple Silicon and Intel. Download the DMG directly in Safari. Drag ShadowClick into Applications, eject the disk and open the installed app. [Quickstart](https://0vas.github.io/shadowclick/docs/#quickstart) · [Guía en español](https://0vas.github.io/shadowclick/docs/es/#quickstart)"
+          win="ShadowClick-$VERSION-windows-x64.exe"
+          linux="ShadowClick-$VERSION-linux-x86_64.AppImage"
+          mv -- "windows/ShadowClick Setup $VERSION.exe" "$win"
+          mv -- "ubuntu/ShadowClick-$VERSION.AppImage" "$linux"
+          file "$win" | grep -q 'Nullsoft Installer'
+          file "$linux" | grep -q 'ELF 64-bit.*x86-64'
+          for asset in "$win" "$linux"; do
+            sha256sum "$asset" > "$asset.sha256"
+            sha256sum -c "$asset.sha256"
+          done
+          gh release create "$GITHUB_REF_NAME" "$dmg" "$dmg.sha256" "$win" "$win.sha256" "$linux" "$linux.sha256" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "ShadowClick $VERSION" \
+            --notes "Choose the universal signed and notarized DMG for macOS, the unsigned x64 installer for Windows or the x86_64 AppImage for Linux. Each download includes a separate SHA-256 checksum. [Installation](https://0vas.github.io/shadowclick/docs/#install) · [Quickstart](https://0vas.github.io/shadowclick/docs/#quickstart) · [Guía en español](https://0vas.github.io/shadowclick/docs/es/#quickstart)"

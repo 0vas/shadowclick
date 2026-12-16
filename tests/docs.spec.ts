@@ -10,8 +10,20 @@ test('visual guides work in both languages on desktop and phone', async () => {
     page.on('pageerror', (e) => failures.push(e.message))
     page.on('requestfailed', (r) => failures.push(r.url() + ' ' + r.failure()?.errorText))
     for (const lang of ['en', 'es']) {
-      await page.goto(pathToFileURL(resolve('docs', lang === 'es' ? 'es' : '', 'index.html')).href)
+      await page.goto(
+        pathToFileURL(
+          resolve(process.env.GUIDE_ROOT || 'docs', lang === 'es' ? 'es' : '', 'index.html'),
+        ).href,
+      )
       await expect(page.locator('html')).toHaveAttribute('lang', lang)
+      await expect(page.locator('.poster h1')).toHaveText(/shadow\s*click/i, { timeout: 1000 })
+      await expect(page.locator('.stats dd')).toHaveCount(6)
+      for (const name of ['universal.dmg', 'windows-x64.exe', 'linux-x86_64.AppImage']) {
+        const url =
+          'https://github.com/0vas/shadowclick/releases/download/v0.8.6/ShadowClick-0.8.6-' + name
+        await expect(page.locator('#install a[href="' + url + '"]')).toBeVisible()
+        await expect(page.locator('#install a[href="' + url + '.sha256"]')).toBeVisible()
+      }
       for (const width of [1280, 375]) {
         await page.setViewportSize({ width, height: 860 })
         await page.evaluate(() => document.fonts.ready)
@@ -50,7 +62,22 @@ test('visual guides work in both languages on desktop and phone', async () => {
           ),
         ).toBeTruthy()
       }
-      await page.locator('nav.compact a[href="#architecture"]').click()
+      await page.locator('header button[aria-controls="menu"]').focus()
+      await page.keyboard.press('Enter')
+      await expect(page.locator('#menu a').first()).toBeFocused()
+      await page.keyboard.press('Escape')
+      await expect(page.locator('#menu')).toBeHidden()
+      await page.locator('.statement a[href="#guest"]').click()
+      await expect(page.locator('.steps details[open] summary')).toHaveAttribute('id', 'guest')
+      await page.locator('button[data-move="1"]').click()
+      await expect(page.locator('.steps details[open] summary')).toHaveAttribute('id', 'verify')
+      await page.locator('button[data-move="-1"]').click()
+      await expect(page.locator('.steps details[open] summary')).toHaveAttribute('id', 'guest')
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await expect(page.locator('[data-piece]').first()).toHaveCSS('opacity', '1')
+      await page.locator('header button[aria-controls="menu"]').click()
+      await page.locator('#menu a[href="#architecture"]').click()
+      await expect(page.locator('#menu')).toBeHidden()
       await page.locator('header a[hreflang]').click()
       await expect(page).toHaveURL(/#architecture$/)
       await page.waitForLoadState('load')
