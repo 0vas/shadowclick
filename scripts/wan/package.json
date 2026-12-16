@@ -1,1 +1,11 @@
-{"name":"shadowclick-wan-test","version":"1.0.0","private":true,"dependencies":{"@actions/artifact":"6.3.1"}}
+{
+  "name": "shadowclick-wan-test",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@actions/artifact": "6.3.1"
+  },
+  "overrides": {
+    "glob": "15.0.5"
+  }
+}

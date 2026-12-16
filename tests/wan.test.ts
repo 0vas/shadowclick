@@ -31,3 +31,28 @@ test('the invitation is sealed to an ephemeral recipient and the receipt is boun
   assert.notEqual(receipt('wrong', '001025'), receipt('secret', '001025'))
   assert.throws(() => receipt('secret', ''))
 })
+test('tunnel diagnostics never include the invitation or provider response', async () => {
+  const { diagnose } = req('../scripts/wan/diagnose.cjs')
+  const secret = 'must-not-appear'
+  const room = { host: 'sample.app.lhr.life', key: secret }
+  const { EventEmitter } = req('node:events')
+  for (const event of ['upgrade', 'response', 'error']) {
+    const request = (options: any) => {
+      assert.match(options.path, /^\/room\/[a-f0-9]{64}$/)
+      assert.equal(options.hostname, room.host)
+      const req = new EventEmitter()
+      req.end = () =>
+        req.emit(
+          event,
+          { statusCode: 403, body: secret, code: secret, destroy() {} },
+          { destroy() {} },
+        )
+      return req
+    }
+    const message = await diagnose(room, request)
+    assert.equal(
+      message,
+      { upgrade: 'WSS available', response: 'HTTP 403', error: 'Connection error' }[event],
+    )
+  }
+})
