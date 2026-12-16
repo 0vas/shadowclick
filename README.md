@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/0vas/shadowclick/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/0vas/shadowclick?style=flat-square&color=6928d9&labelColor=26183c"></a>
-  <a href="https://github.com/0vas/shadowclick/actions?query=branch%3Acodex%2Fdesktop"><img alt="Desktop CI" src="https://img.shields.io/github/actions/workflow/status/0vas/shadowclick/desktop.yml?branch=codex%2Fdesktop&style=flat-square&label=Desktop%20CI&labelColor=26183c"></a>
+  <a href="https://github.com/0vas/shadowclick/actions?query=branch%3Acodex%2Fdesktop"><img alt="Desktop CI" src="https://github.com/0vas/shadowclick/actions/workflows/desktop.yml/badge.svg?branch=codex%2Fdesktop"></a>
   <a href="https://github.com/0vas/shadowclick/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/0vas/shadowclick/total?style=flat-square&color=7952cc&labelColor=26183c"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-c4a2ff?style=flat-square&labelColor=26183c"></a>
 </p>
