@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security issue privately
+    url: https://github.com/0vas/shadowclick/security/advisories/new
+    about: Keep security details and room invitations out of public issues.
+  - name: Visual guide and troubleshooting
+    url: https://0vas.github.io/shadowclick/docs/#help
+    about: Check permissions, connectivity and the selected target.

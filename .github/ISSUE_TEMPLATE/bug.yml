@@ -1,0 +1,25 @@
+name: Bug report
+description: Describe an unexpected result in English or Spanish.
+body:
+  - type: markdown
+    attributes:
+      value: Use sample data only. Remove room links, IP addresses, verification codes, passwords and personal details. Report vulnerabilities privately.
+  - type: input
+    id: environment
+    attributes:
+      label: ShadowClick version and operating system
+      placeholder: 0.9.1 on macOS, Windows or Linux
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Role and network
+      placeholder: Guest on Windows, host on Linux, Internet mode
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce this?
+      description: Include the selected target, what you expected and what you saw.
+    validations:
+      required: true
