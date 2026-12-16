@@ -56,3 +56,37 @@ test('tunnel diagnostics never include the invitation or provider response', asy
     )
   }
 })
+
+test('a listed coordination file can take a moment to become downloadable', async () => {
+  const { download } = req('../scripts/wan/download.cjs')
+  const missing = Object.assign(new Error(), { name: 'ArtifactNotFoundError' })
+  const attempts: number[] = []
+  const client = {
+    async downloadArtifact(id: number, { path }: { path: string }) {
+      assert.equal(path, 'in-offer')
+      attempts.push(id)
+      if (attempts.length === 1) throw missing
+    },
+  }
+  const wait = async () => {}
+  await download(client, 42, 'in-offer', wait)
+  assert.deepEqual(attempts, [42, 42])
+  for (const error of [new Error('access denied'), missing]) {
+    let count = 0
+    await assert.rejects(
+      download(
+        {
+          async downloadArtifact() {
+            count++
+            throw error
+          },
+        },
+        42,
+        'in-offer',
+        wait,
+      ),
+      error,
+    )
+    assert.equal(count, error === missing ? 4 : 1)
+  }
+})

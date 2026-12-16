@@ -9,6 +9,7 @@ const { randomUUID } = require('node:crypto')
 const { setTimeout: delay } = require('node:timers/promises')
 const assert = require('node:assert/strict')
 const { identity, seal, receipt } = require('./privacy.cjs')
+const { download } = require('./download.cjs')
 const { parseConnection } = require('../../desktop/connection.cjs')
 
 const apps = []
@@ -35,7 +36,7 @@ async function receive(topic) {
     if (item) {
       assert(item.size < 8192)
       const folder = join(dir, 'in-' + topic)
-      await client.downloadArtifact(item.id, { path: folder })
+      await download(client, item.id, folder)
       return readFileSync(join(folder, topic), 'utf8')
     }
     await delay(2500)
