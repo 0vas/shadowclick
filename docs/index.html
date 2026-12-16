@@ -139,6 +139,7 @@ header,
   --purple: var(--cover, #6423d4);
 }
 .tools {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -152,34 +153,73 @@ header,
   border: 1px solid #faf3e97f;
   border-radius: 50%;
 }
-.theme svg {
-  width: 22px;
+.theme svg,
+#themes svg {
+  width: 20px;
   stroke: currentColor;
   stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   fill: none;
 }
-.theme svg > * {
-  display: none;
-}
-[data-theme='system'] .theme .system,
-[data-theme='dark'] .theme .dark,
-[data-theme='light'] .theme .light {
-  display: block;
-}
-.theme select {
+#themes {
   position: absolute;
-  inset: 0;
+  right: 0;
+  top: calc(50% + var(--bar) / 2 + 8px);
+  width: 184px;
+  max-height: calc(100dvh - var(--bar) - 16px);
+  overflow: auto;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--rule) 65%, var(--paper));
+  border-radius: 17px;
+  box-shadow:
+    0 12px 34px #12062330,
+    0 2px 6px #12062314;
+}
+#themes button {
+  display: grid;
+  grid-template-columns: 20px 1fr 16px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
   width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-  font-size: 16px;
+  min-height: 44px;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 580;
+  border-radius: 11px;
+  outline-offset: -3px;
 }
-.theme:focus-within {
-  outline: 3px solid #e7914c;
-  outline-offset: 2px;
+#themes button:focus-visible {
+  outline: 2px solid var(--purple);
 }
-.theme:hover,
+#themes button + button {
+  margin-top: 2px;
+}
+#themes button:hover {
+  background: color-mix(in srgb, var(--purple) 7%, var(--paper));
+}
+#themes [aria-checked='true'] {
+  color: var(--purple);
+  background: var(--well);
+  font-weight: 730;
+}
+#themes [aria-checked='true']::after {
+  content: '';
+  width: 5px;
+  height: 10px;
+  justify-self: center;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+.theme[aria-expanded='true'] {
+  background: #faf3e9;
+  color: var(--cover, var(--purple));
+}
+.theme[aria-expanded='false']:hover,
 header a[hreflang]:hover {
   background: #fff2;
 }
@@ -204,7 +244,7 @@ header nav {
   align-items: center;
 }
 header nav a,
-header button {
+header nav button {
   display: flex;
   gap: 9px;
   align-items: center;
@@ -214,17 +254,17 @@ header button {
   font-weight: 900;
   line-height: 1.3;
 }
-header button i {
+header nav button i {
   border-block: 2px solid;
   width: 20px;
   height: 10px;
 }
-header button[aria-expanded='true'] i {
+header nav button[aria-expanded='true'] i {
   height: 0;
   border-bottom: none;
 }
 header a:hover,
-header button:hover {
+header nav button:hover {
   text-decoration: underline;
   text-underline-offset: 5px;
 }
@@ -1067,13 +1107,13 @@ footer {
     width: 100%;
   }
   header nav a,
-  header button {
+  header nav button {
     font-size: clamp(14px, 4.1vw, 20px);
     letter-spacing: -0.035em;
     gap: 5px;
     font-stretch: 80%;
   }
-  header button i {
+  header nav button i {
     width: 13px;
     height: 8px;
   }
@@ -1256,7 +1296,7 @@ footer {
 }
 
 @media (max-width: 410px) {
-  header button {
+  header nav button {
     font-size: 0;
     gap: 0;
     padding: 12px 5px;
@@ -1288,24 +1328,36 @@ footer {
         <a href="#quickstart">Quickstart</a>
       </nav>
       <div class="tools">
-        <label class="theme" title="Guide theme">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <g class="system">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" />
-            </g>
-            <g class="light">
+        <button
+          class="theme"
+          id="theme"
+          title="Guide theme"
+          aria-label="Guide theme"
+          aria-haspopup="menu"
+          aria-controls="themes"
+          aria-expanded="false"
+        ></button>
+        <div id="themes" role="menu" aria-labelledby="theme" hidden>
+          <button role="menuitemradio" tabindex="-1" value="system" aria-checked="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="14" rx="2.5" />
+              <path d="M8 21h8m-4-3v3" /></svg
+            >System
+          </button>
+          <button role="menuitemradio" tabindex="-1" value="light" aria-checked="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="4" />
-              <path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3" />
-            </g>
-            <path class="dark" d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z" />
-          </svg>
-          <select id="theme" aria-label="Guide theme">
-            <option value="system">System</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
-        </label>
+              <path
+                d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+              /></svg
+            >Light
+          </button>
+          <button role="menuitemradio" tabindex="-1" value="dark" aria-checked="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z" /></svg
+            >Dark
+          </button>
+        </div>
         <a hreflang="es" lang="es" href="es/index.html" aria-label="Español">ES</a>
       </div>
       <div id="menu" hidden>
@@ -2190,7 +2242,7 @@ npm start</code></pre>
 const $ = (s) => document.querySelector(s)
 const all = (s) => [...document.querySelectorAll(s)]
 const menu = $('#menu'),
-  trigger = $('header button')
+  trigger = $('header nav button')
 function showMenu(open) {
   menu.hidden = !open
   trigger.setAttribute('aria-expanded', String(open))
@@ -2216,21 +2268,71 @@ const controls = all('.advance button')
 const localeLink = $('a[hreflang]'),
   base = new URL(localeLink.href)
 const theme = $('#theme')
-theme.value = document.documentElement.dataset.theme
-function applyTheme() {
-  document.documentElement.dataset.theme = theme.value
+const themes = $('#themes')
+const choices = all('#themes button')
+function applyTheme(value) {
+  document.documentElement.dataset.theme = value
+  for (const choice of choices) {
+    const checked = choice.value === value
+    choice.setAttribute('aria-checked', String(checked))
+    if (checked) theme.replaceChildren(choice.querySelector('svg').cloneNode(true))
+  }
   try {
-    localStorage.setItem('shadowclick-guide-theme', theme.value)
+    localStorage.setItem('shadowclick-guide-theme', value)
   } catch {}
   // Offline files may each get a separate storage area.
   if (location.protocol === 'file:') {
-    base.searchParams.set('theme', theme.value)
+    base.searchParams.set('theme', value)
     localeLink.href = base.href + location.hash
     if (location.search) history.replaceState(null, '', location.pathname + location.hash)
   }
 }
-theme.onchange = applyTheme
-applyTheme()
+function showThemes(open) {
+  themes.hidden = !open
+  theme.setAttribute('aria-expanded', String(open))
+  if (open) themes.querySelector('[aria-checked="true"]').focus({ preventScroll: true })
+}
+theme.onclick = () => showThemes(themes.hidden)
+theme.onkeydown = (event) => {
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault()
+    showThemes(true)
+  }
+}
+for (const choice of choices) {
+  choice.onclick = () => {
+    applyTheme(choice.value)
+    showThemes(false)
+    theme.focus()
+  }
+}
+themes.onkeydown = (event) => {
+  if (event.key === 'Escape' || (event.key === 'Tab' && event.shiftKey)) {
+    event.preventDefault()
+    showThemes(false)
+    theme.focus()
+    return
+  }
+  const index = choices.indexOf(event.target)
+  const count = choices.length
+  const next = {
+    Home: 0,
+    End: count - 1,
+    ArrowDown: (index + 1) % count,
+    ArrowUp: (index + count - 1) % count,
+  }[event.key]
+  if (next !== undefined) {
+    event.preventDefault()
+    choices[next].focus()
+  }
+}
+function dismissThemes(event) {
+  if (!themes.hidden && !themes.contains(event.target) && !theme.contains(event.target))
+    showThemes(false)
+}
+document.addEventListener('click', dismissThemes)
+document.addEventListener('focusin', dismissThemes)
+applyTheme(document.documentElement.dataset.theme)
 function reflect() {
   const i = steps.findIndex((d) => d.open)
   controls[0].disabled = i < 1
