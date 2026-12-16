@@ -25,7 +25,23 @@ document.addEventListener('focusin', (e) => {
 const steps = all('.steps details')
 const controls = all('.advance button')
 const localeLink = $('a[hreflang]'),
-  base = localeLink.href
+  base = new URL(localeLink.href)
+const theme = $('#theme')
+theme.value = document.documentElement.dataset.theme
+function applyTheme() {
+  document.documentElement.dataset.theme = theme.value
+  try {
+    localStorage.setItem('shadowclick-guide-theme', theme.value)
+  } catch {}
+  // Offline files may each get a separate storage area.
+  if (location.protocol === 'file:') {
+    base.searchParams.set('theme', theme.value)
+    localeLink.href = base.href + location.hash
+    if (location.search) history.replaceState(null, '', location.pathname + location.hash)
+  }
+}
+theme.onchange = applyTheme
+applyTheme()
 function reflect() {
   const i = steps.findIndex((d) => d.open)
   controls[0].disabled = i < 1

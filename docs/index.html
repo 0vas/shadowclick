@@ -9,6 +9,20 @@
       rel="icon"
       href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij4KPHJlY3QgeD0iMyIgeT0iMyIgd2lkdGg9IjEyMiIgaGVpZ2h0PSIxMjIiIHJ4PSIyOSIgZmlsbD0iIzY4MjhkOSIvPgo8cGF0aCBkPSJNMTggNjVRMjIgMTggNjQgMThUMTEwIDY1TDEwMiA5OSA2NSAxMTUgMjggOTlaIiBmaWxsPSIjMTcxMTI3Ii8+CjxwYXRoIGQ9Ik0xOCA1MlE3NSAzMiAxMTEgNTBMMTExIDYzUTcxIDUwIDE4IDY4WiIgZmlsbD0iI2E1N2FmZiIvPgo8cGF0aCBkPSJNNTUgMzdMNzggNDcgNjYgNTEgNjIgNjFaIiBmaWxsPSIjZmFmM2U5Ii8+CjxwYXRoIGQ9Ik0zMSA2OUw1OSA3OVEzOSA4OSAzMSA2OU03MSA3OUw5NyA2N1E5MyA4NSA3MSA3OSIgZmlsbD0iI2ZhZjNlOSIvPgo8cGF0aCBkPSJNMTkgODBMNjYgOTkgMTA4IDc5IDEwNSA5NyA2MyAxMTQgMjUgMTAwWiIgZmlsbD0iIzQ3MjQ4YSIvPgo8cGF0aCBkPSJNNDYgMTA3UTkyIDkyIDEwNiA3N0wxMDkgODZRODMgMTA0IDU1IDExMVoiIGZpbGw9IiNhNzc5ZmYiLz4KPC9zdmc+Cg=="
     />
+    <script>
+      // Set the palette before the first paint, even in the offline guide.
+      ;(() => {
+        const root = document.documentElement
+        let choice
+        try {
+          choice = localStorage.getItem('shadowclick-guide-theme')
+        } catch {}
+        if (location.protocol === 'file:') {
+          choice = new URLSearchParams(location.search).get('theme') || choice
+        }
+        root.dataset.theme = ['light', 'dark'].includes(choice) ? choice : 'system'
+      })()
+    </script>
     <link rel="stylesheet" href="assets/guide.css" />
     <script src="assets/guide.js" defer></script>
   </head>
@@ -30,7 +44,27 @@
         <a href="#install">Download ↓</a>
         <a href="#quickstart">Quickstart</a>
       </nav>
-      <a hreflang="es" lang="es" href="es/index.html" aria-label="Español">ES</a>
+      <div class="tools">
+        <label class="theme" title="Guide theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <g class="system">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" />
+            </g>
+            <g class="light">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3" />
+            </g>
+            <path class="dark" d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z" />
+          </svg>
+          <select id="theme" aria-label="Guide theme">
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+        <a hreflang="es" lang="es" href="es/index.html" aria-label="Español">ES</a>
+      </div>
       <div id="menu" hidden>
         <a href="#install"><span>01</span>Downloads</a
         ><a href="#quickstart"><span>02</span>Quickstart</a
@@ -647,51 +681,147 @@
           <section id="architecture">
             <h2>Architecture</h2>
             <p>
-              One host runs the room on their computer. Up to 15 guests can ask it to click. The
-              preview images, pointer location and screen contents stay on the host.
+              The computer showing the slides runs the room. Up to 15 speakers can request a click.
+              <strong>The screen and pointer stay on the host.</strong> Share the presentation
+              window in your video call so others can see it.
             </p>
-            <a class="diagram" href="assets/architecture-en.svg"
-              ><img src="assets/architecture-en.svg" alt="Speaker → Encrypted link → Host → Slides"
-            /></a>
-
             <fieldset class="compare">
-              <legend>Compare connections</legend>
-              <label><input type="radio" name="route" value="online" checked /> Internet</label>
-              <label><input type="radio" name="route" value="lan" /> Local network</label>
+              <legend>How does a click get there?</legend>
+              <label><input type="radio" name="route" value="online" checked />Internet</label>
+              <label><input type="radio" name="route" value="lan" />Local network</label>
               <div class="route online">
                 <div class="path">
-                  <b>Guest</b> → <b>WSS</b> → <b>Cloudflare / localhost.run</b> → <b>Host</b>
+                  <div class="hop">
+                    <svg aria-hidden="true" viewBox="0 0 80 64">
+                      <rect x="10" y="10" width="60" height="38" rx="4" />
+                      <path d="M4 54h72l-5 5H9ZM19 20h9m-4-5v10m8-2 23 8-9 4 6 7-5 4-6-8-5 6Z" />
+                      <path d="M52 19h9m-5 5h5" opacity=".5" /></svg
+                    ><b>Guest</b><small>Sends a click</small>
+                  </div>
+                  <div class="hop">
+                    <svg aria-hidden="true" viewBox="0 0 80 64">
+                      <path d="M24 49h-3a13 13 0 1 1 1-26 19 19 0 0 1 37 2 12 12 0 1 1 0 24h-3" />
+                      <rect x="29" y="38" width="22" height="19" rx="4" />
+                      <path d="M34 38v-5a6 6 0 0 1 12 0v5m-6 8v4" /></svg
+                    ><b>Tunnel</b><small>Cloudflare / localhost.run</small>
+                  </div>
+                  <div class="hop">
+                    <svg aria-hidden="true" viewBox="0 0 80 64">
+                      <rect x="7" y="8" width="66" height="43" rx="4" />
+                      <path
+                        d="M7 18h66M34 51l-2 7m14-7 2 7m-23 0h30M14 13h.1m5 0h.1m5 0h.1M16 27h14m-14 6h9m-9 6h6"
+                      />
+                      <path
+                        d="m32 44 13-15 6 7 6-5 9 13Z"
+                        fill="currentColor"
+                        fill-opacity=".2"
+                      /></svg
+                    ><b>Host</b><small>Checks and clicks</small>
+                  </div>
+                  <span class="ack">Host acknowledgement</span>
                 </div>
                 <p>
-                  The Go server opens a temporary Cloudflare tunnel, trying localhost.run if setup
-                  fails. The apps establish an inner TLS 1.3 connection over WebSocket, check the
-                  host certificate fingerprint and prove possession of the room secret with
-                  HMAC-SHA-256. The provider sees connection metadata. Free tunnels can fail or
-                  disconnect.
+                  <strong>On different networks.</strong> The host opens an outbound Cloudflare
+                  tunnel. If setup fails, it tries localhost.run. Guests connect to the public
+                  tunnel address. Neither side needs to open a router port.
                 </p>
+                <details>
+                  <summary>How this connection is protected</summary>
+                  <p>
+                    Inside the secure WebSocket (WSS), the apps establish a second channel using TLS
+                    1.3. The guest checks the certificate fingerprint against the invitation. Both
+                    apps prove knowledge of the room secret with HMAC-SHA-256. The provider can see
+                    IP addresses, timing and traffic volume. If a live tunnel drops, create another
+                    room and send a fresh link.
+                  </p>
+                </details>
               </div>
               <div class="route lan">
-                <div class="path"><b>Guest</b> → <b>WebRTC</b> → <b>Host</b></div>
+                <div class="path">
+                  <div class="hop">
+                    <svg aria-hidden="true" viewBox="0 0 80 64">
+                      <rect x="10" y="10" width="60" height="38" rx="4" />
+                      <path d="M4 54h72l-5 5H9ZM19 20h9m-4-5v10m8-2 23 8-9 4 6 7-5 4-6-8-5 6Z" />
+                      <path d="M52 19h9m-5 5h5" opacity=".5" /></svg
+                    ><b>Guest</b><small>Sends a click</small>
+                  </div>
+                  <div class="hop">
+                    <svg aria-hidden="true" viewBox="0 0 80 64">
+                      <rect x="26" y="7" width="28" height="16" rx="3" />
+                      <rect x="6" y="40" width="28" height="16" rx="3" />
+                      <rect x="46" y="40" width="28" height="16" rx="3" />
+                      <path d="M40 23v8m-20 9v-9h40v9M34 15h3m-23 33h3m37 0h3" /></svg
+                    ><b>WebRTC</b><small>Data channel</small>
+                  </div>
+                  <div class="hop">
+                    <svg aria-hidden="true" viewBox="0 0 80 64">
+                      <rect x="7" y="8" width="66" height="43" rx="4" />
+                      <path
+                        d="M7 18h66M34 51l-2 7m14-7 2 7m-23 0h30M14 13h.1m5 0h.1m5 0h.1M16 27h14m-14 6h9m-9 6h6"
+                      />
+                      <path
+                        d="m32 44 13-15 6 7 6-5 9 13Z"
+                        fill="currentColor"
+                        fill-opacity=".2"
+                      /></svg
+                    ><b>Host</b><small>Checks and clicks</small>
+                  </div>
+                  <span class="ack">Host acknowledgement</span>
+                </div>
                 <p>
-                  The host runs signaling and TURN. Guests use pinned WSS and encrypted WebRTC data
-                  channels. Paste the full invitation into the app to skip the web landing page.
-                  Local mode needs direct network reachability between computers.
+                  <strong>On the same network.</strong> The host connects remotes over your local
+                  network. Both computers must be able to reach each other. If guest Wi-Fi isolates
+                  devices, choose Internet.
                 </p>
+                <details>
+                  <summary>How this connection is protected</summary>
+                  <p>
+                    The Go server sets up the connection over WSS. The guest checks the certificate
+                    fingerprint. Each remote uses an encrypted WebRTC data channel. The host also
+                    runs TURN to relay data locally when needed. Paste the invitation in the app to
+                    skip the web page.
+                  </p>
+                </details>
               </div>
             </fieldset>
-            <h3>Access checks</h3>
-            <p>
-              Both connection modes support passwords. Each device derives a key using
-              PBKDF2-SHA-256 and the random room secret. The guest answers a one-time challenge with
-              HMAC. The password stays on each device. The host still approves each person.
-            </p>
-            <h3>One click at a time</h3>
-            <p>
-              After admission and start, the host validates a single-use ticket and checks the
-              selected target. The native adapter dispatches the click. The counter confirms
-              dispatch. The slide software decides what happens next. Pausing invalidates
-              outstanding tickets.
-            </p>
+            <h3>From invitation to first click</h3>
+            <ol class="trace">
+              <li>
+                <strong>The host creates a room</strong>
+                <p>
+                  Choose an app window or a display. The Go server starts on the host computer. The
+                  link contains the room secret and certificate fingerprint. Share it privately.
+                </p>
+              </li>
+              <li>
+                <strong>Each speaker checks in</strong>
+                <p>
+                  Send the optional password separately. The apps derive a key using PBKDF2-SHA-256
+                  and verify a one-time HMAC response. The password stays on each device. Compare
+                  the six digits by voice before admitting each person.
+                </p>
+              </li>
+              <li>
+                <strong>The host authorizes one click</strong>
+                <p>
+                  When the talk starts, remotes receive short-lived permits. The first valid click
+                  clears all outstanding permits. If two people press together, only one request is
+                  accepted. Pausing cancels all permits.
+                </p>
+              </li>
+              <li>
+                <strong>The operating system sends the click</strong>
+                <p>
+                  Electron checks the selected target and pointer position before requesting a local
+                  click. The counter confirms dispatch. If the slide stays put, check that the
+                  window is active and a manual click at that point works.
+                </p>
+              </li>
+            </ol>
+            <a
+              href="https://github.com/0vas/shadowclick/blob/codex/desktop/DEVELOPMENT.md#ensayo-de-internet"
+              >See how GitHub Actions tests the connection ↗</a
+            >
           </section>
           <section id="help">
             <h2>Troubleshooting</h2>
@@ -748,9 +878,18 @@
               <code>codex/desktop</code>.
             </p>
             <p>
-              Before each release, GitHub Actions runs the Windows installation, the extracted Linux
-              AppImage under X11 and the installed Mac app. Two instances test the password,
-              admission, slide advance, pause and shutdown.
+              Before each release, GitHub Actions tests two copies per platform using the Windows
+              installer, the extracted AppImage under Linux X11 and the Mac app from the DMG.
+            </p>
+            <p>
+              The
+              <a href="https://github.com/0vas/shadowclick/actions?query=branch%3Acodex%2Fdesktop"
+                >Internet test</a
+              >
+              runs the same Windows and Linux packages on separate machines. Windows joins with a
+              password and sends a click through the public tunnel. Linux checks that a separate
+              test presentation advances from slide 1 to slide 2. Both machines then check pause and
+              shutdown.
             </p>
             <pre><code>git clone -b codex/desktop https://github.com/0vas/shadowclick.git
 cd shadowclick

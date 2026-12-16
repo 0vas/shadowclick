@@ -101,3 +101,50 @@ test('guides start on Internet, describe passwords and only offer desktop target
     expect(guide).toMatch(/different networks|redes diferentes|distintas redes/i)
   }
 })
+
+test('guide theme follows the system, remembers overrides, and supports both network diagrams', async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_TEST })
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1280, height: 820 },
+      colorScheme: 'dark',
+      reducedMotion: 'reduce',
+    })
+    const root = resolve(process.env.GUIDE_ROOT || 'docs')
+    await page.goto(pathToFileURL(resolve(root, 'es/index.html')).href + '#architecture')
+    const theme = page.locator('header select#theme')
+    await expect(theme).toHaveValue('system', { timeout: 1000 })
+    const scheme = () => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)
+    await expect.poll(scheme).toBe('dark')
+    await theme.selectOption('light')
+    await page.reload()
+    expect(await scheme()).toBe('light')
+    await page.locator('header a[hreflang]').click()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(theme).toHaveValue('light')
+    await theme.selectOption('dark')
+    await page.emulateMedia({ colorScheme: 'light' })
+    for (const w of [1280, 768, 390, 320]) {
+      await page.setViewportSize({ width: w, height: 840 })
+      await page.evaluate(() => document.fonts.ready)
+      await expect(theme).toBeVisible()
+      expect(await scheme()).toBe('dark')
+      for (const mode of ['online', 'lan']) {
+        await page.locator('#architecture input[value="' + mode + '"]').check()
+        const route = page.locator('.route:visible')
+        await expect(route.locator('.hop')).toHaveCount(3)
+        await expect(route).toContainText(mode === 'lan' ? 'WebRTC' : 'Cloudflare')
+        await expect(page.locator('#architecture .trace li')).toHaveCount(4)
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        ).toBeTruthy()
+      }
+    }
+    await theme.selectOption('system')
+    await expect.poll(scheme).toBe('light')
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await expect.poll(scheme).toBe('dark')
+  } finally {
+    await browser.close()
+  }
+})

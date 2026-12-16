@@ -82,6 +82,10 @@ Comparte el enlace de descarga. Si una app de mensajería guardó el archivo y m
 
 La interfaz en React gestiona la sala. El proceso principal de Electron valida el destino y los permisos. El servidor en Go se ejecuta en la computadora del anfitrión.
 
+[Compara las dos rutas en el diagrama interactivo](https://0vas.github.io/shadowclick/docs/es/#architecture). El selector junto al idioma permite elegir **Sistema**, **Claro** u **Oscuro**. El navegador recuerda el tema de la guía por separado del tema de la aplicación.
+
+[GitHub Actions prueba la ruta pública](https://github.com/0vas/shadowclick/actions?query=branch%3Acodex%2Fdesktop) antes de publicar cada versión. Un mando de Windows envía un clic a una sala protegida de Linux. La prueba comprueba que otra ventana pase de la diapositiva 1 a la 2.
+
 ### Internet y red local
 
 **Internet · Automática** usa túneles temporales sin cuenta, IP pública ni configuración manual del router. El anfitrión sirve la sala en una dirección local de su computadora. La app prueba [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) durante un máximo de cinco segundos. Si falla, abre una segunda ruta por [localhost.run](https://localhost.run/docs/free-tier) durante un máximo de catorce segundos. El selector indica qué proveedor está probando. El enlace solo aparece después de comprobar la dirección pública y el certificado de la sala.

@@ -51,7 +51,17 @@ Para ensayar la compilación universal en macOS ejecuta `npm run package:mac`. E
 
 ### Ensayo de Internet
 
-Las pruebas automáticas de paquetes usan el transporte local para que el resultado sea reproducible. El trabajo de Go prueba TLS dentro de WebSocket con un servidor de prueba. Para verificar la ruta pública con datos ficticios ejecuta `TEST_TUNNEL=1 node scripts/smoke.cjs "/ruta/al/ejecutable"`. En un ensayo con dos redes independientes, usa Internet · Automática en el anfitrión y abre la invitación en un equipo conectado a otra red. Comprueba el rechazo de la clave incorrecta, la coincidencia de los seis dígitos, la admisión, el avance sobre una ventana de prueba, la pausa y el cierre.
+El flujo [ShadowClick Desktop](.github/workflows/desktop.yml) ejecuta dos pruebas locales de instalación y después los dos trabajos de `internet`. Se ejecutan al enviar cambios a `codex/desktop` y al preparar una versión por etiqueta. La publicación espera a que ambos terminen bien. Las solicitudes de cambios externas solo ejecutan pruebas locales.
+
+1. En Linux, el AppImage abre una sala protegida en **Internet · Automática**. Selecciona la ventana externa Orbit Slides en una pantalla X11 virtual. Se comprueba el dominio del túnel antes de invitar.
+2. En Windows, la aplicación instalada por NSIS prueba una contraseña incorrecta y después la correcta. Los dos trabajos comparan los seis dígitos antes de admitir al invitado.
+3. Una vez iniciada la presentación, Windows pulsa **Enviar clic**. En Linux, la ventana externa solo avanza con un evento de ratón del sistema. Se comprueban el paso de la diapositiva 1 a la 2, ambos contadores, la pausa y el cierre.
+
+La [acción local](scripts/wan) utiliza datos ficticios. Cada intento genera un par de claves RSA efímero en Windows. Los artefactos de coordinación, con retención de un día, contienen la clave pública, la invitación y la contraseña cifradas juntas con RSA-OAEP, un HMAC de los dígitos y señales de estado. La clave privada se queda en memoria. Las apps intercambian los mensajes de la sala por el túnel. Las credenciales de firma solo están disponibles en el trabajo de firma.
+
+El ensayo permite dos intentos al crear el túnel y una reconexión si la sesión termina antes de pedir la contraseña. En ese caso, el diagnóstico comprueba la disponibilidad de WSS sin imprimir la dirección. El clic se envía una sola vez.
+
+Si un proveedor gratuito falla, revisa en qué paso se detuvo el ensayo y vuelve a ejecutar **todos los trabajos** del flujo para generar nuevas claves en ambos extremos. Dos máquinas de GitHub permiten probar la ruta pública. Para comprobar un firewall corporativo o una red doméstica concreta, repite la prueba desde esas redes. Para ensayar en una sola computadora con dos perfiles, ejecuta `TEST_TUNNEL=1 node scripts/smoke.cjs "/ruta/al/ejecutable"`.
 
 ## Guía visual y capturas
 

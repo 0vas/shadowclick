@@ -9,6 +9,20 @@
       rel="icon"
       href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij4KPHJlY3QgeD0iMyIgeT0iMyIgd2lkdGg9IjEyMiIgaGVpZ2h0PSIxMjIiIHJ4PSIyOSIgZmlsbD0iIzY4MjhkOSIvPgo8cGF0aCBkPSJNMTggNjVRMjIgMTggNjQgMThUMTEwIDY1TDEwMiA5OSA2NSAxMTUgMjggOTlaIiBmaWxsPSIjMTcxMTI3Ii8+CjxwYXRoIGQ9Ik0xOCA1MlE3NSAzMiAxMTEgNTBMMTExIDYzUTcxIDUwIDE4IDY4WiIgZmlsbD0iI2E1N2FmZiIvPgo8cGF0aCBkPSJNNTUgMzdMNzggNDcgNjYgNTEgNjIgNjFaIiBmaWxsPSIjZmFmM2U5Ii8+CjxwYXRoIGQ9Ik0zMSA2OUw1OSA3OVEzOSA4OSAzMSA2OU03MSA3OUw5NyA2N1E5MyA4NSA3MSA3OSIgZmlsbD0iI2ZhZjNlOSIvPgo8cGF0aCBkPSJNMTkgODBMNjYgOTkgMTA4IDc5IDEwNSA5NyA2MyAxMTQgMjUgMTAwWiIgZmlsbD0iIzQ3MjQ4YSIvPgo8cGF0aCBkPSJNNDYgMTA3UTkyIDkyIDEwNiA3N0wxMDkgODZRODMgMTA0IDU1IDExMVoiIGZpbGw9IiNhNzc5ZmYiLz4KPC9zdmc+Cg=="
     />
+    <script>
+      // Set the palette before the first paint, even in the offline guide.
+      ;(() => {
+        const root = document.documentElement
+        let choice
+        try {
+          choice = localStorage.getItem('shadowclick-guide-theme')
+        } catch {}
+        if (location.protocol === 'file:') {
+          choice = new URLSearchParams(location.search).get('theme') || choice
+        }
+        root.dataset.theme = ['light', 'dark'].includes(choice) ? choice : 'system'
+      })()
+    </script>
     <link rel="stylesheet" href="../assets/guide.css" />
     <script src="../assets/guide.js" defer></script>
   </head>
@@ -30,7 +44,27 @@
         <a href="#install">Descargar ↓</a>
         <a href="#quickstart">Inicio rápido</a>
       </nav>
-      <a hreflang="en" lang="en" href="../index.html" aria-label="English">EN</a>
+      <div class="tools">
+        <label class="theme" title="Tema de la guía">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <g class="system">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" />
+            </g>
+            <g class="light">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3" />
+            </g>
+            <path class="dark" d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z" />
+          </svg>
+          <select id="theme" aria-label="Tema de la guía">
+            <option value="system">Sistema</option>
+            <option value="light">Claro</option>
+            <option value="dark">Oscuro</option>
+          </select>
+        </label>
+        <a hreflang="en" lang="en" href="../index.html" aria-label="English">EN</a>
+      </div>
       <div id="menu" hidden>
         <a href="#install"><span>01</span>Descargas</a
         ><a href="#quickstart"><span>02</span>Inicio rápido</a
@@ -657,56 +691,150 @@
           <section id="architecture">
             <h2>Arquitectura</h2>
             <p>
-              El anfitrión ejecuta la sala en su computadora. Hasta 15 invitados pueden solicitar
-              clics. Las vistas previas, la posición del puntero y el contenido de la pantalla se
-              quedan en el equipo anfitrión.
+              La sala funciona en la computadora que muestra las diapositivas. Hasta 15 ponentes
+              pueden pedir un clic.
+              <strong>La pantalla y el puntero se quedan en el equipo anfitrión.</strong> Para
+              mostrar la presentación, comparte la ventana en tu videollamada.
             </p>
-            <a class="diagram" href="../assets/architecture-es.svg"
-              ><img
-                src="../assets/architecture-es.svg"
-                alt="Ponente → Canal cifrado → Anfitrión → Diapositivas"
-            /></a>
-
             <fieldset class="compare">
-              <legend>Compara las conexiones</legend>
-              <label><input type="radio" name="route" value="online" checked /> Internet</label>
-              <label><input type="radio" name="route" value="lan" /> Red local</label>
+              <legend>¿Cómo llega el clic?</legend>
+              <label><input type="radio" name="route" value="online" checked />Internet</label>
+              <label><input type="radio" name="route" value="lan" />Red local</label>
               <div class="route online">
                 <div class="path">
-                  <b>Invitado</b> → <b>WSS</b> → <b>Cloudflare / localhost.run</b> →
-                  <b>Anfitrión</b>
+                  <div class="hop">
+                    <svg aria-hidden="true" viewBox="0 0 80 64">
+                      <rect x="10" y="10" width="60" height="38" rx="4" />
+                      <path d="M4 54h72l-5 5H9ZM19 20h9m-4-5v10m8-2 23 8-9 4 6 7-5 4-6-8-5 6Z" />
+                      <path d="M52 19h9m-5 5h5" opacity=".5" /></svg
+                    ><b>Ponente</b><small>Envía un clic</small>
+                  </div>
+                  <div class="hop">
+                    <svg aria-hidden="true" viewBox="0 0 80 64">
+                      <path d="M24 49h-3a13 13 0 1 1 1-26 19 19 0 0 1 37 2 12 12 0 1 1 0 24h-3" />
+                      <rect x="29" y="38" width="22" height="19" rx="4" />
+                      <path d="M34 38v-5a6 6 0 0 1 12 0v5m-6 8v4" /></svg
+                    ><b>Túnel</b><small>Cloudflare / localhost.run</small>
+                  </div>
+                  <div class="hop">
+                    <svg aria-hidden="true" viewBox="0 0 80 64">
+                      <rect x="7" y="8" width="66" height="43" rx="4" />
+                      <path
+                        d="M7 18h66M34 51l-2 7m14-7 2 7m-23 0h30M14 13h.1m5 0h.1m5 0h.1M16 27h14m-14 6h9m-9 6h6"
+                      />
+                      <path
+                        d="m32 44 13-15 6 7 6-5 9 13Z"
+                        fill="currentColor"
+                        fill-opacity=".2"
+                      /></svg
+                    ><b>Anfitrión</b><small>Valida y ejecuta</small>
+                  </div>
+                  <span class="ack">Confirmación del anfitrión</span>
                 </div>
                 <p>
-                  El servidor en Go abre un túnel temporal de Cloudflare. Si falla al crearlo,
-                  prueba localhost.run. Las apps establecen una conexión TLS 1.3 dentro del
-                  WebSocket, verifican la huella del certificado y prueban que conocen el secreto de
-                  la sala con HMAC-SHA-256. El proveedor ve metadatos de conexión. Los túneles
-                  gratuitos pueden fallar o interrumpirse.
+                  <strong>En redes diferentes.</strong> El anfitrión abre un túnel saliente con
+                  Cloudflare. Si falla al crear la sala, prueba localhost.run. El invitado entra por
+                  la dirección pública del túnel. Nadie tiene que abrir puertos en el router.
                 </p>
+                <details>
+                  <summary>Cómo se protege esta conexión</summary>
+                  <p>
+                    Dentro del WebSocket seguro (WSS), las apps establecen otro canal con TLS 1.3.
+                    La app invitada compara la huella del certificado con la de la invitación. Ambas
+                    demuestran que conocen el secreto de la sala mediante HMAC-SHA-256. El proveedor
+                    puede ver direcciones IP, tiempos y volumen de tráfico. Si el túnel se corta en
+                    plena sesión, crea otra sala y comparte el nuevo enlace.
+                  </p>
+                </details>
               </div>
               <div class="route lan">
-                <div class="path"><b>Invitado</b> → <b>WebRTC</b> → <b>Anfitrión</b></div>
+                <div class="path">
+                  <div class="hop">
+                    <svg aria-hidden="true" viewBox="0 0 80 64">
+                      <rect x="10" y="10" width="60" height="38" rx="4" />
+                      <path d="M4 54h72l-5 5H9ZM19 20h9m-4-5v10m8-2 23 8-9 4 6 7-5 4-6-8-5 6Z" />
+                      <path d="M52 19h9m-5 5h5" opacity=".5" /></svg
+                    ><b>Ponente</b><small>Envía un clic</small>
+                  </div>
+                  <div class="hop">
+                    <svg aria-hidden="true" viewBox="0 0 80 64">
+                      <rect x="26" y="7" width="28" height="16" rx="3" />
+                      <rect x="6" y="40" width="28" height="16" rx="3" />
+                      <rect x="46" y="40" width="28" height="16" rx="3" />
+                      <path d="M40 23v8m-20 9v-9h40v9M34 15h3m-23 33h3m37 0h3" /></svg
+                    ><b>WebRTC</b><small>Canal de datos</small>
+                  </div>
+                  <div class="hop">
+                    <svg aria-hidden="true" viewBox="0 0 80 64">
+                      <rect x="7" y="8" width="66" height="43" rx="4" />
+                      <path
+                        d="M7 18h66M34 51l-2 7m14-7 2 7m-23 0h30M14 13h.1m5 0h.1m5 0h.1M16 27h14m-14 6h9m-9 6h6"
+                      />
+                      <path
+                        d="m32 44 13-15 6 7 6-5 9 13Z"
+                        fill="currentColor"
+                        fill-opacity=".2"
+                      /></svg
+                    ><b>Anfitrión</b><small>Valida y ejecuta</small>
+                  </div>
+                  <span class="ack">Confirmación del anfitrión</span>
+                </div>
                 <p>
-                  El anfitrión ejecuta la señalización y TURN. Los invitados usan WSS con huella
-                  fijada y canales de datos WebRTC cifrados. Pega la invitación en la app para
-                  omitir la página web. Ambos equipos deben poder comunicarse directamente.
+                  <strong>En la misma red.</strong> El servidor del anfitrión conecta los mandos por
+                  la red local. Ambos equipos deben poder comunicarse entre sí. Si el wifi aísla a
+                  los invitados, elige Internet.
                 </p>
+                <details>
+                  <summary>Cómo se protege esta conexión</summary>
+                  <p>
+                    El servidor de Go coordina la conexión por WSS. El invitado comprueba la huella
+                    del certificado. Cada mando usa un canal de datos WebRTC cifrado. El anfitrión
+                    también ejecuta TURN para retransmitir los datos en la red local si hace falta.
+                    Puedes pegar el enlace en la app y omitir la página web.
+                  </p>
+                </details>
               </div>
             </fieldset>
-            <h3>Verificación de acceso</h3>
-            <p>
-              Ambos modos admiten contraseña. Cada equipo deriva una clave con PBKDF2-SHA-256 y el
-              identificador aleatorio de la sala. El invitado responde con HMAC a un reto de un solo
-              uso. La contraseña permanece en cada equipo. El anfitrión sigue decidiendo a quién
-              admitir.
-            </p>
-            <h3>Un clic por turno</h3>
-            <p>
-              Tras admitir al ponente e iniciar la presentación, el anfitrión valida un permiso de
-              un solo uso y comprueba el destino. El sistema operativo envía el clic. El contador
-              confirma el envío. El programa de diapositivas decide cómo responder. Pausar invalida
-              los permisos pendientes.
-            </p>
+            <h3>De la invitación al primer clic</h3>
+            <ol class="trace">
+              <li>
+                <strong>El anfitrión crea la sala</strong>
+                <p>
+                  Elige una aplicación o una pantalla. El servidor de Go se inicia en su equipo. El
+                  enlace lleva el secreto de la sala y la huella del certificado. Compártelo en
+                  privado.
+                </p>
+              </li>
+              <li>
+                <strong>Cada ponente verifica su identidad</strong>
+                <p>
+                  Si hay contraseña, envíala por separado. Las dos apps derivan una clave con
+                  PBKDF2-SHA-256 y verifican una respuesta HMAC de un solo uso. La contraseña se
+                  queda en cada equipo. Comparen los seis dígitos por voz antes de admitir a cada
+                  persona.
+                </p>
+              </li>
+              <li>
+                <strong>El anfitrión autoriza un clic</strong>
+                <p>
+                  Al iniciar, los mandos reciben permisos breves. El primer clic válido invalida los
+                  demás permisos pendientes. Si dos personas pulsan a la vez, se acepta uno. Pausar
+                  cancela todos los permisos.
+                </p>
+              </li>
+              <li>
+                <strong>El sistema operativo envía el clic</strong>
+                <p>
+                  Electron comprueba el destino y la posición del puntero antes de pedir el clic
+                  local. El contador confirma el envío. Si la diapositiva no avanza, comprueba que
+                  la ventana esté activa y que un clic manual en ese punto funcione.
+                </p>
+              </li>
+            </ol>
+            <a
+              href="https://github.com/0vas/shadowclick/blob/codex/desktop/DEVELOPMENT.md#ensayo-de-internet"
+              >Ver cómo se prueba en GitHub Actions ↗</a
+            >
           </section>
           <section id="help">
             <h2>Solución de problemas</h2>
@@ -763,9 +891,17 @@
               <code>codex/desktop</code>.
             </p>
             <p>
-              Antes de publicar una versión, GitHub Actions abre la aplicación instalada en Windows,
-              el contenido del AppImage en Linux con X11 y la copia del DMG en macOS. Prueba dos
-              instancias, contraseña, admisión, avance, pausa y cierre.
+              Antes de publicar, GitHub Actions prueba dos copias en cada sistema con el instalador
+              de Windows, el AppImage extraído en Linux con X11 y la app del DMG en macOS.
+            </p>
+            <p>
+              En el
+              <a href="https://github.com/0vas/shadowclick/actions?query=branch%3Acodex%2Fdesktop"
+                >ensayo por Internet</a
+              >, dos máquinas distintas ejecutan los mismos paquetes de Windows y Linux. Windows se
+              une con contraseña y envía un clic por el túnel público. Linux comprueba que una
+              presentación de prueba abierta en otra ventana pase de la diapositiva 1 a la 2.
+              Después se comprueban la pausa y el cierre.
             </p>
             <pre><code>git clone -b codex/desktop https://github.com/0vas/shadowclick.git
 cd shadowclick
