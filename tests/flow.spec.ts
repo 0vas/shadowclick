@@ -162,11 +162,30 @@ test('sala con varios mandos independientes, pausa y cierre', async ({}, info) =
       await expect(mobile.getByText('Sesión finalizada')).toBeVisible({ timeout: 12000 })
       return
     }
-    await expect.poll(() => win.evaluate((w) => w.isFocused())).toBeTruthy()
     for (let i = 0; i < size; i++) {
       await ready()
       await focusDeck()
-      await send(guests[i])
+      // Simulate losing focus just after the readiness check, once per run.
+      if (i === 0) {
+        await panel.evaluate((w) => w.focus())
+        await expect.poll(() => win.evaluate((w) => w.isFocused())).toBe(false)
+      }
+      const guest = guests[i]
+      const rejected = guest.getByText('Clic bloqueado. El anfitrión debe activar la presentación.')
+      const confirmed = guest.locator('.signal').filter({ hasText: '1 clic' })
+      await send(guest)
+      if (i === 0) await expect(rejected).toBeVisible()
+      await expect(rejected.or(confirmed)).toBeVisible()
+      // Only a confirmed focus rejection permits a new manual press in this fixture.
+      // Never retry a timeout or an acknowledged click, either could skip a slide.
+      if (await rejected.isVisible()) {
+        await expect(deck.locator('.pageNumber')).toHaveText((i % 4) + 1 + ' / 4')
+        await expect(guest.locator('.signal')).toContainText('0 clics')
+        await ready()
+        await focusDeck()
+        await send(guest)
+      }
+      await expect(confirmed).toBeVisible()
       await expect(deck.locator('.pageNumber')).toHaveText(((i + 1) % 4) + 1 + ' / 4')
     }
     await ready()
