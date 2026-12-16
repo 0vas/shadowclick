@@ -1,0 +1,32 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+const req = createRequire(import.meta.url)
+test('public route uses both packaged runners after local tests and excludes PRs', () => {
+  const workflow = req('js-yaml').load(readFileSync('.github/workflows/desktop.yml', 'utf8'))
+  const job = workflow.jobs.internet
+  assert.equal(job?.needs, 'desktop')
+  assert.deepEqual(job.strategy.matrix.os, ['ubuntu-latest', 'windows-latest'])
+  assert.match(job.if, /github.event_name == 'push'/)
+  assert.match(job.if, /0vas\/shadowclick/)
+  assert.doesNotMatch(JSON.stringify(job), /secrets\.|continue-on-error/)
+  for (const os of ['Linux', 'Windows'])
+    assert.ok(
+      job.steps.some((s: any) => s.if?.includes(os) && s.run?.includes('scripts/wan/run.cjs')),
+    )
+})
+test('the invitation is sealed to an ephemeral recipient and the receipt is bound to six digits', () => {
+  const { identity, seal, receipt } = req('../scripts/wan/privacy.cjs')
+  const guest = identity()
+  const privateRoom = { invitation: 'https://private.invalid/#room', password: 'do not disclose' }
+  const blob = seal(guest.key, privateRoom)
+  for (const s of Object.values(privateRoom)) assert.ok(!blob.includes(s))
+  assert.deepEqual(guest.open(blob), privateRoom)
+  assert.throws(() => identity().open(blob))
+  assert.throws(() => guest.open('0000' + blob.slice(4)))
+  assert.equal(receipt('secret', '001 025'), receipt('secret', '001025'))
+  assert.notEqual(receipt('secret', '001025'), receipt('secret', '001026'))
+  assert.notEqual(receipt('wrong', '001025'), receipt('secret', '001025'))
+  assert.throws(() => receipt('secret', ''))
+})
