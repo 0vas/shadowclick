@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>ShadowClick · Guía de escritorio</title>
+    <link rel="icon" href="../assets/mark.svg" />
+    <link rel="stylesheet" href="../assets/guide.css" />
+    <script src="../assets/guide.js" defer></script>
+  </head>
+  <body id="top">
+    <header>
+      <div>
+        <a class="brand" href="#top"
+          ><img width="33" height="33" src="../assets/mark.svg" alt="" />ShadowClick</a
+        ><span>Guía de escritorio</span>
+        <a hreflang="en" href="../index.html">English</a>
+        <a href="https://github.com/0vas/shadowclick/tree/codex/desktop">GitHub ↗</a>
+      </div>
+    </header>
+    <div class="layout">
+      <aside>
+        <nav aria-label="Índice">
+          <b>Índice</b><a href="#quickstart">Inicio rápido</a><a href="#install">Instalación</a
+          ><a href="#targets">Destinos del clic</a><a href="#share">WhatsApp y acceso</a
+          ><a href="#settings">Idioma y tema</a><a href="#architecture">Arquitectura</a
+          ><a href="#help">Solución de problemas</a><a href="#development">Desarrollo</a>
+        </nav>
+        <a class="download" href="https://github.com/0vas/shadowclick/releases/latest"
+          >↓ Descargar para Mac</a
+        >
+      </aside>
+      <main>
+        <div class="hero">
+          <div class="caption">SHADOWCLICK &nbsp; / &nbsp; ESCRITORIO &nbsp; 0.8.6</div>
+          <h1>Una charla.<br />Varios ponentes.</h1>
+          <p>
+            Cada ponente avanza las diapositivas desde su computadora. El anfitrión decide quién
+            puede hacer clic.
+          </p>
+          <a href="#quickstart">Ensayar en una sala ↓</a>
+          <img class="ninja" src="../assets/ninja.svg" alt="" />
+        </div>
+        <nav class="compact" aria-label="Índice">
+          <a href="#quickstart">Inicio rápido</a><a href="#install">Instalación</a
+          ><a href="#targets">Destinos del clic</a><a href="#share">WhatsApp y acceso</a
+          ><a href="#settings">Idioma y tema</a><a href="#architecture">Arquitectura</a
+          ><a href="#help">Solución de problemas</a><a href="#development">Desarrollo</a>
+        </nav>
+        <section id="quickstart">
+          <h2>Inicio rápido</h2>
+          <p>
+            Para el primer ensayo usa dos computadoras en la misma red.
+            <a href="#install">Instala la app</a> en ambas. Para practicar puedes dejar desactivados
+            los permisos de pantalla y accesibilidad.
+          </p>
+          <div class="steps">
+            <details name="steps" open>
+              <summary><span>01</span>Elige la presentación de práctica</summary>
+              <div>
+                En el equipo anfitrión, pulsa
+                <strong>Continuar → Crear sala → Pestaña → Práctica</strong>. En Conexión elige
+                <strong>Red local</strong> y pulsa <strong>Crear sala</strong>. Si están en redes
+                distintas elige <strong>Internet · Automática</strong>.<img
+                  class="shot"
+                  src="../assets/target-es.png"
+                  width="328"
+                  height="464"
+                  alt="Práctica seleccionada en Pestaña y Red local en Conexión"
+                />
+              </div>
+            </details>
+            <details name="steps">
+              <summary><span>02</span>Invita a un ponente</summary>
+              <div>
+                En <strong>Tu sala</strong>, pulsa <strong>WhatsApp</strong> o copia la invitación.
+                Envíala en privado al otro ponente. Deja la sala abierta hasta que se una. Verás una
+                marca de verificación junto a cada solicitud.<img
+                  class="shot"
+                  src="../assets/room-es.png"
+                  width="328"
+                  height="464"
+                  alt="Sala con WhatsApp y una solicitud de Alex"
+                />
+              </div>
+            </details>
+            <details name="steps">
+              <summary><span>03</span>Entra desde el segundo equipo</summary>
+              <div>
+                Abre el enlace original y elige <strong>Abrir ShadowClick</strong>. También puedes
+                abrir <strong>Unirme a una sala</strong> y pegar la invitación completa en
+                <strong>Código de sala</strong>. Escribe un nombre reconocible y pulsa
+                <strong>Unirme</strong>.<img
+                  class="shot"
+                  src="../assets/join-es.png"
+                  width="328"
+                  height="464"
+                  alt="Formulario con el nombre Alex y el enlace oculto"
+                />
+              </div>
+            </details>
+            <details name="steps">
+              <summary><span>04</span>Compara los seis dígitos</summary>
+              <div>
+                Lee tu número al anfitrión durante la llamada. El anfitrión debe pulsar la marca de
+                verificación solo si los números coinciden. Cada ponente tiene su propio número.
+                Cuando todos entren, el anfitrión puede bloquear la sala.<img
+                  class="shot"
+                  src="../assets/verify-es.png"
+                  width="328"
+                  height="464"
+                  alt="Número de verificación del invitado que coincide con el de Alex"
+                />
+              </div>
+            </details>
+            <details name="steps">
+              <summary><span>05</span>Inicia la presentación</summary>
+              <div>
+                El anfitrión pulsa <strong>Iniciar presentación</strong> y trae al frente la ventana
+                de práctica. El ensayo empieza en <strong>1 / 4</strong>. Comparte esa ventana en tu
+                videollamada. ShadowClick solo transmite órdenes de clic.<img
+                  class="shot"
+                  src="../assets/host-es.png"
+                  width="328"
+                  height="464"
+                  alt="Mando del anfitrión con pausa y contador de ponentes"
+                />
+              </div>
+            </details>
+            <details name="steps">
+              <summary><span>06</span>Envía el primer clic</summary>
+              <div>
+                En el equipo invitado pulsa <strong>Enviar clic</strong> o presiona
+                <kbd>Espacio</kbd> con el mando activo. El anfitrión debe ver
+                <strong>2 / 4</strong>. Prueba el botón de pausa del anfitrión. El mando del
+                invitado se desactivará.<img
+                  class="shot"
+                  src="../assets/remote-es.png"
+                  width="328"
+                  height="464"
+                  alt="Mando del invitado con un clic confirmado"
+                />
+              </div>
+            </details>
+          </div>
+          <small>Capturas reales con nombres, direcciones y números de ejemplo.</small>
+        </section>
+        <section id="install">
+          <h2>Instalación</h2>
+          <p>
+            <strong>macOS · Apple Silicon e Intel.</strong> Descarga el DMG universal en Safari
+            desde <a href="https://github.com/0vas/shadowclick/releases/latest">GitHub Releases</a>.
+            Cierra la versión anterior, abre el DMG y arrastra ShadowClick a Aplicaciones. Expulsa
+            el disco y abre la app instalada una vez antes de usar una invitación.
+          </p>
+          <figure class="install">
+            <img src="../assets/mark.svg" alt="" /><span>→</span
+            ><svg viewBox="0 0 96 80" aria-hidden="true">
+              <path fill="#559ee8" d="M1 72V10Q1 4 8 4H38L46 14H88Q95 14 95 21V72Z" />
+              <rect x="1" y="21" width="94" height="56" rx="7" fill="#74ccff" />
+              <path
+                d="M35 65 54 31M60 65 45 39M30 54H66"
+                stroke="#3474b7"
+                stroke-width="6"
+                stroke-linecap="round"
+              /></svg
+            ><strong>ShadowClick</strong><strong>Aplicaciones</strong>
+          </figure>
+          <p>
+            Para presentar en otra app o pantalla, permite
+            <strong>Grabación de pantalla</strong> para las vistas previas locales y
+            <strong>Accesibilidad</strong> para los clics. Los invitados pueden pulsar Continuar
+            directamente.
+          </p>
+          <p>
+            <strong>Windows y Linux.</strong> Inicia sesión en GitHub y abre la última etiqueta
+            exitosa del
+            <a href="https://github.com/0vas/shadowclick/actions/workflows/desktop.yml"
+              >flujo Desktop</a
+            >. Extrae el EXE o AppImage de Artifacts. La versión para Windows no está firmada. Para
+            controlar ventanas y pantallas en Linux se requiere X11, libX11 y libXtst. En Wayland
+            usa Pestaña o entra como invitado.
+          </p>
+        </section>
+        <section id="targets">
+          <h2>Destinos del clic</h2>
+          <p>
+            Elige el destino más limitado que funcione con tus diapositivas. Prueba un clic antes de
+            la charla.
+          </p>
+          <details>
+            <summary>Pestaña · Enlace HTTPS</summary>
+            <div>
+              Abre una URL directa de reproducción. La ventana está aislada de las cookies del
+              navegador. Mantenla al frente. Los clics llegan al centro.
+            </div>
+          </details>
+          <details>
+            <summary>Pestaña · Chrome o Edge</summary>
+            <div>
+              Pulsa Ver extensión. En la página de extensiones del navegador activa el modo de
+              desarrollador y carga la carpeta descomprimida que contiene manifest.json. Pulsa
+              Copiar clave en ShadowClick. Pega esa clave en la extensión de la pestaña HTTPS y
+              elige su miniatura. Mantén la pestaña activa. Vuelve a enlazarla al cargar un
+              documento nuevo.
+            </div>
+          </details>
+          <details>
+            <summary>Aplicación · Brave a pantalla completa</summary>
+            <div>
+              Entra en pantalla completa antes de elegir la ventana. En macOS busca Otro espacio,
+              incluso si solo ves el título y el icono. Fija el mando con la chincheta, vuelve a las
+              diapositivas y deja quieto el puntero en una zona segura donde el clic manual avance.
+            </div>
+          </details>
+          <details>
+            <summary>Pantalla · Monitor completo</summary>
+            <div>
+              La ventana activa bajo el puntero puede recibir clics en el monitor elegido. Pausa
+              antes de cambiar de tarea. Aleja el puntero de enlaces, diálogos y controles
+              sensibles.
+            </div>
+          </details>
+        </section>
+        <section id="share">
+          <h2>WhatsApp y acceso</h2>
+          <div class="pair">
+            <img
+              class="shot"
+              src="../assets/room-es.png"
+              width="328"
+              height="464"
+              alt="Sala con WhatsApp y una solicitud de Alex"
+            />
+            <div>
+              <p>
+                <strong>WhatsApp</strong> abre la app de escritorio con la invitación preparada. Tú
+                eliges el destinatario y la envías. Si no se puede abrir, ShadowClick copia el
+                enlace y abre WhatsApp Web. Pégalo en un chat privado.
+              </p>
+              <p>
+                Cualquiera con el enlace completo puede solicitar acceso. Comparen cada número por
+                voz. Bloquear oculta la invitación e impide nuevas solicitudes. Pulsa el contador de
+                ponentes para retirar a alguien o reabrir la sala.
+              </p>
+              <p>
+                Si se filtra el enlace, cierra la sala y crea otra. Las salas caducan a las dos
+                horas.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section id="settings">
+          <h2>Idioma y tema</h2>
+          <p>
+            Abre el engranaje de la barra superior en cualquier momento. Elige Sistema, English o
+            Español y un tema claro, oscuro o del sistema. Otros idiomas usan inglés. Las
+            preferencias se guardan en este equipo y la sala sigue conectada.
+          </p>
+          <div class="gallery">
+            <img
+              class="shot"
+              src="../assets/settings-es.png"
+              width="328"
+              height="464"
+              alt="Idioma y tema"
+            /><img
+              class="shot"
+              src="../assets/dark-es.png"
+              width="328"
+              height="464"
+              alt="Mando en modo oscuro"
+            />
+          </div>
+        </section>
+        <section id="architecture">
+          <h2>Arquitectura</h2>
+          <p>
+            El anfitrión ejecuta la sala en su computadora. Hasta 15 invitados pueden solicitar
+            clics. Las vistas previas, la posición del puntero y el contenido de la pantalla se
+            quedan en el equipo anfitrión.
+          </p>
+          <a class="diagram" href="../assets/architecture-es.svg"
+            ><img
+              src="../assets/architecture-es.svg"
+              alt="Ponente → Canal cifrado → Anfitrión → Diapositivas"
+          /></a>
+
+          <fieldset class="compare">
+            <legend>Compara las conexiones</legend>
+            <label><input type="radio" name="route" value="online" checked /> Internet</label>
+            <label><input type="radio" name="route" value="lan" /> Red local</label>
+            <div class="route online">
+              <div class="path">
+                <b>Invitado</b> → <b>WSS</b> → <b>Cloudflare / localhost.run</b> → <b>Anfitrión</b>
+              </div>
+              <p>
+                El servidor en Go abre un túnel temporal de Cloudflare. Si falla al crearlo, prueba
+                localhost.run. Las apps establecen una conexión TLS 1.3 dentro del WebSocket,
+                verifican la huella del certificado y prueban que conocen el secreto de la sala con
+                HMAC-SHA-256. El proveedor ve metadatos de conexión. Los túneles gratuitos pueden
+                fallar o interrumpirse.
+              </p>
+            </div>
+            <div class="route lan">
+              <div class="path"><b>Invitado</b> → <b>WebRTC</b> → <b>Anfitrión</b></div>
+              <p>
+                El anfitrión ejecuta la señalización y TURN. Los invitados usan WSS con huella
+                fijada y canales de datos WebRTC cifrados. Pega la invitación en la app para omitir
+                la página web. Ambos equipos deben poder comunicarse directamente.
+              </p>
+            </div>
+          </fieldset>
+          <h3>Un clic por turno</h3>
+          <p>
+            Tras admitir al ponente e iniciar la presentación, el anfitrión valida un permiso de un
+            solo uso y comprueba el destino. El adaptador nativo o la pestaña vinculada envía el
+            clic. El contador confirma el envío. El programa de diapositivas decide cómo responder.
+            Pausar invalida los permisos pendientes.
+          </p>
+        </section>
+        <section id="help">
+          <h2>Solución de problemas</h2>
+          <details>
+            <summary>La otra Mac no abre la aplicación</summary>
+            <div>
+              Si macOS indica un error de AppSandbox tras una descarga por mensajería, descarga el
+              DMG desde Releases en Safari. Copia la app a Aplicaciones y expulsa el disco. Comparte
+              el enlace de descarga con tu equipo. Mantén Gatekeeper activo.
+            </div>
+          </details>
+          <details>
+            <summary>Los permisos siguen sin acceso</summary>
+            <div>
+              Abre la copia de Aplicaciones. Pulsa ¿Ya los activaste? y reinicia. Comprueba las
+              entradas de esa copia en Privacidad y seguridad.
+            </div>
+          </details>
+          <details>
+            <summary>La invitación parece vacía</summary>
+            <div>
+              La página borra el fragmento de la barra de direcciones. Copia el enlace del mensaje
+              original con todo lo que sigue a # y pégalo en Unirme a una sala.
+            </div>
+          </details>
+          <details>
+            <summary>Fallaron ambos túneles</summary>
+            <div>
+              Reintenta o usa Red local si comparten una red. Comprueba que se permitan conexiones
+              WebSocket salientes. Si el túnel cae durante la charla, crea una sala nueva y comparte
+              su invitación.
+            </div>
+          </details>
+          <details>
+            <summary>El clic se bloquea o la diapositiva no avanza</summary>
+            <div>
+              Comprueba la admisión, el inicio y el foco. Prueba un clic manual en la ventana
+              elegida. Si el sitio ignora clics sintéticos, usa Aplicación y deja el puntero en una
+              zona segura de la diapositiva. Espera a que se active el mando antes de repetir.
+            </div>
+          </details>
+          <details>
+            <summary>Cerrar la sesión de inmediato</summary>
+            <div>
+              Usa Cerrar sala, el menú de la bandeja o <kbd>⌘ ⇧ X</kbd> en macOS y
+              <kbd>Ctrl Mayús X</kbd> en Windows o Linux.
+            </div>
+          </details>
+        </section>
+        <section id="development">
+          <h2>Desarrollo</h2>
+          <p>
+            Usa Node.js 22.12 o posterior y Go 1.26 o posterior. El código de escritorio está en
+            <code>codex/desktop</code>.
+          </p>
+          <pre><code>git clone -b codex/desktop https://github.com/0vas/shadowclick.git
+cd shadowclick
+npm ci
+npm test
+npm start</code></pre>
+          <p>
+            <a href="https://github.com/0vas/shadowclick/tree/codex/desktop">Código fuente ↗</a> ·
+            <a href="https://github.com/0vas/shadowclick/blob/codex/desktop/DEVELOPMENT.md"
+              >Pruebas y versiones ↗</a
+            >
+          </p>
+        </section>
+        <footer>ShadowClick &nbsp; / &nbsp; 0.8.6 <a href="#top">Volver arriba ↑</a></footer>
+      </main>
+    </div>
+  </body>
+</html>

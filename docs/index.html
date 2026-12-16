@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>ShadowClick · Desktop guide</title>
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="stylesheet" href="assets/guide.css" />
+    <script src="assets/guide.js" defer></script>
+  </head>
+  <body id="top">
+    <header>
+      <div>
+        <a class="brand" href="#top"
+          ><img width="33" height="33" src="assets/mark.svg" alt="" />ShadowClick</a
+        ><span>Desktop guide</span>
+        <a hreflang="es" href="es/index.html">Español</a>
+        <a href="https://github.com/0vas/shadowclick/tree/codex/desktop">GitHub ↗</a>
+      </div>
+    </header>
+    <div class="layout">
+      <aside>
+        <nav aria-label="Contents">
+          <b>Contents</b><a href="#quickstart">Quickstart</a><a href="#install">Installation</a
+          ><a href="#targets">Click targets</a><a href="#share">WhatsApp & access</a
+          ><a href="#settings">Language & theme</a><a href="#architecture">Architecture</a
+          ><a href="#help">Troubleshooting</a><a href="#development">Development</a>
+        </nav>
+        <a class="download" href="https://github.com/0vas/shadowclick/releases/latest"
+          >↓ Download for Mac</a
+        >
+      </aside>
+      <main>
+        <div class="hero">
+          <div class="caption">SHADOWCLICK &nbsp; / &nbsp; DESKTOP &nbsp; 0.8.6</div>
+          <h1>One deck.<br />Many speakers.</h1>
+          <p>
+            Let each speaker advance the slides from their own computer. The host decides who can
+            click.
+          </p>
+          <a href="#quickstart">Try a practice room ↓</a>
+          <img class="ninja" src="assets/ninja.svg" alt="" />
+        </div>
+        <nav class="compact" aria-label="Contents">
+          <a href="#quickstart">Quickstart</a><a href="#install">Installation</a
+          ><a href="#targets">Click targets</a><a href="#share">WhatsApp & access</a
+          ><a href="#settings">Language & theme</a><a href="#architecture">Architecture</a
+          ><a href="#help">Troubleshooting</a><a href="#development">Development</a>
+        </nav>
+        <section id="quickstart">
+          <h2>Quickstart</h2>
+          <p>
+            Use two computers on the same network for your first rehearsal.
+            <a href="#install">Install the app</a> on both. You can leave screen and accessibility
+            permissions off for practice.
+          </p>
+          <div class="steps">
+            <details name="steps" open>
+              <summary><span>01</span>Choose the practice deck</summary>
+              <div>
+                On the host computer, select
+                <strong>Continue → Create room → Tab → Practice</strong>. Choose
+                <strong>Local network</strong> under Connection and press
+                <strong>Create room</strong>. For different networks, select
+                <strong>Internet · Automatic</strong> instead.<img
+                  class="shot"
+                  src="assets/target-en.png"
+                  width="328"
+                  height="464"
+                  alt="Practice selected in the Tab gallery and Local network selected below"
+                />
+              </div>
+            </details>
+            <details name="steps">
+              <summary><span>02</span>Invite a speaker</summary>
+              <div>
+                In <strong>Your room</strong>, press <strong>WhatsApp</strong> or copy the
+                invitation. Send it privately to your co-presenter. Keep the room unlocked until
+                they join. A check mark appears beside each new request.<img
+                  class="shot"
+                  src="assets/room-en.png"
+                  width="328"
+                  height="464"
+                  alt="Host view with WhatsApp and a pending request from Alex"
+                />
+              </div>
+            </details>
+            <details name="steps">
+              <summary><span>03</span>Join from the second computer</summary>
+              <div>
+                Open the original link and choose <strong>Abrir ShadowClick</strong>. You can also
+                open <strong>Join a room</strong> in the app and paste the full invitation into
+                <strong>Room code</strong>. Enter a recognizable name and press
+                <strong>Join</strong>.<img
+                  class="shot"
+                  src="assets/join-en.png"
+                  width="328"
+                  height="464"
+                  alt="Guest form with the name Alex and a masked invitation"
+                />
+              </div>
+            </details>
+            <details name="steps">
+              <summary><span>04</span>Check the six digits</summary>
+              <div>
+                Read your number to the host on the call. The host should select the check mark only
+                if both numbers match. Each speaker gets a separate number. After everyone joins,
+                the host can lock the room.<img
+                  class="shot"
+                  src="assets/verify-en.png"
+                  width="328"
+                  height="464"
+                  alt="Guest verification number matching Alex’s request"
+                />
+              </div>
+            </details>
+            <details name="steps">
+              <summary><span>05</span>Start the presentation</summary>
+              <div>
+                The host selects <strong>Start presentation</strong> and brings the practice window
+                to the front. The deck starts at <strong>1 / 4</strong>. Share that window in your
+                video call. ShadowClick only carries click commands.<img
+                  class="shot"
+                  src="assets/host-en.png"
+                  width="328"
+                  height="464"
+                  alt="Live host remote with pause and speaker count"
+                />
+              </div>
+            </details>
+            <details name="steps">
+              <summary><span>06</span>Send the first click</summary>
+              <div>
+                On the guest computer press <strong>Send click</strong> or hit <kbd>Space</kbd> with
+                the remote focused. The host should now see <strong>2 / 4</strong>. Try pausing on
+                the host. The guest button should become disabled.<img
+                  class="shot"
+                  src="assets/remote-en.png"
+                  width="328"
+                  height="464"
+                  alt="Guest remote showing one confirmed click"
+                />
+              </div>
+            </details>
+          </div>
+          <small>Real app screens with sample names, addresses and numbers.</small>
+        </section>
+        <section id="install">
+          <h2>Installation</h2>
+          <p>
+            <strong>macOS · Apple Silicon and Intel.</strong> Use Safari to download the universal
+            DMG from
+            <a href="https://github.com/0vas/shadowclick/releases/latest">GitHub Releases</a>. Quit
+            any older copy, open the DMG and drag ShadowClick to Applications. Eject the disk and
+            open the installed app once before using an invitation.
+          </p>
+          <figure class="install">
+            <img src="assets/mark.svg" alt="" /><span>→</span
+            ><svg viewBox="0 0 96 80" aria-hidden="true">
+              <path fill="#559ee8" d="M1 72V10Q1 4 8 4H38L46 14H88Q95 14 95 21V72Z" />
+              <rect x="1" y="21" width="94" height="56" rx="7" fill="#74ccff" />
+              <path
+                d="M35 65 54 31M60 65 45 39M30 54H66"
+                stroke="#3474b7"
+                stroke-width="6"
+                stroke-linecap="round"
+              /></svg
+            ><strong>ShadowClick</strong><strong>Applications</strong>
+          </figure>
+          <p>
+            For an external app or screen, grant <strong>Screen Recording</strong> for local
+            previews and <strong>Accessibility</strong> for clicks. Guests can press Continue
+            immediately.
+          </p>
+          <p>
+            <strong>Windows and Linux.</strong> Sign in to GitHub, open the latest successful tagged
+            <a href="https://github.com/0vas/shadowclick/actions/workflows/desktop.yml"
+              >Desktop workflow</a
+            >
+            and extract the EXE or AppImage from Artifacts. The Windows build is unsigned. External
+            window and display control on Linux requires X11, libX11 and libXtst. On Wayland use Tab
+            or join as a guest.
+          </p>
+        </section>
+        <section id="targets">
+          <h2>Click targets</h2>
+          <p>
+            Choose the narrowest target that works for your slides. Test one click before your talk.
+          </p>
+          <details>
+            <summary>Tab · HTTPS link</summary>
+            <div>
+              Open a direct playback URL. The slide window is isolated from your browser cookies.
+              Keep it in front. Clicks land at the center.
+            </div>
+          </details>
+          <details>
+            <summary>Tab · Chrome or Edge</summary>
+            <div>
+              Choose Show extension. In the browser’s extensions page, enable developer mode and
+              load the unpacked folder containing manifest.json. Choose Copy key in ShadowClick.
+              Paste that pairing key in the extension on the HTTPS slide tab, then choose its
+              thumbnail. Keep the tab active. Pair again after loading a new document.
+            </div>
+          </details>
+          <details>
+            <summary>App · Brave in full screen</summary>
+            <div>
+              Enter full screen before choosing the window. On macOS look for Other Space, even if
+              only a title and icon appear. Pin the remote, switch back to the slides and leave the
+              pointer still on a safe area where a manual click advances.
+            </div>
+          </details>
+          <details>
+            <summary>Screen · Entire display</summary>
+            <div>
+              The active window under the pointer can receive clicks on the selected display. Pause
+              before switching tasks. Keep the pointer away from links, dialogs and sensitive
+              controls.
+            </div>
+          </details>
+        </section>
+        <section id="share">
+          <h2>WhatsApp & access</h2>
+          <div class="pair">
+            <img
+              class="shot"
+              src="assets/room-en.png"
+              width="328"
+              height="464"
+              alt="Host view with WhatsApp and a pending request from Alex"
+            />
+            <div>
+              <p>
+                <strong>WhatsApp</strong> opens the desktop contact picker with your invitation. You
+                choose the recipient and send it. If the app cannot open, ShadowClick copies the
+                link and opens WhatsApp Web. Paste it into a private chat.
+              </p>
+              <p>
+                Anyone with the full link can request access. Compare each number out loud. Locking
+                hides the invitation and stops new requests. Select the speaker count to remove a
+                guest or unlock the room.
+              </p>
+              <p>
+                If the link leaks, close the room and create another. Rooms expire after two hours.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section id="settings">
+          <h2>Language & theme</h2>
+          <p>
+            Open the gear in the top bar at any time. Choose System, English or Spanish and a light,
+            dark or system theme. Other system languages fall back to English. Preferences stay on
+            this device. The room stays connected.
+          </p>
+          <div class="gallery">
+            <img
+              class="shot"
+              src="assets/settings-en.png"
+              width="328"
+              height="464"
+              alt="Language & theme"
+            /><img
+              class="shot"
+              src="assets/dark-en.png"
+              width="328"
+              height="464"
+              alt="Remote in dark mode"
+            />
+          </div>
+        </section>
+        <section id="architecture">
+          <h2>Architecture</h2>
+          <p>
+            One host runs the room on their computer. Up to 15 guests can ask it to click. The
+            preview images, pointer location and screen contents stay on the host.
+          </p>
+          <a class="diagram" href="assets/architecture-en.svg"
+            ><img src="assets/architecture-en.svg" alt="Speaker → Encrypted link → Host → Slides"
+          /></a>
+
+          <fieldset class="compare">
+            <legend>Compare connections</legend>
+            <label><input type="radio" name="route" value="online" checked /> Internet</label>
+            <label><input type="radio" name="route" value="lan" /> Local network</label>
+            <div class="route online">
+              <div class="path">
+                <b>Guest</b> → <b>WSS</b> → <b>Cloudflare / localhost.run</b> → <b>Host</b>
+              </div>
+              <p>
+                The Go server opens a temporary Cloudflare tunnel, trying localhost.run if setup
+                fails. The apps establish an inner TLS 1.3 connection over WebSocket, check the host
+                certificate fingerprint and prove possession of the room secret with HMAC-SHA-256.
+                The provider sees connection metadata. Free tunnels can fail or disconnect.
+              </p>
+            </div>
+            <div class="route lan">
+              <div class="path"><b>Guest</b> → <b>WebRTC</b> → <b>Host</b></div>
+              <p>
+                The host runs signaling and TURN. Guests use pinned WSS and encrypted WebRTC data
+                channels. Paste the full invitation into the app to skip the web landing page. Local
+                mode needs direct network reachability between computers.
+              </p>
+            </div>
+          </fieldset>
+          <h3>One click at a time</h3>
+          <p>
+            After admission and start, the host validates a single-use ticket and checks the
+            selected target. The native adapter or paired tab dispatches the click. The counter
+            confirms dispatch. The slide software decides what happens next. Pausing invalidates
+            outstanding tickets.
+          </p>
+        </section>
+        <section id="help">
+          <h2>Troubleshooting</h2>
+          <details>
+            <summary>The app won’t open on a second Mac</summary>
+            <div>
+              If macOS reports an AppSandbox error after a messaging download, download the DMG
+              directly from Releases in Safari. Copy to Applications and eject the disk. Share the
+              download link with your team. Keep Gatekeeper enabled.
+            </div>
+          </details>
+          <details>
+            <summary>Permissions still show no access</summary>
+            <div>
+              Open the copy in Applications. Select Already enabled? and restart. Check the entries
+              in Privacy & Security for that copy.
+            </div>
+          </details>
+          <details>
+            <summary>Invitation opens an empty page</summary>
+            <div>
+              The landing page clears the fragment from the address bar. Copy the original message
+              link with everything after # and paste it into Join a room.
+            </div>
+          </details>
+          <details>
+            <summary>Both tunnels failed</summary>
+            <div>
+              Retry or use Local network on a shared LAN. Check that outbound WebSocket traffic is
+              allowed. If a tunnel drops during a talk, create a new room and share its new
+              invitation.
+            </div>
+          </details>
+          <details>
+            <summary>Clicks are blocked or slides stay still</summary>
+            <div>
+              Check admission, start and focus. Test a manual click in the selected window. If the
+              site ignores synthetic clicks, choose App and keep the pointer over a safe area on the
+              slide. Wait for the remote to light up before trying again.
+            </div>
+          </details>
+          <details>
+            <summary>Stop the session immediately</summary>
+            <div>
+              Use Close room, the tray menu or <kbd>⌘ ⇧ X</kbd> on macOS and
+              <kbd>Ctrl Shift X</kbd> on Windows or Linux.
+            </div>
+          </details>
+        </section>
+        <section id="development">
+          <h2>Development</h2>
+          <p>
+            Use Node.js 22.12+ and Go 1.26+. The desktop source lives on <code>codex/desktop</code>.
+          </p>
+          <pre><code>git clone -b codex/desktop https://github.com/0vas/shadowclick.git
+cd shadowclick
+npm ci
+npm test
+npm start</code></pre>
+          <p>
+            <a href="https://github.com/0vas/shadowclick/tree/codex/desktop">Source code ↗</a> ·
+            <a href="https://github.com/0vas/shadowclick/blob/codex/desktop/DEVELOPMENT.md"
+              >Tests and releases ↗</a
+            >
+          </p>
+        </section>
+        <footer>ShadowClick &nbsp; / &nbsp; 0.8.6 <a href="#top">Back to top ↑</a></footer>
+      </main>
+    </div>
+  </body>
+</html>
