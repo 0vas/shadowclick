@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/0vas/shadowclick/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/0vas/shadowclick?style=flat-square&color=6928d9&labelColor=26183c"></a>
-  <a href="https://github.com/0vas/shadowclick/actions?query=branch%3Acodex%2Fdesktop"><img alt="Desktop CI" src="https://github.com/0vas/shadowclick/actions/workflows/desktop.yml/badge.svg?branch=codex%2Fdesktop"></a>
+  <a href="https://github.com/0vas/shadowclick/actions?query=branch%3Amain"><img alt="Desktop CI" src="https://github.com/0vas/shadowclick/actions/workflows/desktop.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/0vas/shadowclick/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/0vas/shadowclick/total?style=flat-square&color=7952cc&labelColor=26183c"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-c4a2ff?style=flat-square&labelColor=26183c"></a>
 </p>
@@ -19,20 +19,20 @@
 <p align="center">
   <a href="https://0vas.github.io/shadowclick/docs/es/#quickstart"><b>Inicio rápido</b></a> &nbsp; · &nbsp;
   <a href="https://0vas.github.io/shadowclick/docs/es/#architecture">Arquitectura</a> &nbsp; · &nbsp;
-  <a href="https://github.com/0vas/shadowclick/tree/codex/desktop">Código fuente</a> &nbsp; · &nbsp;
+  <a href="https://github.com/0vas/shadowclick/tree/main">Código fuente</a> &nbsp; · &nbsp;
   <a href="README.md">English</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/0vas/shadowclick/releases/download/v0.9.1/ShadowClick-0.9.1-universal.dmg"><img src="docs/assets/macos.svg" alt="Descargar para macOS · DMG · Apple Silicon + Intel" width="226"></a>
-  <a href="https://github.com/0vas/shadowclick/releases/download/v0.9.1/ShadowClick-0.9.1-windows-x64.exe"><img src="docs/assets/windows.svg" alt="Descargar para Windows · EXE · x64" width="226"></a>
-  <a href="https://github.com/0vas/shadowclick/releases/download/v0.9.1/ShadowClick-0.9.1-linux-x86_64.AppImage"><img src="docs/assets/linux.svg" alt="Descargar para Linux · AppImage · x86_64" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v0.9.0/ShadowClick-0.9.0-universal.dmg"><img src="docs/assets/macos.svg" alt="Descargar para macOS · DMG · Apple Silicon + Intel" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v0.9.0/ShadowClick-0.9.0-windows-x64.exe"><img src="docs/assets/windows.svg" alt="Descargar para Windows · EXE · x64" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v0.9.0/ShadowClick-0.9.0-linux-x86_64.AppImage"><img src="docs/assets/linux.svg" alt="Descargar para Linux · AppImage · x86_64" width="226"></a>
 </p>
 
 <p align="center">
   DMG firmado y notarizado para macOS. Windows y Linux se distribuyen sin firma.<br>
   <a href="https://0vas.github.io/shadowclick/docs/es/#install">Guía de instalación</a> &nbsp; · &nbsp;
-  <a href="https://github.com/0vas/shadowclick/releases/tag/v0.9.1">v0.9.1 · SHA-256</a> &nbsp; · &nbsp;
+  <a href="https://github.com/0vas/shadowclick/releases/tag/v0.9.0">v0.9.0 · SHA-256</a> &nbsp; · &nbsp;
   <a href="https://0vas.github.io/shadowclick/docs/es/#help">Solución de problemas</a>
 </p>
 
@@ -92,10 +92,10 @@ El enlace contiene el secreto de la sala y la huella del certificado. Compártel
 <details>
 <summary><b>Compilar y probar desde el código fuente</b></summary>
 
-La rama predeterminada sirve GitHub Pages. Para la app usa Node.js 22.12 o posterior, Go 1.26 o posterior y una sesión gráfica.
+La app, las invitaciones y las guías se mantienen en `main`. Para la app usa Node.js 22.12 o posterior, Go 1.26 o posterior y una sesión gráfica.
 
 ```sh
-git clone -b codex/desktop https://github.com/0vas/shadowclick.git
+git clone https://github.com/0vas/shadowclick.git
 cd shadowclick
 npm ci
 npm test
@@ -105,7 +105,7 @@ npm start
 
 GitHub Actions prueba los instaladores en las tres plataformas. Dos equipos independientes verifican el envío por Internet desde Windows a Linux, incluido el segundo clic después de cambiar de ventana.
 
-[GitHub Actions](https://github.com/0vas/shadowclick/actions?query=branch%3Acodex%2Fdesktop) · [Guía de desarrollo](https://github.com/0vas/shadowclick/blob/codex/desktop/DEVELOPMENT.md)
+[GitHub Actions](https://github.com/0vas/shadowclick/actions?query=branch%3Amain) · [Guía de desarrollo](https://github.com/0vas/shadowclick/blob/main/DEVELOPMENT.md)
 
 </details>
 
@@ -118,11 +118,11 @@ GitHub Actions prueba los instaladores en las tres plataformas. Dos equipos inde
 2. Abre el DMG y arrastra ShadowClick sobre Aplicaciones. Si actualizas la app, cierra la copia anterior antes de reemplazarla.
 3. Expulsa la imagen de disco y abre ShadowClick desde Aplicaciones. Confirma el diálogo de apertura de macOS. Los invitados pueden pulsar **Continuar** sin autorizar capturas ni clics locales.
 
-Comparte el enlace de descarga. Si una app de mensajería guardó el archivo y macOS informa «File created by an AppSandbox, exec/open not allowed», descarga una copia nueva directamente desde el navegador y repite la instalación. No es necesario desactivar Gatekeeper. El archivo `.dmg.sha256` de la misma versión permite comprobar la descarga con `shasum -a 256 -c ShadowClick-0.9.1-universal.dmg.sha256`.
+Comparte el enlace de descarga. Si una app de mensajería guardó el archivo y macOS informa «File created by an AppSandbox, exec/open not allowed», descarga una copia nueva directamente desde el navegador y repite la instalación. No es necesario desactivar Gatekeeper. El archivo `.dmg.sha256` de la misma versión permite comprobar la descarga con `shasum -a 256 -c ShadowClick-0.9.0-universal.dmg.sha256`.
 
 ### Unirse cuando la otra Mac no abre la aplicación
 
-1. En el equipo que presenta, usa ShadowClick 0.9.1 o posterior y crea una sala con **Internet · Automática**. Comparte en privado la invitación completa y el archivo `ShadowClick-Mando-0.9.1.html` generado con `npm run build:portable` en la rama de escritorio. El archivo es reutilizable y no contiene la clave de tu sala.
+1. En el equipo que presenta, usa ShadowClick 0.9.0 o posterior y crea una sala con **Internet · Automática**. Comparte en privado la invitación completa y el archivo `ShadowClick-Mando-0.9.0.html` generado con `npm run build:portable` en `main`. El archivo es reutilizable y no contiene la clave de tu sala.
 2. En la computadora invitada, guarda el HTML de confianza y ábrelo localmente en Brave o Chrome actualizado. En **Enlace de sala** pega el enlace original completo, incluido el fragmento después de #. Si ya abriste la página de invitación, copia el enlace del mensaje original.
 3. Escribe tu nombre, pulsa **Unirme** y verifica la contraseña si se solicita. Comparen los seis dígitos por voz antes de pulsar **Admitir** en el anfitrión. Al iniciar la presentación se activa **Enviar clic**. El mando HTML no requiere permisos de pantalla o accesibilidad. En modo Red local ambos equipos necesitan la app.
 

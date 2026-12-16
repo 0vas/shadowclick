@@ -3,9 +3,9 @@ on:
   workflow_call:
   workflow_dispatch:
   push:
-    branches: [codex/desktop]
+    branches: [main]
   pull_request:
-    branches: [codex/desktop]
+    branches: [main]
 permissions:
   contents: read
 jobs:

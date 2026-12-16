@@ -27,7 +27,7 @@ jobs:
           node-version: 22
       - id: version
         run: |
-          git merge-base --is-ancestor HEAD origin/codex/desktop
+          git merge-base --is-ancestor HEAD origin/main
           version=$(node scripts/mac-version.cjs "$GITHUB_REF_NAME")
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5

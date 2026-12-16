@@ -1,7 +1,6 @@
 # Desarrollo y pruebas de ShadowClick
 
-Clona la rama de escritorio con `git clone -b codex/desktop https://github.com/0vas/shadowclick.git` y entra en la carpeta `shadowclick`. La rama predeterminada contiene GitHub Pages.
-
+Clona el repositorio con `git clone https://github.com/0vas/shadowclick.git` y entra en la carpeta `shadowclick`. La rama `main` contiene la app, las guías y la página de invitación.
 
 Usa Node.js 22.12 o posterior, npm y Go 1.26 o posterior. El proceso de compilación descarga cloudflared 2026.12.0 y comprueba su SHA-256. El instalador incluye el servidor y el conector. Los usuarios finales no necesitan instalar Go.
 
@@ -31,16 +30,15 @@ Para verificar dos compilaciones firmadas localmente ejecuta `node scripts/check
 
 ## Publicar una versión de escritorio
 
-El código de escritorio se mantiene en `codex/desktop`. GitHub Pages usa su rama independiente. El flujo `.github/workflows/release-mac.yml` se activa con una etiqueta nueva `vX.Y.Z` en un commit de la rama de escritorio. Tras revisar y confirmar tus cambios puedes crear una actualización de parche desde esa rama.
+El flujo `.github/workflows/release-mac.yml` se activa con una etiqueta nueva `vX.Y.Z` en un commit de `main`. Tras revisar y confirmar tus cambios puedes crear una actualización de parche desde esa rama.
 
 ```sh
 npm version patch --no-git-tag-version
-# Actualiza las versiones en los README y ambas guías antes de etiquetar.
 npm test
-git add package.json package-lock.json README.md README.es.md docs/index.html docs/es/index.html
+git add package.json package-lock.json
 git commit -m 'Prepare desktop release'
 git tag -a "v$(node -p "require('./package.json').version")" -m 'ShadowClick release'
-git push origin codex/desktop --follow-tags
+git push origin main --follow-tags
 ```
 
 La etiqueta debe coincidir con las versiones de `package.json` y `package-lock.json`. Actions ejecuta las pruebas de JavaScript y Go y compila los componentes para arm64 y x86_64. La firma usa los cinco secretos de Actions de ShadowClick únicamente en el paso de notarización. Se necesitan `CSC_LINK` (PKCS#12 de Developer ID Application en base64), `CSC_KEY_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD` y `APPLE_TEAM_ID`. No guardes certificados ni contraseñas en el repositorio.
@@ -51,7 +49,7 @@ Para ensayar la compilación universal en macOS ejecuta `npm run package:mac`. E
 
 ### Ensayo de Internet
 
-El flujo [ShadowClick Desktop](.github/workflows/desktop.yml) ejecuta dos pruebas locales de instalación y después los dos trabajos de `internet`. Se ejecutan al enviar cambios a `codex/desktop` y al preparar una versión por etiqueta. La publicación espera a que ambos terminen bien. Las solicitudes de cambios externas solo ejecutan pruebas locales.
+El flujo [ShadowClick Desktop](.github/workflows/desktop.yml) ejecuta dos pruebas locales de instalación y después los dos trabajos de `internet`. Se ejecutan al enviar cambios a `main` y al preparar una versión por etiqueta. La publicación espera a que ambos terminen bien. Las solicitudes de cambios externas solo ejecutan pruebas locales.
 
 1. En Linux, el AppImage abre una sala protegida en **Internet · Automática**. La sala se crea sin seleccionar ventana. Después de la admisión se elige Orbit Slides en la pantalla X11 virtual. Se comprueba el dominio del túnel antes de invitar.
 2. En Windows, la aplicación instalada por NSIS prueba una contraseña incorrecta y después la correcta. Los dos trabajos comparan los seis dígitos antes de admitir al invitado.
@@ -69,4 +67,10 @@ Las páginas estáticas se encuentran en `docs/index.html` y `docs/es/index.html
 
 - Para renovar las capturas en macOS ejecuta `npm run build` y luego `TEST_TUNNEL=1 node scripts/guide-shots.cjs`. La captura abre dos perfiles aislados y muestra el mando antes del primer clic de práctica en cada idioma. Sustituye los datos de conexión y verificación antes de guardar las imágenes. Revisa las capturas antes de publicarlas.
 - Ejecuta `npx playwright test tests/docs.spec.ts` para revisar la navegación, las imágenes y los tamaños de pantalla. Puedes usar `CHROME_TEST` para indicar el navegador.
-- Usa `node scripts/docs-page.cjs` para exportar las dos páginas independientes a `release/docs/`. Prueba la exportación con `GUIDE_ROOT=release/docs npx playwright test tests/docs.spec.ts`. Publica las dos versiones del README y la carpeta `docs/` en `codex/mando-web`, reemplazando únicamente sus dos archivos HTML con las copias exportadas. Conserva el mando anterior de la raíz y el manejador de invitaciones de `join/`. Las guías se sirven en [GitHub Pages](https://0vas.github.io/shadowclick/docs/).
+- Ejecuta `npm run build:pages` para generar el sitio en `web-dist/`. Prueba la exportación con `GUIDE_ROOT=web-dist/docs npx playwright test tests/docs.spec.ts tests/invite.spec.ts`.
+
+## GitHub Pages desde main
+
+El flujo [Pages](.github/workflows/pages.yml) publica únicamente `web-dist/` desde `main`. Conserva la raíz del mando para los QR antiguos, `/join/` para abrir invitaciones de escritorio y [las guías](https://0vas.github.io/shadowclick/docs/) en `/docs/` y `/docs/es/`. No se necesita otra rama ni subir los archivos compilados.
+
+La propiedad `version` de `package.json` identifica la compilación. La propiedad `publishedVersion` identifica los instaladores disponibles. Después de que GitHub Releases publique los tres instaladores y sus sumas, actualiza `publishedVersion`, los dos README, las guías y las capturas en `main`. Comprueba que los enlaces coinciden con los archivos publicados antes de enviar el cambio.

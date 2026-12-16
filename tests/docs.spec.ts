@@ -3,7 +3,7 @@ import { test, expect, chromium } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 
-const version = JSON.parse(readFileSync('package.json', 'utf8')).version
+const version = JSON.parse(readFileSync('package.json', 'utf8')).publishedVersion
 test('visual guides work in both languages on desktop and phone', async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_TEST })
   try {

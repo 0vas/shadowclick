@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 const req = createRequire(import.meta.url)
 const yaml = req('js-yaml')
-const version = req('../package.json').version
+const version = req('../package.json').publishedVersion
 
 test('solo las etiquetas de versión de ShadowClick permiten firmar la distribución', () => {
   const flow = yaml.load(readFileSync('.github/workflows/release-mac.yml', 'utf8'))
@@ -131,7 +131,7 @@ test('both repository landing pages point to the project policies, guide, and de
   for (const file of ['README.md', 'README.es.md']) {
     const readme = readFileSync(file, 'utf8')
     assert.match(readme, /img\.shields\.io/)
-    assert.match(readme, /github\.com\/0vas\/shadowclick\/tree\/codex\/desktop/)
+    assert.match(readme, /github\.com\/0vas\/shadowclick\/tree\/main/)
     assert.match(readme, /0vas\.github\.io\/shadowclick\/docs\//)
     for (const name of [
       'LICENSE',
@@ -150,4 +150,23 @@ test('both repository landing pages point to the project policies, guide, and de
     readFileSync('SECURITY.md', 'utf8'),
     /github.com\/0vas\/shadowclick\/security\/advisories\/new/,
   )
+})
+
+test('main runs desktop checks, guards tagged builds and deploys just the public site', () => {
+  const workflow = (name: string) =>
+    yaml.load(readFileSync('.github/workflows/' + name + '.yml', 'utf8'))
+  const checks = workflow('desktop')
+  assert.deepEqual(checks.on.push.branches, ['main'])
+  assert.deepEqual(checks.on.pull_request.branches, ['main'])
+  assert.match(JSON.stringify(workflow('release-mac').jobs.build), /is-ancestor HEAD origin\/main/)
+  const pages = workflow('pages')
+  assert.deepEqual(pages.on.push.branches, ['main'])
+  assert.equal(pages.jobs.deploy.needs, 'build')
+  assert.equal(pages.jobs.deploy.permissions.pages, 'write')
+  assert.equal(pages.jobs.deploy.environment.name, 'github-pages')
+  const artifact = pages.jobs.build.steps.find((s: any) =>
+    s.uses?.startsWith('actions/upload-pages-artifact@'),
+  )
+  assert.equal(artifact.with.path, 'web-dist')
+  assert.ok(pages.jobs.build.steps.some((s: any) => s.run === 'npm run build:pages'))
 })

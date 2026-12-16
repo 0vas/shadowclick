@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/0vas/shadowclick/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/0vas/shadowclick?style=flat-square&color=6928d9&labelColor=26183c"></a>
-  <a href="https://github.com/0vas/shadowclick/actions?query=branch%3Acodex%2Fdesktop"><img alt="Desktop CI" src="https://github.com/0vas/shadowclick/actions/workflows/desktop.yml/badge.svg?branch=codex%2Fdesktop"></a>
+  <a href="https://github.com/0vas/shadowclick/actions?query=branch%3Amain"><img alt="Desktop CI" src="https://github.com/0vas/shadowclick/actions/workflows/desktop.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/0vas/shadowclick/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/0vas/shadowclick/total?style=flat-square&color=7952cc&labelColor=26183c"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-c4a2ff?style=flat-square&labelColor=26183c"></a>
 </p>
@@ -19,20 +19,20 @@
 <p align="center">
   <a href="https://0vas.github.io/shadowclick/docs/#quickstart"><b>Visual quickstart</b></a> &nbsp; · &nbsp;
   <a href="https://0vas.github.io/shadowclick/docs/#architecture">Architecture</a> &nbsp; · &nbsp;
-  <a href="https://github.com/0vas/shadowclick/tree/codex/desktop">Source code</a> &nbsp; · &nbsp;
+  <a href="https://github.com/0vas/shadowclick/tree/main">Source code</a> &nbsp; · &nbsp;
   <a href="README.es.md">Español</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/0vas/shadowclick/releases/download/v0.9.1/ShadowClick-0.9.1-universal.dmg"><img src="docs/assets/macos.svg" alt="Download for macOS · DMG · Apple Silicon + Intel" width="226"></a>
-  <a href="https://github.com/0vas/shadowclick/releases/download/v0.9.1/ShadowClick-0.9.1-windows-x64.exe"><img src="docs/assets/windows.svg" alt="Download for Windows · EXE · x64" width="226"></a>
-  <a href="https://github.com/0vas/shadowclick/releases/download/v0.9.1/ShadowClick-0.9.1-linux-x86_64.AppImage"><img src="docs/assets/linux.svg" alt="Download for Linux · AppImage · x86_64" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v0.9.0/ShadowClick-0.9.0-universal.dmg"><img src="docs/assets/macos.svg" alt="Download for macOS · DMG · Apple Silicon + Intel" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v0.9.0/ShadowClick-0.9.0-windows-x64.exe"><img src="docs/assets/windows.svg" alt="Download for Windows · EXE · x64" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v0.9.0/ShadowClick-0.9.0-linux-x86_64.AppImage"><img src="docs/assets/linux.svg" alt="Download for Linux · AppImage · x86_64" width="226"></a>
 </p>
 
 <p align="center">
   The macOS DMG is signed and notarized. Windows and Linux packages are unsigned.<br>
   <a href="https://0vas.github.io/shadowclick/docs/#install">Installation guide</a> &nbsp; · &nbsp;
-  <a href="https://github.com/0vas/shadowclick/releases/tag/v0.9.1">v0.9.1 · SHA-256</a> &nbsp; · &nbsp;
+  <a href="https://github.com/0vas/shadowclick/releases/tag/v0.9.0">v0.9.0 · SHA-256</a> &nbsp; · &nbsp;
   <a href="https://0vas.github.io/shadowclick/docs/#help">Troubleshooting</a>
 </p>
 
@@ -92,10 +92,10 @@ Keep the full link private. The fragment contains the room secret and certificat
 <details>
 <summary><b>Build and test from source</b></summary>
 
-The default branch serves GitHub Pages. For the desktop app, use Node.js 22.12+, Go 1.26+ and a graphical session.
+The desktop app, invitation page and guides live together on `main`. For the desktop app, use Node.js 22.12+, Go 1.26+ and a graphical session.
 
 ```sh
-git clone -b codex/desktop https://github.com/0vas/shadowclick.git
+git clone https://github.com/0vas/shadowclick.git
 cd shadowclick
 npm ci
 npm test
@@ -105,7 +105,7 @@ npm start
 
 GitHub Actions tests the installers on all three platforms. Two separate runners verify Internet delivery from Windows to Linux, including a second click after switching windows.
 
-[GitHub Actions](https://github.com/0vas/shadowclick/actions?query=branch%3Acodex%2Fdesktop) · [Development guide (Spanish)](https://github.com/0vas/shadowclick/blob/codex/desktop/DEVELOPMENT.md)
+[GitHub Actions](https://github.com/0vas/shadowclick/actions?query=branch%3Amain) · [Development guide (Spanish)](https://github.com/0vas/shadowclick/blob/main/DEVELOPMENT.md)
 
 </details>
 
