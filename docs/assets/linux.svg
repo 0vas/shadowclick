@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="226" height="68" viewBox="0 0 226 68">
+  <rect width="226" height="68" rx="14" fill="#6423d4"/>
+  <g fill="#faf3e9" transform="translate(15 20) scale(.7)"><path d="M20 1c-7 0-9 5-9 11C11 21 3 21 4 31L1 36 14 39 17 36H23L27 39 39 36 36 31C37 22 29 18 29 12 29 6 27 1 20 1Z" /> <path fill="#6423d4" d="M20 12C16 12 16 6 18 6 20 6 20 10 20 12M21 12C21 6 25 5 25 9Q25 12 21 12M19 16Q12 23 12 29L17 34H23L29 29 23 16Z" /> <path d="M15 13L20 11 25 13 20 16Z" fill="#6423d4" /></g>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#fffaf4">
+    <text x="54" y="31" font-size="18" font-weight="bold">Linux</text>
+    <text x="54" y="49" font-size="11.5" fill="#ecdeff">AppImage · x86_64</text>
+  </g>
+  <path d="M201 25v15m-6-6 6 6 6-6m-13 10h14" fill="none" stroke="#fffaf4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

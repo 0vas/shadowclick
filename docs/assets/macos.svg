@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="226" height="68" viewBox="0 0 226 68">
+  <rect width="226" height="68" rx="14" fill="#6423d4"/>
+  <g fill="#faf3e9" transform="translate(15 20) scale(.7)"><path d="M27 21c0-5 4-8 6-9-2-3-5-5-9-5-3 0-5 2-7 2S13 7 10 7C5 7 1 12 1 19c0 8 6 18 10 18 3 0 4-2 7-2s4 2 7 2c4 0 7-6 9-10-4-1-7-3-7-6M25 0c-5 0-8 4-8 8 4 0 8-3 8-8" /></g>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#fffaf4">
+    <text x="54" y="31" font-size="18" font-weight="bold">macOS</text>
+    <text x="54" y="49" font-size="11.5" fill="#ecdeff">DMG · Universal</text>
+  </g>
+  <path d="M201 25v15m-6-6 6 6 6-6m-13 10h14" fill="none" stroke="#fffaf4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

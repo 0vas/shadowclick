@@ -1,59 +1,118 @@
-<p align="center"><img src="docs/assets/mark.svg" alt="Ninja de ShadowClick" width="88"></p>
-
-# ShadowClick
-
-**Descargar 0.9.0** &nbsp; [macOS · DMG](https://github.com/0vas/shadowclick/releases/download/v0.9.0/ShadowClick-0.9.0-universal.dmg) &nbsp; | &nbsp; [Windows · EXE](https://github.com/0vas/shadowclick/releases/download/v0.9.0/ShadowClick-0.9.0-windows-x64.exe) &nbsp; | &nbsp; [Linux · AppImage](https://github.com/0vas/shadowclick/releases/download/v0.9.0/ShadowClick-0.9.0-linux-x86_64.AppImage)
-
-[SHA-256 · GitHub Releases](https://github.com/0vas/shadowclick/releases/latest)
-
-**[Guía visual](https://0vas.github.io/shadowclick/docs/es/) · [English](README.md) · [Código de escritorio](https://github.com/0vas/shadowclick/tree/codex/desktop)**
-
-Una persona presenta y hasta 15 invitados envían clics desde sus computadoras. Cada uno tiene un mando y necesita aprobación individual. ShadowClick transmite órdenes de clic. Para que la audiencia vea las diapositivas, comparte la presentación por separado en tu videollamada. Las vistas previas del selector se quedan en el equipo del anfitrión.
-
-El anfitrión utiliza la app de escritorio. Para participar puedes usar la app o, en salas de Internet creadas con la versión 0.8.4 o posterior, el mando HTML para computadoras. El enlace HTTPS abre una página de invitación y desde ahí puedes abrir la aplicación. Instala y abre ShadowClick una vez antes de recibir enlaces. El mando web y los QR de la versión 0.6 quedan fuera de estas salas.
-
 <p align="center">
-  <img src="docs/assets/home-es.png" width="30%" alt="Inicio del mando">
-  <img src="docs/assets/room-es.png" width="30%" alt="Solicitud de ingreso de Alex">
-  <img src="docs/assets/dark-es.png" width="30%" alt="Mando en modo oscuro">
+  <img src="docs/assets/banner.png" width="100%" alt="ShadowClick · macOS, Windows, Linux">
 </p>
 
-_Capturas de una sala de ensayo con datos de ejemplo._
-
-## Inicio rápido
-
-1. **Anfitrión.** Pulsa **Crear sala**. Para distintas redes deja **Internet · Automática**. Puedes añadir una contraseña de ocho caracteres o más. Confirma con **Crear sala**.
-2. **Destino.** Desde la sala puedes invitar primero o pulsar **Elegir destino**. Elige una ventana en **Aplicación** o un monitor en **Pantalla** y pulsa **Compartir**.
-3. **Invitación.** Envía el enlace por WhatsApp en privado. Si elegiste una contraseña, dila por teléfono o usa otro canal. La invitación no la incluye.
-4. **Invitado.** Abre el enlace en ShadowClick o pégalo en **Unirme a una sala**. Escribe tu nombre, pulsa **Unirme** e introduce la contraseña si se solicita. Para salas protegidas usen la versión 0.8.7 o posterior.
-5. **Ambos.** Comparen los seis dígitos por voz. El anfitrión admite a cada persona, pulsa **Iniciar presentación**, vuelve a la ventana y deja el puntero sobre la diapositiva. El invitado pulsa **Enviar clic** o la barra espaciadora. Comprueben que la diapositiva avanza y que **Pausar** desactiva el mando.
-
-**Cambiar destino** pausa los mandos. Elige otra ventana o pantalla, pulsa **Compartir** y luego **Reanudar**. Los invitados, la contraseña, el enlace y el contador se conservan. Cancelar mantiene el destino anterior en pausa.
-
-**Modo compacto** está junto a la chincheta. Reduce el mando a una fila de 292 × 54 píxeles. Pulsa las flechas para expandirlo.
-
-![Mando compacto](docs/assets/compact-es.png)
-
 <p align="center">
-  <img src="docs/assets/target-es.png" width="30%" alt="Selector de aplicaciones">
-  <img src="docs/assets/password-es.png" width="30%" alt="Verificar contraseña">
-  <img src="docs/assets/verify-es.png" width="30%" alt="Comparar los seis dígitos">
+  <a href="https://github.com/0vas/shadowclick/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/0vas/shadowclick?style=flat-square&color=6928d9&labelColor=26183c"></a>
+  <a href="https://github.com/0vas/shadowclick/actions?query=branch%3Acodex%2Fdesktop"><img alt="Desktop CI" src="https://img.shields.io/github/actions/workflow/status/0vas/shadowclick/desktop.yml?branch=codex%2Fdesktop&style=flat-square&label=Desktop%20CI&labelColor=26183c"></a>
+  <a href="https://github.com/0vas/shadowclick/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/0vas/shadowclick/total?style=flat-square&color=7952cc&labelColor=26183c"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-c4a2ff?style=flat-square&labelColor=26183c"></a>
 </p>
 
-[Ver los seis pasos ilustrados](https://0vas.github.io/shadowclick/docs/es/#quickstart) · [Windows y Linux](https://0vas.github.io/shadowclick/docs/es/#install) · [Resolver problemas](https://0vas.github.io/shadowclick/docs/es/#help)
+<h2 align="center">Una presentación. Un mando por ponente.</h2>
 
-## Idioma, tema e invitaciones
+<p align="center">
+  Abre las diapositivas en tu computadora y deja que hasta 15 invitados avancen desde la suya.<br>
+  Comparte las diapositivas en tu videollamada. ShadowClick se encarga de los clics.
+</p>
 
-Abre el engranaje de la barra superior para cambiar el idioma o el tema sin salir de la sala. La app sigue el sistema por defecto. Permite elegir español o inglés y tema claro u oscuro. Si el idioma del equipo no es compatible usa inglés.
+<p align="center">
+  <a href="https://0vas.github.io/shadowclick/docs/es/#quickstart"><b>Inicio rápido</b></a> &nbsp; · &nbsp;
+  <a href="https://0vas.github.io/shadowclick/docs/es/#architecture">Arquitectura</a> &nbsp; · &nbsp;
+  <a href="https://github.com/0vas/shadowclick/tree/codex/desktop">Código fuente</a> &nbsp; · &nbsp;
+  <a href="README.md">English</a>
+</p>
 
-**WhatsApp** prepara el enlace en la app de escritorio. Elige el destinatario antes de enviarlo. Si la app no se abre, ShadowClick intenta copiar el enlace y abrir WhatsApp Web para que lo pegues en privado. Bloquear la admisión oculta el enlace y el botón.
+<p align="center">
+  <a href="https://github.com/0vas/shadowclick/releases/download/v0.9.0/ShadowClick-0.9.0-universal.dmg"><img src="docs/assets/macos.svg" alt="Descargar para macOS · DMG · Apple Silicon + Intel" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v0.9.0/ShadowClick-0.9.0-windows-x64.exe"><img src="docs/assets/windows.svg" alt="Descargar para Windows · EXE · x64" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v0.9.0/ShadowClick-0.9.0-linux-x86_64.AppImage"><img src="docs/assets/linux.svg" alt="Descargar para Linux · AppImage · x86_64" width="226"></a>
+</p>
 
-## Instalar en Windows o Linux
+<p align="center">
+  DMG firmado y notarizado para macOS. Windows y Linux se distribuyen sin firma.<br>
+  <a href="https://0vas.github.io/shadowclick/docs/es/#install">Guía de instalación</a> &nbsp; · &nbsp;
+  <a href="https://github.com/0vas/shadowclick/releases/tag/v0.9.0">v0.9.0 · SHA-256</a> &nbsp; · &nbsp;
+  <a href="https://0vas.github.io/shadowclick/docs/es/#help">Solución de problemas</a>
+</p>
 
-- **Windows x64**. Descarga el EXE y ejecuta el instalador. Esta versión aún no tiene firma de editor. El sistema puede bloquearla.
-- **Linux x86_64**. En las propiedades del AppImage permite ejecutarlo como programa y ábrelo. Para controlar aplicaciones o pantallas usa X11. En Wayland puedes unirte como invitado.
+## Tu primera sala
 
-## Instalar en macOS
+<p align="center">
+  <img src="docs/assets/create-es.png" width="30%" alt="Crear una sala por Internet">
+  &nbsp;
+  <img src="docs/assets/room-es.png" width="30%" alt="Verificar a un ponente">
+  &nbsp;
+  <img src="docs/assets/dark-es.png" width="30%" alt="Enviar un clic">
+</p>
+
+1. **Crea la sala.** Elige **Internet · Automática** si están en redes distintas. Puedes añadir una contraseña de ocho caracteres o más.
+2. **Invita a los demás.** Copia el enlace o compártelo por WhatsApp. Envía la contraseña por otro canal. Cada invitado abre el enlace en ShadowClick o lo pega en **Unirme a una sala**.
+3. **Verifica a cada ponente.** Comparen los seis dígitos por voz antes de admitirlo. En **Elegir destino**, selecciona la ventana en **Aplicación** o el monitor en **Pantalla completa**.
+4. **Empieza a presentar.** Pulsa **Compartir → Iniciar presentación**. Activa la ventana y deja el puntero donde un clic haga avanzar las diapositivas. Los invitados pueden pulsar **Enviar clic** o <kbd>Espacio</kbd>.
+
+> **¿Cambió la presentación?** Pulsa **Cambiar destino**. Los mandos se pausan mientras eliges otra ventana. Pulsa **Compartir → Reanudar** para continuar con el mismo enlace, ponentes y contador.
+
+### Un mando que cabe en una línea
+
+Pulsa las flechas junto a la chincheta. Arrastra el mando por los puntos de la izquierda y fíjalo encima de las demás ventanas.
+
+<p align="center"><img src="docs/assets/compact-es.png" width="292" alt="Mando compacto"></p>
+
+<details>
+<summary><b>Idioma, tema y controles del anfitrión</b></summary>
+
+<p align="center">
+  <img src="docs/assets/settings-es.png" width="29%" alt="Selector de tema">
+  <img src="docs/assets/target-es.png" width="29%" alt="Elegir ventana">
+  <img src="docs/assets/host-es.png" width="29%" alt="Mando del anfitrión">
+</p>
+
+- Abre el engranaje del mando expandido. **Idioma** y **Tema** siguen al sistema por defecto. Puedes elegir español o inglés y modo claro u oscuro. Las preferencias se guardan en el equipo.
+- Pulsa **Pausar** antes de cambiar de tarea. Abre la lista de ponentes para revocar accesos. Para terminar la sesión pulsa <kbd>⌘ ⇧ X</kbd> en Mac o <kbd>Ctrl + Shift + X</kbd> en Windows y Linux.
+- En macOS el anfitrión necesita Grabación de pantalla y Accesibilidad. En Linux usa X11, libX11 y libXtst para presentar. En Wayland puedes unirte como invitado.
+
+</details>
+
+## Cómo llega el clic a las diapositivas
+
+![Clic cifrado del invitado al anfitrión](docs/assets/architecture-es.svg)
+
+El anfitrión ejecuta un servidor en **Go** en su computadora. El mando en **React** envía una solicitud. **Electron** comprueba la admisión, el destino y el foco antes de emitir el clic localmente. El contador confirma el envío. El avance depende de la presentación. Los invitados no pueden mover el puntero, elegir coordenadas ni escribir.
+
+| Conexión | Cuándo usarla | Recorrido |
+| --- | --- | --- |
+| **Internet · Automática** | Los ponentes están en redes distintas | TLS 1.3 dentro de un túnel temporal de Cloudflare o localhost.run. Sin configurar el router. |
+| **Red local** | Todos pueden llegar directamente al anfitrión | WebRTC cifrado con señalización y TURN en el anfitrión. Pega la invitación directamente en la app. |
+
+El enlace contiene el secreto de la sala y la huella del certificado. Compártelo en privado. Los proveedores del túnel pueden observar metadatos de conexión y su disponibilidad puede variar. La contraseña opcional añade una comprobación de un solo uso antes de la admisión. El proyecto aún no cuenta con una auditoría de seguridad independiente.
+
+[Explora ambas rutas](https://0vas.github.io/shadowclick/docs/es/#architecture) · [Contraseñas](https://0vas.github.io/shadowclick/docs/es/#password) · [Elegir destino](https://0vas.github.io/shadowclick/docs/es/#targets)
+
+<details>
+<summary><b>Compilar y probar desde el código fuente</b></summary>
+
+La rama predeterminada sirve GitHub Pages. Para la app usa Node.js 22.12 o posterior, Go 1.26 o posterior y una sesión gráfica.
+
+```sh
+git clone -b codex/desktop https://github.com/0vas/shadowclick.git
+cd shadowclick
+npm ci
+npm test
+(cd relay && go test -race ./... && go vet ./...)
+npm start
+```
+
+GitHub Actions prueba los instaladores en las tres plataformas. Dos equipos independientes verifican el envío por Internet desde Windows a Linux, incluido el segundo clic después de cambiar de ventana.
+
+[GitHub Actions](https://github.com/0vas/shadowclick/actions?query=branch%3Acodex%2Fdesktop) · [Guía de desarrollo](https://github.com/0vas/shadowclick/blob/codex/desktop/DEVELOPMENT.md)
+
+</details>
+
+<details>
+<summary><b>Instalación en Mac, mando HTML y solución de problemas</b></summary>
+
+### Instalar en macOS
 
 1. Abre la [última versión de ShadowClick](https://github.com/0vas/shadowclick/releases/latest) en Safari y descarga el archivo `.dmg` universal para Apple Silicon e Intel.
 2. Abre el DMG y arrastra ShadowClick sobre Aplicaciones. Si actualizas la app, cierra la copia anterior antes de reemplazarla.
@@ -61,17 +120,17 @@ Abre el engranaje de la barra superior para cambiar el idioma o el tema sin sali
 
 Comparte el enlace de descarga. Si una app de mensajería guardó el archivo y macOS informa «File created by an AppSandbox, exec/open not allowed», descarga una copia nueva directamente desde el navegador y repite la instalación. No es necesario desactivar Gatekeeper. El archivo `.dmg.sha256` de la misma versión permite comprobar la descarga con `shasum -a 256 -c ShadowClick-0.9.0-universal.dmg.sha256`.
 
-## Unirse cuando la otra Mac no abre la aplicación
+### Unirse cuando la otra Mac no abre la aplicación
 
-1. En el equipo que presenta, usa ShadowClick 0.9.0 o posterior y crea una sala con **Internet · Automática**. Comparte en privado la invitación completa y el archivo `ShadowClick-Mando-0.9.0.html`. El archivo es reutilizable y no contiene la clave de tu sala.
+1. En el equipo que presenta, usa ShadowClick 0.9.0 o posterior y crea una sala con **Internet · Automática**. Comparte en privado la invitación completa y el archivo `ShadowClick-Mando-0.9.0.html` generado con `npm run build:portable` en la rama de escritorio. El archivo es reutilizable y no contiene la clave de tu sala.
 2. En la computadora invitada, guarda el HTML de confianza y ábrelo localmente en Brave o Chrome actualizado. En **Enlace de sala** pega el enlace original completo, incluido el fragmento después de #. Si ya abriste la página de invitación, copia el enlace del mensaje original.
 3. Escribe tu nombre, pulsa **Unirme** y verifica la contraseña si se solicita. Comparen los seis dígitos por voz antes de pulsar **Admitir** en el anfitrión. Al iniciar la presentación se activa **Enviar clic**. El mando HTML no requiere permisos de pantalla o accesibilidad. En modo Red local ambos equipos necesitan la app.
 
-## Elegir el destino
+### Elegir el destino
 
 | Opción | Cómo funciona |
 | --- | --- |
-| Aplicación | Inicia primero el modo de presentación. Selecciona la miniatura de esa ventana. Al presentar, activa la ventana elegida y coloca el puntero sobre la diapositiva. Si el programa abre otra ventana, crea la sala de nuevo con ese destino. |
+| Aplicación | Inicia primero el modo de presentación. Selecciona la miniatura de esa ventana. Al presentar, activa la ventana elegida y coloca el puntero sobre la diapositiva. Si el programa abre otra ventana, pulsa **Cambiar destino** y selecciónala. |
 | Pantalla completa | Elige un monitor. Se aceptan clics en la ventana activa bajo el puntero dentro de ese monitor. Pausa antes de cambiar de tarea. |
 
 **Aplicación y Pantalla completa.** En Windows se usan ventanas de escritorio Win32. En Linux se requieren X11, libX11 y libXtst. En Wayland puedes participar como invitado. El sistema puede pedir autorización de red al iniciar el servidor. macOS puede volver a solicitar permisos tras cambiar la instalación.
@@ -82,33 +141,10 @@ Comparte el enlace de descarga. Si una app de mensajería guardó el archivo y m
 
 **Permisos en macOS.** Abre la copia instalada en Aplicaciones. El panel comprueba cada permiso cada 1,5 segundos mientras está abierto. Si el interruptor está activo y aparece «Sin acceso», pulsa **¿Ya los activaste?** y reinicia ShadowClick. Si persiste, en Privacidad y seguridad quita solo ShadowClick de la lista afectada con − y añádela de nuevo desde Aplicaciones con +. Vuelve a autorizarla y reinicia si macOS lo solicita.
 
-## Arquitectura
+</details>
 
-![El mando envía la solicitud por un canal cifrado al anfitrión, que valida el permiso e interactúa con las diapositivas](docs/assets/architecture-es.svg)
+## Comunidad
 
-La interfaz en React gestiona la sala. El proceso principal de Electron valida el destino y los permisos. El servidor en Go se ejecuta en la computadora del anfitrión.
+[Contribuir](CONTRIBUTING.md) · [Código de conducta](CODE_OF_CONDUCT.md) · [Seguridad](SECURITY.md) · [Privacidad](PRIVACY.md) · [Licencia MIT](LICENSE)
 
-[Compara las dos rutas en el diagrama interactivo](https://0vas.github.io/shadowclick/docs/es/#architecture). El selector junto al idioma permite elegir **Sistema**, **Claro** u **Oscuro**. El navegador recuerda el tema de la guía por separado del tema de la aplicación.
-
-[GitHub Actions prueba la ruta pública](https://github.com/0vas/shadowclick/actions?query=branch%3Acodex%2Fdesktop) antes de publicar cada versión. Un mando de Windows envía un clic a una sala protegida de Linux. La prueba comprueba que otra ventana pase de la diapositiva 1 a la 2.
-
-### Internet y red local
-
-**Internet · Automática** usa túneles temporales sin cuenta, IP pública ni configuración manual del router. El anfitrión sirve la sala en una dirección local de su computadora. La app prueba [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) durante un máximo de cinco segundos. Si falla, abre una segunda ruta por [localhost.run](https://localhost.run/docs/free-tier) durante un máximo de catorce segundos. El selector indica qué proveedor está probando. El enlace solo aparece después de comprobar la dirección pública y el certificado de la sala.
-
-**Cancelar** interrumpe el intento y conserva el destino seleccionado. Si ambas rutas fallan, puedes volver a intentarlo o elegir **Red local** cuando todos estén en la misma red. Los dominios gratuitos pueden rotar o dejar de responder, y las redes corporativas pueden bloquear los WebSockets o las conexiones salientes a los proveedores. El cambio de proveedor se realiza durante la creación. Si el proveedor interrumpe una sala activa, crea otra y comparte la nueva invitación.
-
-localhost.run utiliza una conexión SSH saliente al puerto 22 del proveedor con su [clave de servidor verificada](https://localhost.run/docs/security). ShadowClick solicita un túnel anónimo sin utilizar tus claves SSH ni tu agente. El invitado se conecta mediante WSS. Al cerrar la sala se cierra el túnel.
-
-**Red local** abre la señalización y TURN en la computadora del anfitrión. Funciona sin intermediario externo. Las computadoras deben poder comunicarse en la red elegida. Si aparece «Este equipo», solo puedes ensayar localmente. El sistema puede solicitar permiso de red para TCP 7443 y UDP 49160–49191. Puedes pegar el enlace directamente en la app y omitir la página de GitHub.
-
-## Protección de la sala
-
-La contraseña opcional funciona en Internet y en red local. Cada equipo deriva una clave con PBKDF2-SHA-256 y el secreto aleatorio de la sala. El invitado demuestra que conoce la clave con un reto HMAC de un solo uso. Tras tres errores se cierra esa conexión. El invitado puede volver a abrir la invitación. El anfitrión debe aprobar a cada persona incluso con contraseña.
-
-Cada sala genera un certificado efímero. En modo Internet un canal TLS 1.3 viaja dentro del WebSocket del túnel. El invitado comprueba la huella SHA-256 del certificado del anfitrión y ambos prueban que conocen la clave con HMAC-SHA-256 ligado a esa conexión y a su rol. El intermediario ve metadatos de conexión, como las IP, el volumen y los tiempos. La señalización local usa WSS con huella fijada, TURN local y un canal WebRTC cifrado por invitado. Ambos modos requieren la aprobación explícita del anfitrión.
-
-Un clic requiere aprobación, presentación en curso y un permiso de un solo uso que vence a los 2,4 segundos en red local o a los 4,5 segundos por Internet. La pausa invalida inmediatamente los permisos pendientes. El intervalo mínimo entre clics aceptados es de 300 ms. Los invitados no pueden elegir coordenadas, mover el puntero ni escribir. Un clic puede activar enlaces o diálogos. Usa el destino más limitado y evita dejar el puntero sobre controles sensibles. El foco y el puntero pueden cambiar entre la comprobación y el evento del sistema. Esta versión de prueba aún no cuenta con auditoría independiente ni certificado de editor para Windows.
-
-
-[Desarrollo, pruebas y publicación de versiones](https://github.com/0vas/shadowclick/blob/codex/desktop/DEVELOPMENT.md)
+Reporta un [error](https://github.com/0vas/shadowclick/issues/new/choose) o [comunica una vulnerabilidad en privado](https://github.com/0vas/shadowclick/security/advisories/new). Los componentes de terceros conservan sus propias licencias.
