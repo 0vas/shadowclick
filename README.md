@@ -23,13 +23,14 @@
   <a href="README.es.md">Español</a>
 </p>
 
-| macOS | Windows | Linux |
-| :---: | :---: | :---: |
-| [**Download DMG**](https://github.com/0vas/shadowclick/releases/download/v0.9.1/ShadowClick-0.9.1-universal.dmg) | [**Download EXE**](https://github.com/0vas/shadowclick/releases/download/v0.9.1/ShadowClick-0.9.1-windows-x64.exe) | [**Download AppImage**](https://github.com/0vas/shadowclick/releases/download/v0.9.1/ShadowClick-0.9.1-linux-x86_64.AppImage) |
-| Apple Silicon + Intel | x64 | x86_64 · X11 |
-| Signed and notarized | Unsigned | Unsigned |
+<p align="center">
+  <a href="https://github.com/0vas/shadowclick/releases/download/v0.9.1/ShadowClick-0.9.1-universal.dmg"><img src="docs/assets/macos.svg" alt="Download for macOS · DMG · Apple Silicon + Intel" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v0.9.1/ShadowClick-0.9.1-windows-x64.exe"><img src="docs/assets/windows.svg" alt="Download for Windows · EXE · x64" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v0.9.1/ShadowClick-0.9.1-linux-x86_64.AppImage"><img src="docs/assets/linux.svg" alt="Download for Linux · AppImage · x86_64" width="226"></a>
+</p>
 
 <p align="center">
+  The macOS DMG is signed and notarized. Windows and Linux packages are unsigned.<br>
   <a href="https://0vas.github.io/shadowclick/docs/#install">Installation guide</a> &nbsp; · &nbsp;
   <a href="https://github.com/0vas/shadowclick/releases/tag/v0.9.1">v0.9.1 · SHA-256</a> &nbsp; · &nbsp;
   <a href="https://0vas.github.io/shadowclick/docs/#help">Troubleshooting</a>
