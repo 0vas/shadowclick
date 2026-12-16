@@ -123,7 +123,11 @@ function Remote() {
         <main className={full ? 'remote' : 'state'}>
           {status.phase === 'opening' && <h1>Conectando…</h1>}
           {status.phase === 'ended' && <h1>Sesión finalizada</h1>}
-          <GuestControl status={status} click={() => ref.current?.click()} />
+          <GuestControl
+            status={status}
+            unlock={(value) => void ref.current?.unlock(value)}
+            click={() => ref.current?.click()}
+          />
           {status.message && <p role="status">{status.message}</p>}
           <button className="end" onClick={leave}>
             {status.phase === 'ended' ? 'Volver' : 'Salir de la sala'}

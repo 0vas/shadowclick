@@ -2,7 +2,7 @@ import { test, expect, _electron as electron } from '@playwright/test'
 
 test('settings persist and WhatsApp prepares just the unlocked invitation', async () => {
   const app = await electron.launch({
-    args: ['.', '--shadowclick-language=en'],
+    args: ['.', '--shadowclick-test-deck', '--shadowclick-language=en'],
     env: { ...process.env, SHADOWCLICK_TEST: '1' },
   })
   try {

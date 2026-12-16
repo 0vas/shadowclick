@@ -3,18 +3,13 @@ import { useEffect, useState, useRef } from 'react'
 import {
   Monitor,
   AppWindow,
-  Globe,
   RefreshCw,
   ArrowRight,
   Check,
   ShieldCheck,
   MousePointer2,
-  Presentation,
-  Link,
-  PanelsTopLeft,
   LockKeyhole,
 } from 'lucide-react'
-import { Wordmark } from './poster'
 const desktop = window.desktop!
 export function Permissions({ done }: { done: () => void }) {
   const t = useTranslation()
@@ -134,7 +129,7 @@ export function Permissions({ done }: { done: () => void }) {
           >
             {t('Continuar')}
           </button>
-          <p className="hint">{t('Para unirte o ensayar no necesitas permisos.')}</p>
+          <p className="hint">{t('Para unirte no necesitas permisos.')}</p>
         </>
       )}
     </main>
@@ -142,7 +137,6 @@ export function Permissions({ done }: { done: () => void }) {
 }
 
 const modes = [
-  ['tab', 'Pestaña', Globe],
   ['app', 'Aplicación', AppWindow],
   ['desktop', 'Pantalla completa', Monitor],
 ] as const
@@ -157,19 +151,17 @@ export function Picker({
   busy: boolean
   error: string
   clear: () => void
-  create: (target: Target, host: string, title: string) => void
+  create: (target: Target, host: string, title: string, password: string) => void
   access: () => void
 }) {
   const t = useTranslation()
-  const [scope, change] = useState<Scope>('tab')
+  const [scope, change] = useState<Scope>('app')
   const [items, list] = useState<Destination[]>([])
   const [selected, choose] = useState('')
-  const [url, edit] = useState('')
+  const [password, edit] = useState('')
   const [ip, address] = useState('internet')
   const [lan, networks] = useState<string[]>([])
 
-  const [pairing, pair] = useState(false)
-  const [paired, copied] = useState(false)
   const [loading, wait] = useState(false)
   const [failure, fail] = useState('')
   const [backup, usingBackup] = useState(false)
@@ -222,15 +214,12 @@ export function Picker({
     }
     wait(true)
     void read()
-    const timer = scope === 'tab' ? setInterval(read, 1000) : undefined
     return () => {
       active = false
-      clearInterval(timer)
     }
   }, [scope, generation])
   function select(id: string) {
     choose(id)
-    if (id) pair(false)
     clear()
     fail('')
   }
@@ -239,9 +228,8 @@ export function Picker({
   const help =
     scope === 'app'
       ? t('Activa la ventana y deja el puntero sobre las diapositivas.')
-      : scope === 'desktop'
-        ? t('Deja el puntero sobre la presentación en la pantalla elegida.')
-        : t('El clic llega al centro de la pestaña activa.')
+      : t('Deja el puntero sobre la presentación en la pantalla elegida.')
+  const tooShort = !!password && password.trim().length < 8
   return (
     <div className="pickerBody">
       <div className="pickerTitle">
@@ -272,7 +260,6 @@ export function Picker({
                 change(id)
                 list([])
                 select('')
-                pair(false)
               }
             }}
           >
@@ -282,47 +269,6 @@ export function Picker({
         ))}
       </div>
       <div inert={busy} className={'gallery ' + scope}>
-        {scope === 'tab' && (
-          <>
-            <button
-              aria-label={t('Presentación de práctica')}
-              className="source"
-              aria-pressed={selected === 'practice'}
-              onClick={() => select('practice')}
-            >
-              <div className="thumb">
-                <Wordmark />
-              </div>
-              <span>
-                <Presentation />
-                {t('Práctica')}
-              </span>
-            </button>
-            <button
-              className="source"
-              aria-pressed={selected === 'url'}
-              onClick={() => select('url')}
-            >
-              <div className="thumb">
-                <Link />
-              </div>
-              <span>{t('Enlace HTTPS')}</span>
-            </button>
-            <button
-              className="source"
-              aria-pressed={pairing}
-              onClick={() => {
-                pair(!pairing)
-                select('')
-              }}
-            >
-              <div className="thumb">
-                <PanelsTopLeft />
-              </div>
-              <span>{t('Chrome o Edge')}</span>
-            </button>
-          </>
-        )}
         {items.map((item) => (
           <button
             key={item.id}
@@ -331,7 +277,6 @@ export function Picker({
             title={item.otherSpace ? item.name + ' · ' + t('Otro espacio') : item.name}
             onClick={() => {
               select(item.id)
-              pair(false)
             }}
           >
             <div className="thumb">
@@ -345,7 +290,7 @@ export function Picker({
             <span>{item.name}</span>
           </button>
         ))}
-        {scope !== 'tab' && !items.length && (
+        {!items.length && (
           <div className="noSources">
             {loading ? (
               t('Buscando…')
@@ -362,39 +307,22 @@ export function Picker({
           </div>
         )}
       </div>
-      {scope === 'tab' && selected === 'url' && (
+      <p className="hint">{help}</p>
+      <label className="passwordRow">
+        {t('Contraseña')}
         <input
-          type="url"
-          autoFocus
-          aria-label={t('Enlace de la presentación')}
-          placeholder="https://…"
-          value={url}
+          type="password"
+          autoComplete="new-password"
+          maxLength={128}
+          disabled={busy}
+          value={password}
+          placeholder={t('Opcional · 8 caracteres o más')}
           onChange={(e) => {
             edit(e.target.value)
             clear()
           }}
         />
-      )}
-      {scope === 'tab' && pairing ? (
-        <div className="pair">
-          <p>{t('Carga la extensión y pega la clave en la pestaña.')}</p>
-          <button onClick={() => desktop.extension()}>{t('Ver extensión')}</button>
-          <button
-            onClick={async () => {
-              try {
-                await desktop.pair()
-                copied(true)
-              } catch {
-                fail('No se pudo iniciar el enlace con el navegador.')
-              }
-            }}
-          >
-            {paired ? t('Clave copiada') : t('Copiar clave')}
-          </button>
-        </div>
-      ) : (
-        <p className="hint">{help}</p>
-      )}
+      </label>
       <div className="network">
         <LockKeyhole />
         <b>{t('Conexión')}</b>
@@ -428,29 +356,16 @@ export function Picker({
       </p>
       <div className="pickerFooter">
         <div>
-          {error || failure ? (
-            <p role="alert">{t(error || failure)}</p>
+          {error || failure || tooShort ? (
+            <p role="alert">{t(error || failure || 'Usa al menos 8 caracteres.')}</p>
           ) : (
-            <p>
-              {target?.name ||
-                (selected === 'practice'
-                  ? t('Presentación de práctica')
-                  : selected === 'url'
-                    ? t('Pestaña de ShadowClick')
-                    : t('Selecciona un destino'))}
-            </p>
+            <p>{target?.name || t('Selecciona un destino')}</p>
           )}
         </div>
         <button
           className="primary"
-          disabled={busy || !ip || (!target && !['practice', 'url'].includes(selected))}
-          onClick={() =>
-            create(
-              { scope, id: target?.id, url, practice: selected === 'practice' },
-              ip,
-              target?.name || '',
-            )
-          }
+          disabled={busy || !ip || !target || tooShort}
+          onClick={() => target && create({ scope, id: target.id }, ip, target.name, password)}
         >
           {busy ? t('Conectando…') : t('Crear sala')}
           <ArrowRight />

@@ -43,7 +43,7 @@ test('macOS vuelve a comprobar ambos permisos con Ajustes abierto y refleja una 
     await expect(ax).toContainText('Sin acceso')
     await expect(screen.locator('.granted')).toHaveText('Permitido')
     const message = await page.evaluate(() =>
-      window.desktop!.prepare({ scope: 'app', url: '', practice: false }),
+      window.desktop!.prepare({ scope: 'app', id: 'window:123:0' }),
     )
     expect(message).toContain('Accesibilidad')
     expect(message).not.toContain('Grabación')

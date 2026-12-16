@@ -1,12 +1,18 @@
 import { test, expect, _electron as electron, type Page } from '@playwright/test'
 const press = (p: Page, name: string) =>
   p.getByRole('button', { name, exact: true }).click({ timeout: 2500 })
-const launch = () => electron.launch({ args: ['.', '--shadowclick-language=es'], env: { ...process.env, SHADOWCLICK_TEST: '1' } })
+const launch = (fixture = true) =>
+  electron.launch({
+    args: ['.', ...(fixture ? ['--shadowclick-test-deck'] : []), '--shadowclick-language=es'],
+    env: { ...process.env, SHADOWCLICK_TEST: '1' },
+  })
 test('Al iniciar se explican permisos y el usuario puede continuar sin captura', async ({}, info) => {
   const app = await launch()
   try {
     const p = await app.firstWindow()
-    await expect(p.getByRole('heading', { name: 'Permisos del equipo' })).toBeVisible({ timeout: 2500 })
+    await expect(p.getByRole('heading', { name: 'Permisos del equipo' })).toBeVisible({
+      timeout: 2500,
+    })
     await expect(p.getByText(/Accesibilidad/).first()).toBeVisible()
     await p.screenshot({ path: info.outputPath('permisos.png'), scale: 'css' })
     await press(p, 'Continuar')
@@ -17,7 +23,7 @@ test('Al iniciar se explican permisos y el usuario puede continuar sin captura',
   }
 })
 test('Selector con vistas previas, selección por ID sin atajo y rechazo de fuentes que desaparecen', async ({}, info) => {
-  const app = await launch()
+  const app = await launch(false)
   try {
     const p = await app.firstWindow()
     await p.locator('main').waitFor()
@@ -76,9 +82,10 @@ test('Internet automático sin IP pública y ventana fija en el selector', async
   }
 })
 test('El enlace de escritorio abre el formulario y espera confirmación', async () => {
-  const link = 'shadowclick://join/#one-two.trycloudflare.com/' + 's'.repeat(22) + '.' + 'a'.repeat(64)
+  const link =
+    'shadowclick://join/#one-two.trycloudflare.com/' + 's'.repeat(22) + '.' + 'a'.repeat(64)
   const app = await electron.launch({
-    args: ['.', '--shadowclick-language=es', link],
+    args: ['.', '--shadowclick-test-deck', '--shadowclick-language=es', link],
     env: { ...process.env, SHADOWCLICK_TEST: '1' },
   })
   try {
@@ -134,7 +141,9 @@ test('Una huella TLS alterada impide entrar incluso con el secreto de sala corre
     await press(g, 'Continuar')
     await press(g, 'Unirme a una sala')
     await g.getByLabel('Tu nombre').fill('Ejemplo')
-    await g.getByLabel('Código de sala').fill(invite.slice(0, -1) + (invite.endsWith('a') ? 'b' : 'a'))
+    await g
+      .getByLabel('Código de sala')
+      .fill(invite.slice(0, -1) + (invite.endsWith('a') ? 'b' : 'a'))
     await press(g, 'Unirme')
     await expect(g.getByText('Sesión finalizada')).toBeVisible({ timeout: 22000 })
     await expect(p.locator('.person')).toHaveCount(0)
@@ -158,7 +167,10 @@ test('Cancelar la verificación conserva el destino y permite crear una sala loc
       ipcMain.handle('openRoom', (event, host, key) => {
         if (host !== 'internet') return original(event, host, key)
         return new Promise((_, reject) => {
-          setTimeout(() => event.sender.send('packet', { Type: 'progress', Data: 'localhost.run' }), 200)
+          setTimeout(
+            () => event.sender.send('packet', { Type: 'progress', Data: 'localhost.run' }),
+            200,
+          )
           ;(globalThis as any).rejectStale = () => reject(Error('timeout'))
         })
       })
@@ -182,5 +194,72 @@ test('Cancelar la verificación conserva el destino y permite crear una sala loc
     await press(p, 'Cerrar sala')
   } finally {
     await app.close()
+  }
+})
+
+test('solo aplicación y pantalla, contraseña opcional, sin acceso por pestaña', async () => {
+  const app = await launch(false)
+  try {
+    const p = await app.firstWindow()
+    await press(p, 'Continuar')
+    await press(p, 'Crear sala')
+    await expect(p.locator('.modes button')).toHaveCount(2, { timeout: 1000 })
+    await expect(p.getByRole('button', { name: 'Aplicación' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(
+      await p.evaluate(() => window.desktop!.prepare({ scope: 'tab', practice: true } as any)),
+    ).toBe('Elige un destino.')
+    await expect(p.locator('input[type=password]')).toHaveValue('')
+    await expect(p.getByLabel('Conexión')).toHaveValue('internet')
+    expect(await p.locator('main').evaluate((m) => m.scrollHeight - m.clientHeight)).toBe(0)
+  } finally {
+    await app.close()
+  }
+})
+
+test('contraseña incorrecta bloquea el acceso y la correcta aún requiere admisión', async () => {
+  const host = await launch(),
+    guest = await launch()
+  try {
+    const h = await host.firstWindow(),
+      g = await guest.firstWindow()
+    await press(h, 'Continuar')
+    await press(h, 'Crear sala')
+    await press(h, 'Presentación de práctica')
+    await h.getByLabel('Conexión').selectOption({ index: 1 })
+    await h.getByLabel('Contraseña').fill('abc')
+    await expect(h.getByRole('button', { name: 'Crear sala' })).toBeDisabled()
+    const secret = 'prueba 2026'
+    await h.getByLabel('Contraseña').fill(secret)
+    await press(h, 'Crear sala')
+    const code = await h.locator('code').innerText({ timeout: 14000 })
+    expect(code).not.toContain(secret)
+    await press(g, 'Continuar')
+    await press(g, 'Unirme a una sala')
+    await g.getByLabel('Tu nombre').fill('Alex')
+    await g.getByLabel('Código de sala').fill(code)
+    await press(g, 'Unirme')
+    const field = g.getByLabel('Contraseña de la sala')
+    await expect(field).toBeVisible({ timeout: 12000 })
+    await expect(h.locator('.person')).toHaveCount(0)
+    await field.fill('incorrecta')
+    await press(g, 'Verificar contraseña')
+    await expect(g.getByRole('status')).toContainText('incorrecta')
+    await expect(h.locator('.person')).toHaveCount(0)
+    await field.fill(secret)
+    await press(g, 'Verificar contraseña')
+    await expect(g.locator('.digits')).toBeVisible()
+    await expect(h.locator('.person')).toContainText('Alex')
+    await expect(g.locator('.clicker')).toHaveCount(0)
+    await press(h, 'Admitir a Alex')
+    await expect(g.getByText('Estás en la sala')).toBeVisible()
+    await press(h, 'Cerrar sala')
+    await press(h, 'Crear sala')
+    await expect(h.getByLabel('Contraseña')).toHaveValue('')
+  } finally {
+    await guest.close()
+    await host.close()
   }
 })

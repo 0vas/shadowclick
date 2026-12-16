@@ -1,7 +1,15 @@
 import Peer, { type DataConnection } from 'peerjs'
-import { clientId, roomId, sign, verify, type Role } from './auth'
+import { clientId, createInvite, passwordKey, roomId, sign, verify, type Role } from './auth'
 
-type Phase = 'opening' | 'lobby' | 'checking' | 'waiting' | 'active' | 'paused' | 'ended'
+type Phase =
+  | 'opening'
+  | 'lobby'
+  | 'password'
+  | 'checking'
+  | 'waiting'
+  | 'active'
+  | 'paused'
+  | 'ended'
 export type Member = { id: string; name: string; number: string; approved: boolean; count: number }
 export type Status = {
   phase: Phase
@@ -29,10 +37,6 @@ const blocked: Record<ClickBlock, [string, string]> = {
   focus: [
     'Activa la presentación y deja el puntero sobre ella.',
     'El anfitrión debe activar la presentación.',
-  ],
-  browser: [
-    'Activa la pestaña vinculada y revisa la extensión.',
-    'El anfitrión debe revisar la pestaña.',
   ],
   window: [
     'Activa la ventana elegida y deja el puntero quieto sobre la diapositiva.',
@@ -66,6 +70,9 @@ type Link = {
   deadline: number
   number: string
   member?: Member
+  challenge?: string
+  candidate?: string
+  failures?: number
 }
 
 export class Session {
@@ -81,6 +88,7 @@ export class Session {
   private reconnect?: ReturnType<typeof setTimeout>
   private token = ''
   private processing = false
+  private failures: number[] = []
 
   constructor(
     private role: Role,
@@ -91,6 +99,7 @@ export class Session {
     private bridge:
       | Pick<NonNullable<Window['desktop']>, 'dial' | 'onPacket' | 'sendPacket' | 'stop'>
       | undefined = window.desktop,
+    private protection?: string,
   ) {
     this.host = role === 'host'
   }
@@ -317,17 +326,71 @@ export class Session {
     if (ticket && !this.processing && this.status.phase === 'active')
       this.broadcast('ticket:' + ticket)
   }
+  // A proof is valid once, only on this link. Never store the password in Status or the URL.
+  private challenge(link: Link) {
+    link.challenge = createInvite()
+    this.send(link, 'password:' + link.challenge)
+  }
+  async unlock(password: string) {
+    const link = this.links.values().next().value
+    if (this.host || this.status.phase !== 'password' || this.status.busy || !link?.challenge)
+      return
+    const nonce = link.challenge
+    this.patch({ busy: true, message: '' })
+    try {
+      const key = await passwordKey(password, this.code)
+      const proof = await sign(key, 'guest', nonce, this.code)
+      if (link.challenge === nonce) this.send(link, 'proof:' + proof)
+    } catch {
+      this.end('No se pudo verificar la conexión.')
+    }
+  }
+  private register(link: Link, name: string) {
+    if (!this.links.has(link.id) || this.status.locked || this.closed) return this.drop(link)
+    link.member = { id: link.id, name, number: link.number, approved: false, count: 0 }
+    this.roster()
+  }
   private async receive(link: Link, message: string) {
     link.lastSeen = Date.now()
     if (message === 'ping') return
     if (message === 'end') return this.drop(link)
     if (this.host) {
-      if (message.startsWith('name:') && !link.member) {
+      if (message.startsWith('name:') && !link.member && !link.candidate) {
         const name = cleanName(message.slice(5))
         if (!name || this.status.locked) return this.drop(link)
-        link.member = { id: link.id, name, number: link.number, approved: false, count: 0 }
-        this.roster()
+        if (!this.protection) return this.register(link, name)
+        link.candidate = name
+        this.challenge(link)
         return
+      }
+      if (
+        message.startsWith('proof:') &&
+        this.protection &&
+        link.challenge &&
+        link.candidate &&
+        !link.member
+      ) {
+        const nonce = link.challenge
+        link.challenge = undefined
+        const now = Date.now()
+        this.failures = this.failures.filter((time) => now - time < 60000)
+        if (this.failures.length >= 30) return this.drop(link)
+        const valid = await verify(
+          message.slice(6),
+          this.protection,
+          'guest',
+          nonce,
+          this.code,
+        ).catch(() => false)
+        if (this.links.get(link.id) !== link || this.closed || this.status.locked) return
+        if (!valid) {
+          this.failures.push(now)
+          link.failures = (link.failures || 0) + 1
+          if (link.failures >= 3) return this.drop(link)
+          return this.challenge(link)
+        }
+        this.send(link, 'password-ok')
+        return this.register(link, link.candidate)
       }
       if (!link.member?.approved || this.status.phase !== 'active' || !message.startsWith('click:'))
         return
@@ -355,6 +418,22 @@ export class Session {
         if (!this.closed) this.cooldown = setTimeout(() => void this.issue(), 320)
       }
       return
+    }
+    if (
+      /^password:[\w-]{22}$/.test(message) &&
+      ['checking', 'password'].includes(this.status.phase)
+    ) {
+      const retry = !!link.challenge
+      link.challenge = message.slice(9)
+      return this.patch({
+        phase: 'password',
+        busy: false,
+        message: retry ? 'Contraseña incorrecta. Vuelve a intentarlo.' : '',
+      })
+    }
+    if (message === 'password-ok' && this.status.phase === 'password') {
+      link.challenge = undefined
+      return this.patch({ phase: 'checking', busy: false, message: '' })
     }
     if (message === 'verified') this.send(link, 'name:' + this.name)
     if (message === 'approved') {
@@ -386,7 +465,12 @@ export class Session {
   private drop(link: Link, reason = '') {
     if (!this.links.delete(link.id)) return
     link.conn.close()
-    if (!this.host) return this.end(reason)
+    if (!this.host)
+      return this.end(
+        this.status.phase === 'password'
+          ? 'Acceso cerrado. Comprueba la contraseña y vuelve a unirte.'
+          : reason,
+      )
     if (link.member) this.roster()
     if (this.status.phase === 'active' && !this.status.members.some((m) => m.approved)) this.pause()
   }
@@ -453,6 +537,7 @@ export class Session {
   end(message = '') {
     if (this.closed) return
     this.closed = true
+    this.protection = undefined
     this.unsubscribe?.()
     clearTimeout(this.cooldown)
     clearInterval(this.clock)

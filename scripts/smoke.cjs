@@ -3,6 +3,7 @@ const { _electron: electron, expect, chromium } = require('@playwright/test')
 const { mkdtempSync, rmSync } = require('node:fs')
 const { tmpdir } = require('node:os')
 const { join } = require('node:path')
+const { focusDeck } = require('./focus-deck.cjs')
 const assert = require('node:assert/strict')
 const press = (p, name) => p.getByRole('button', { name, exact: true }).click()
 async function smoke(executablePath) {
@@ -12,8 +13,13 @@ async function smoke(executablePath) {
   async function open(name) {
     const app = await electron.launch({
       executablePath,
-      timeout: 16000,
-      args: ['--shadowclick-language=es', ...(process.env.TEST_DEV ? ['.'] : []), '--user-data-dir=' + join(profiles, name)],
+      timeout: 30000,
+      args: [
+        '--shadowclick-test-deck',
+        '--shadowclick-language=es',
+        ...(process.env.TEST_DEV ? ['.'] : []),
+        '--user-data-dir=' + join(profiles, name),
+      ],
     })
     apps.push(app)
     const p = await app.firstWindow()
@@ -23,15 +29,26 @@ async function smoke(executablePath) {
   }
   try {
     const host = await open('host')
+    if (process.platform !== 'darwin') {
+      // Read real screen metadata on the isolated runner. No captured pixels leave the app.
+      const count = await host.evaluate(
+        async () => (await window.desktop.sources('desktop')).length,
+      )
+      assert(count > 0, 'No display available for sharing')
+    }
     await press(host, 'Crear sala')
     if (!process.env.TEST_TUNNEL) await host.getByLabel('Conexión').selectOption({ index: 1 })
+    await expect(host.locator('.modes button')).toHaveCount(2)
     await press(host, 'Presentación de práctica')
+    const secret = require('node:crypto').randomUUID()
+    await host.getByLabel('Contraseña').fill(secret)
     await press(host, 'Crear sala')
     const start = Date.now()
     await host.locator('code,[role=alert]').first().waitFor({ timeout: 23000 })
     if (await host.getByRole('alert').isVisible())
       throw Error(await host.getByRole('alert').innerText())
     const code = await host.locator('code').innerText()
+    assert(!code.includes(secret))
     console.log(
       'Room ready in',
       Date.now() - start,
@@ -70,21 +87,28 @@ async function smoke(executablePath) {
     }
     await guest.getByLabel('Tu nombre').fill('Prueba')
     await press(guest, 'Unirme')
-    await guest.locator('.digits,.state [role=status]').first().waitFor({ timeout: 33000 })
+    await guest.getByLabel('Contraseña de la sala').fill('incorrecta', { timeout: 33000 })
+    await press(guest, 'Verificar contraseña')
+    await expect(guest.getByRole('status')).toContainText('incorrecta', { timeout: 10000 })
+    await expect(host.locator('.person')).toHaveCount(0)
+    await guest.getByLabel('Contraseña de la sala').fill(secret)
+    await press(guest, 'Verificar contraseña')
+    await guest.locator('.digits').waitFor({ timeout: 12000 })
     if (!(await guest.locator('.digits').count()))
       throw Error(await guest.locator('.state').innerText())
     const digits = await guest.locator('.digits').innerText({ timeout: 33000 })
     console.log('Guest connected after', Date.now() - start, 'ms')
     await expect(host.locator('.person')).toContainText(digits)
     await press(host, 'Admitir a Prueba')
+    if (!process.env.PORTABLE)
+      await apps[1].evaluate(({ BrowserWindow }) =>
+        BrowserWindow.getAllWindows().forEach((w) => w.hide()),
+      )
     const next = apps[0].waitForEvent('window')
     await press(host, 'Iniciar presentación')
     const deck = await next
-    const win = await apps[0].browserWindow(deck)
     await expect(guest.locator('.clicker')).toBeEnabled({ timeout: 12000 })
-    await apps[0].evaluate(({ app }) => app.focus({ steal: true }))
-    await win.evaluate((w) => w.focus())
-    await expect.poll(() => win.evaluate((w) => w.isFocused())).toBe(true)
+    await focusDeck(apps[0], deck)
     await guest.locator('.clicker:enabled').evaluate((b) => b.click())
     await expect(deck.locator('.pageNumber')).toHaveText('2 / 4')
     await expect(guest.locator('.signal')).toContainText('1 clic', { timeout: 9000 })

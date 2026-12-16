@@ -32,7 +32,14 @@ const english: Record<string, string> = {
   'Autoriza Grabación de pantalla en Permisos.': 'Allow Screen Recording in Permissions.',
   'Autoriza Grabación de pantalla y Accesibilidad en Permisos.':
     'Allow Screen Recording and Accessibility in Permissions.',
-  Pestaña: 'Tab',
+  Contraseña: 'Password',
+  'Opcional · 8 caracteres o más': 'Optional · 8 or more characters',
+  'Usa al menos 8 caracteres.': 'Use at least 8 characters.',
+  'Contraseña de la sala': 'Room password',
+  'Sala protegida': 'Protected room',
+  'Verificar contraseña': 'Verify password',
+  'Contraseña incorrecta. Vuelve a intentarlo.': 'Incorrect password. Try again.',
+  'Acceso cerrado. Comprueba la contraseña y vuelve a unirte.': 'Access closed. Check the password and join again.',
   Aplicación: 'App',
   'Pantalla completa': 'Full screen',
   'Cómo funciona': 'How it works',
@@ -181,35 +188,24 @@ const english: Record<string, string> = {
   '¿Ya los activaste?': 'Already enabled?',
   'Solicitar permisos': 'Request access',
   Continuar: 'Continue',
-  'Para unirte o ensayar no necesitas permisos.': 'You can join or practice without permissions.',
+  'Para unirte no necesitas permisos.': 'You can join without permissions.',
   'No se pudieron leer las vistas previas. Revisa los permisos.':
     'Could not load previews. Check permissions.',
   'Activa la ventana y deja el puntero sobre las diapositivas.':
     'Focus the window and leave the pointer on the slides.',
   'Deja el puntero sobre la presentación en la pantalla elegida.':
     'Leave the pointer on the slides on the selected display.',
-  'El clic llega al centro de la pestaña activa.': 'Clicks go to the center of the active tab.',
   '¿Dónde recibir clics?': 'Where should clicks go?',
   Actualizar: 'Refresh',
   'Solo se envían clics. Las vistas previas son privadas.':
     'Only clicks are sent. Previews stay private.',
   Pantalla: 'Screen',
-  Práctica: 'Practice',
-  'Enlace HTTPS': 'HTTPS link',
-  'Chrome o Edge': 'Chrome or Edge',
   'Otro espacio': 'Other Space',
   'Buscando…': 'Searching…',
   'Sin vistas previas disponibles': 'No previews available',
   'Abre el destino, revisa los permisos y pulsa Actualizar.':
     'Open the target, check permissions and refresh.',
   'Revisar permisos': 'Review permissions',
-  'Enlace de la presentación': 'Presentation link',
-  'Carga la extensión y pega la clave en la pestaña.':
-    'Load the extension and paste the key in the tab.',
-  'Ver extensión': 'Show extension',
-  'No se pudo iniciar el enlace con el navegador.': 'Could not pair with the browser.',
-  'Clave copiada': 'Key copied',
-  'Copiar clave': 'Copy key',
   Conexión: 'Connection',
   'Internet · Automática': 'Internet · Automatic',
   'Red local ·': 'Local network ·',
@@ -219,7 +215,6 @@ const english: Record<string, string> = {
   'Cloudflare y, si falla, localhost.run · Cifrado':
     'Cloudflare with localhost.run fallback · Encrypted',
   'Solo en tu red. Sin túnel externo.': 'Local network only. No external tunnel.',
-  'Pestaña de ShadowClick': 'ShadowClick tab',
   'Selecciona un destino': 'Choose a target',
   Pausar: 'Pause',
   Reanudar: 'Resume',
@@ -237,9 +232,6 @@ const english: Record<string, string> = {
   'Activa la presentación y deja el puntero sobre ella.':
     'Focus the presentation and leave the pointer on it.',
   'El anfitrión debe activar la presentación.': 'The host needs to focus the presentation.',
-  'Activa la pestaña vinculada y revisa la extensión.':
-    'Activate the paired tab and check the extension.',
-  'El anfitrión debe revisar la pestaña.': 'The host needs to check the tab.',
   'Activa la ventana elegida y deja el puntero quieto sobre la diapositiva.':
     'Focus the selected window and hold the pointer still on a slide.',
   'El anfitrión debe revisar la ventana y el puntero.':
@@ -270,18 +262,13 @@ const english: Record<string, string> = {
     'Click blocked. Check the target or wait your turn.',
   'No se pudo activar el destino.': 'Could not activate the target.',
   'Elige un destino.': 'Choose a target.',
-  'La pestaña ya no está disponible. Vuelve a enlazarla.': 'Tab unavailable. Pair it again.',
-  'Selecciona una pestaña, un enlace HTTPS o la presentación de práctica.':
-    'Select a tab, HTTPS link or practice deck.',
-  'Este modo requiere X11. Puedes usar Pestaña en Wayland.':
-    'This mode needs X11. Use Tab on Wayland.',
+  'Para presentar en Linux inicia una sesión X11.': 'Use an X11 session to present on Linux.',
   'El destino ya no está disponible. Actualiza la lista.': 'Target unavailable. Refresh the list.',
   'No pudimos identificar este monitor de forma segura.': 'Could not safely identify this display.',
   'No se pudo vincular la ventana. Comprueba los permisos del sistema.':
     'Could not link the window. Check system permissions.',
   'Selecciona de nuevo el destino.': 'Select the target again.',
-  'El atajo de emergencia no está disponible. Libéralo o usa Pestaña.':
-    'Emergency shortcut unavailable. Free it or use Tab.',
+  'El atajo de emergencia no está disponible. Libéralo.': 'Free up the emergency shortcut first.',
   'No pudimos abrir la presentación. Revisa el enlace y los permisos de acceso.':
     'Could not open the deck. Check the link and permissions.',
   'La sesión se cerró.': 'The session closed.',

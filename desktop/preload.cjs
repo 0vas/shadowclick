@@ -15,8 +15,6 @@ contextBridge.exposeInMainWorld('desktop', {
     return () => ipcRenderer.removeListener('spaceChanged', listen)
   },
   sources: (scope) => ipcRenderer.invoke('sources', scope),
-  pair: () => ipcRenderer.invoke('pair'),
-  extension: () => ipcRenderer.invoke('extension'),
   openRoom: (host, key) => ipcRenderer.invoke('openRoom', host, key),
   onPacket: (callback) => {
     const listen = (_, msg) => callback(msg)
@@ -50,7 +48,6 @@ contextBridge.exposeInMainWorld('desktop', {
   click: (ticket) => ipcRenderer.invoke('click', ticket),
   cancelOpen: () => ipcRenderer.invoke('cancelOpen'),
   stop: () => ipcRenderer.invoke('stop'),
-  present: () => ipcRenderer.invoke('present'),
   onStop(callback) {
     const listener = () => callback()
     ipcRenderer.on('stopped', listener)

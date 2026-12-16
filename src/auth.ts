@@ -31,7 +31,13 @@ export async function sign(code: string, role: Role, local: string, remote: stri
   return encode(await crypto.subtle.sign('HMAC', await keyFor(code), payload(role, local, remote)))
 }
 
-export async function verify(proof: string, code: string, role: Role, local: string, remote: string) {
+export async function verify(
+  proof: string,
+  code: string,
+  role: Role,
+  local: string,
+  remote: string,
+) {
   if (!/^[\w-]{43}$/.test(proof)) return false
   const signature = Uint8Array.from(atob(proof.replaceAll('-', '+').replaceAll('_', '/')), (c) =>
     c.charCodeAt(0),
@@ -46,4 +52,28 @@ export function inviteLink(code: string) {
 }
 export function inviteFromHash(hash: string) {
   return /^#join=([\w-]{22})$/.exec(hash)?.[1] ?? null
+}
+
+// Only the two endpoints derive this secret. A fresh room code salts each session.
+export async function passwordKey(password: string, code: string) {
+  if (!password || password.length > 128) throw Error('Invalid password length')
+  const base = await crypto.subtle.importKey(
+    'raw',
+    bytes(password.normalize('NFC')),
+    'PBKDF2',
+    false,
+    ['deriveBits'],
+  )
+  return encode(
+    await crypto.subtle.deriveBits(
+      {
+        name: 'PBKDF2',
+        salt: bytes('shadowclick/password/1/' + code),
+        hash: 'SHA-256',
+        iterations: 600000,
+      },
+      base,
+      256,
+    ),
+  )
 }

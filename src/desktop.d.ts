@@ -1,4 +1,4 @@
-type Scope = 'tab' | 'app' | 'desktop'
+type Scope = 'app' | 'desktop'
 type Destination = {
   otherSpace?: boolean
   iconOnly?: boolean
@@ -8,7 +8,7 @@ type Destination = {
   displayId?: string
 }
 type Access = { screen: boolean; accessibility: boolean; wayland: boolean; addresses: string[] }
-type ClickBlock = 'turn' | 'focus' | 'browser' | 'window' | 'display' | 'access'
+type ClickBlock = 'turn' | 'focus' | 'window' | 'display' | 'access'
 type Packet = { ID: string; Type: string; Data: string }
 type Connection = {
   online?: boolean
@@ -18,7 +18,7 @@ type Connection = {
   turn?: RTCIceServer
   invitation?: string
 }
-type Target = { id?: string; scope: Scope; url: string; practice: boolean }
+type Target = { id: string; scope: Scope }
 interface Window {
   practice?: {
     onAppearance: (callback: (language: 'en' | 'es', theme: string) => void) => () => void
@@ -34,8 +34,6 @@ interface Window {
     openSettings: (kind: string) => Promise<void>
     onSpaceChanged: (callback: () => void) => () => void
     sources: (scope: Scope) => Promise<Destination[]>
-    pair: () => Promise<void>
-    extension: () => Promise<string>
     openRoom: (host: string, key: string) => Promise<Connection>
     onPacket: (cb: (msg: Packet) => void) => () => void
     dial: (link: string) => Promise<void>
@@ -54,6 +52,5 @@ interface Window {
     cancelOpen: () => Promise<void>
     stop: () => Promise<void>
     onStop: (callback: () => void) => () => void
-    present: () => void
   }
 }

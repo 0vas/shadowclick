@@ -109,3 +109,18 @@ test('both READMEs link directly to all three published packages', () => {
     }
   }
 })
+
+test('native jobs exercise the installed app before uploading Windows and Linux artifacts', () => {
+  const job = yaml.load(readFileSync('.github/workflows/desktop.yml', 'utf8')).jobs.desktop
+  const steps = job.steps
+  const upload = steps.findIndex((s: any) => s.uses?.startsWith('actions/upload-artifact'))
+  for (const platform of ['Windows', 'Linux']) {
+    const i = steps.findIndex(
+      (s: any) => s.if?.includes(platform) && s.run?.includes('scripts/smoke.cjs'),
+    )
+    assert.ok(i > steps.findIndex((s: any) => s.run === 'npm run package') && i < upload, platform)
+    assert.ok(!steps[i]['continue-on-error'])
+    assert.match(steps[i].run, platform === 'Windows' ? /Start-Process/ : /xvfb-run/)
+  }
+  assert.doesNotMatch(JSON.stringify(req('../package.json').build), /"extension"/)
+})

@@ -16,13 +16,14 @@ const {
 } = require('electron')
 const path = require('node:path')
 const { randomUUID } = require('node:crypto')
-const { Gate, tabUrl } = require('./policy.cjs')
+const { Gate } = require('./policy.cjs')
 
 app.setName('ShadowClick')
 const gate = new Gate()
 const abortKey = 'CommandOrControl+Shift+X'
 const { createNetwork, addresses, parseConnection } = require('./connection.cjs')
-const tabs = require('./tabs.cjs').createBridge()
+// Explicit smoke-test launches use only the bundled local fixture instead of capturing private windows.
+const testDeck = app.commandLine.hasSwitch('shadowclick-test-deck')
 let network
 
 if (!app.isPackaged && process.env.SHADOWCLICK_TEST)
@@ -53,7 +54,7 @@ function refreshTray() {
   )
 }
 function refreshPractice() {
-  if (deck && !deck.isDestroyed() && target?.scope === 'tab' && !target.url)
+  if (deck && !deck.isDestroyed() && target?.fixture)
     deck.webContents.send('appearance', locale, theme)
 }
 function restrict(s) {
@@ -62,10 +63,9 @@ function restrict(s) {
   s.on('will-download', (event) => event.preventDefault())
 }
 
-function stop(notify = false, keepTabs = false) {
+function stop(notify = false) {
   gate.stop()
   network?.stop()
-  if (!keepTabs) tabs.close()
   globalShortcut.unregisterAll()
   native?.dispose()
   const presentation = deck
@@ -104,7 +104,14 @@ function requestPermissions() {
 }
 const { mergeWindows, otherSpaces } = require('./spaces.cjs')
 async function sources(scope, verify = false) {
-  if (scope === 'tab') return tabs.list()
+  if (testDeck && scope === 'app')
+    return [
+      {
+        id: 'fixture',
+        name: locale === 'es' ? 'Presentación de práctica' : 'Practice deck',
+        image: nativeImage.createFromPath(file('tray.png')).toDataURL(),
+      },
+    ]
   if (!['app', 'desktop'].includes(scope) || !permissions().screen || permissions().wayland)
     return []
   const type = scope === 'app' ? 'window' : 'screen'
@@ -133,22 +140,13 @@ async function sources(scope, verify = false) {
 }
 
 async function prepare(choice) {
-  const browser = choice?.scope === 'tab' && choice?.id?.startsWith('tab:')
-  stop(false, browser)
-  if (!['tab', 'app', 'desktop'].includes(choice?.scope)) return 'Elige un destino.'
-  if (browser) {
-    if (!tabs.list().some((t) => t.id === choice.id))
-      return 'La pestaña ya no está disponible. Vuelve a enlazarla.'
-    tabs.keep(choice.id)
-    target = { scope: 'browser', id: choice.id }
-  } else if (choice.scope === 'tab') {
-    const url = tabUrl(choice.url)
-    if (!choice.practice && !url)
-      return 'Selecciona una pestaña, un enlace HTTPS o la presentación de práctica.'
-    target = { scope: 'tab', url: choice.practice ? null : url }
+  stop()
+  if (!['app', 'desktop'].includes(choice?.scope)) return 'Elige un destino.'
+  if (testDeck && choice.scope === 'app' && choice.id === 'fixture') {
+    target = { scope: 'app', fixture: true }
   } else {
     const access = permissions()
-    if (access.wayland) return 'Este modo requiere X11. Puedes usar Pestaña en Wayland.'
+    if (access.wayland) return 'Para presentar en Linux inicia una sesión X11.'
     if (!access.screen || !access.accessibility) {
       const missing = [
         !access.screen && 'Grabación de pantalla',
@@ -174,7 +172,7 @@ async function prepare(choice) {
   return ''
 }
 
-async function openDeck(url) {
+async function openDeck() {
   const partition = 'slides-' + randomUUID()
   restrict(session.fromPartition(partition))
   const win = (deck = new BrowserWindow({
@@ -185,17 +183,12 @@ async function openDeck(url) {
       ...hardened,
       partition,
       disableDialogs: true,
-      ...(!url && { preload: path.join(__dirname, 'practice.cjs') }),
+      preload: path.join(__dirname, 'practice.cjs'),
     },
   }))
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
-  const allowed = (location) =>
-    url && tabUrl(location) && new URL(location).origin === new URL(url).origin
-  for (const event of ['will-navigate', 'will-redirect']) {
-    win.webContents.on(event, (e, location) => {
-      if (!allowed(location)) e.preventDefault()
-    })
-  }
+  for (const name of ['will-navigate', 'will-redirect'])
+    win.webContents.on(name, (e) => e.preventDefault())
   win.webContents.on('render-process-gone', () => {
     if (win === deck) stop(true)
   })
@@ -203,11 +196,8 @@ async function openDeck(url) {
     if (win === deck) stop(true)
   })
   try {
-    if (url) await win.loadURL(url)
-    else {
-      await win.loadFile(file('practice.html'))
-      refreshPractice()
-    }
+    await win.loadFile(file('practice.html'))
+    refreshPractice()
     return win === deck && !win.isDestroyed()
   } catch {
     if (win === deck) deck = null
@@ -221,11 +211,11 @@ async function start() {
   if (
     !globalShortcut.isRegistered(abortKey) &&
     !globalShortcut.register(abortKey, () => stop(true)) &&
-    target.scope !== 'tab'
+    !target.fixture
   )
-    return 'El atajo de emergencia no está disponible. Libéralo o usa Pestaña.'
+    return 'El atajo de emergencia no está disponible. Libéralo.'
   const selected = target
-  if (target.scope === 'tab' && !deck && !(await openDeck(target.url)))
+  if (target.fixture && !deck && !(await openDeck()))
     return 'No pudimos abrir la presentación. Revisa el enlace y los permisos de acceso.'
   if (selected !== target) return 'La sesión se cerró.'
   if (!tray) {
@@ -241,8 +231,7 @@ async function start() {
 
 async function click(ticket) {
   if (!gate.accept(ticket) || !target) return 'turn'
-  if (target.scope === 'browser') return (await tabs.click(target.id)) ? true : 'browser'
-  if (target.scope !== 'tab') {
+  if (!target.fixture) {
     if (BrowserWindow.getFocusedWindow()) return 'focus'
     try {
       if (native?.click()) return true
@@ -364,16 +353,6 @@ app.whenReady().then(() => {
         )
     },
     sources,
-    pair: async () => {
-      const ticket = await tabs.listen()
-      await clipboard.writeText(ticket)
-    },
-    extension: () =>
-      shell.openPath(
-        app.isPackaged
-          ? path.join(process.resourcesPath, 'extension')
-          : path.join(__dirname, '../extension'),
-      ),
     appearance: (language, mode) => {
       locale = language === 'es' ? 'es' : 'en'
       theme = mode === 'dark' ? 'dark' : 'light'
@@ -429,9 +408,8 @@ app.whenReady().then(() => {
       paused = true
       refreshTray()
     },
-    cancelOpen: () => stop(false, true),
+    cancelOpen: () => stop(),
     stop: () => stop(),
-    present: () => deck?.show(),
   }
   for (const [name, handler] of Object.entries(handlers)) {
     ipcMain.handle(name, (event, ...args) => {
@@ -444,6 +422,5 @@ app.whenReady().then(() => {
 })
 app.on('will-quit', () => {
   network?.stop()
-  tabs.close()
   globalShortcut.unregisterAll()
 })

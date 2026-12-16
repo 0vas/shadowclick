@@ -1,3 +1,4 @@
+import { focusDeck as activateDeck } from '../scripts/focus-deck.cjs'
 import {
   test,
   expect,
@@ -14,7 +15,7 @@ test('sala con varios mandos independientes, pausa y cierre', async ({}, info) =
   const apps: ElectronApplication[] = []
   const open = async () => {
     const app = await electron.launch({
-      args: ['.', '--shadowclick-language=es'],
+      args: ['.', '--shadowclick-test-deck', '--shadowclick-language=es'],
       env: { ...process.env, SHADOWCLICK_TEST: '1' },
     })
     apps.push(app)
@@ -98,7 +99,10 @@ test('sala con varios mandos independientes, pausa y cierre', async ({}, info) =
         const base = app.getAppPath()
         const win = new BrowserWindow({
           show: false,
-          webPreferences: { backgroundThrottling: false, preload: base + '/tests/guest-preload.cjs' },
+          webPreferences: {
+            backgroundThrottling: false,
+            preload: base + '/tests/guest-preload.cjs',
+          },
         })
         void win.loadFile(base + '/dist/index.html')
       })
@@ -124,17 +128,15 @@ test('sala con varios mandos independientes, pausa y cierre', async ({}, info) =
     await expect(host.getByRole('button', { name: 'Copiar código' })).toHaveCount(0)
     await press(host, 'Abrir admisión')
     await snap(host, 'sala')
+    // Keep the second Electron process from taking keyboard focus during the demonstration.
+    await apps[1].evaluate(({ BrowserWindow }) =>
+      BrowserWindow.getAllWindows().forEach((w) => w.hide()),
+    )
     const nextDeck = apps[0].waitForEvent('window')
     await press(host, 'Iniciar presentación')
     const deck = await nextDeck
     const win = await apps[0].browserWindow(deck)
-    const focusDeck = async () => {
-      if (!(await win.evaluate((w) => w.isFocused()))) {
-        await apps[0].evaluate(({ app }) => app.focus({ steal: true }))
-        await win.evaluate((w) => w.focus())
-      }
-      await expect.poll(() => win.evaluate((w) => w.isFocused())).toBeTruthy()
-    }
+    const focusDeck = () => activateDeck(apps[0], deck)
     await focusDeck()
     const ready = () => Promise.all(guests.map((g) => expect(g.locator('.clicker')).toBeEnabled()))
     await ready()
@@ -192,8 +194,11 @@ test('sala con varios mandos independientes, pausa y cierre', async ({}, info) =
     await expect(host.locator('.person')).toHaveCount(guests.length)
     {
       // A late arrival can be rejected without affecting the admitted guests.
-      const late = apps[1].windows().find((w) => !guests.includes(w) && w.url().startsWith('file:'))!
-      if (await late.getByText('Sesión finalizada').isVisible()) await press(late, 'Volver al inicio')
+      const late = apps[1]
+        .windows()
+        .find((w) => !guests.includes(w) && w.url().startsWith('file:'))!
+      if (await late.getByText('Sesión finalizada').isVisible())
+        await press(late, 'Volver al inicio')
       await press(late, 'Unirme a una sala')
       await late.getByLabel('Tu nombre').fill('Nuevo')
       await late.getByLabel('Código de sala').fill(code)
@@ -205,7 +210,7 @@ test('sala con varios mandos independientes, pausa y cierre', async ({}, info) =
     await fits(host, 328, 464)
     await press(host, 'Reanudar clics')
     await ready()
-    await expect.poll(() => win.evaluate((w) => w.isFocused())).toBeTruthy()
+    await focusDeck()
     await guests[0].keyboard.press('Space')
     await expect(deck.locator('.pageNumber')).toHaveText(((size + 2) % 4) + 1 + ' / 4')
     await press(host, 'Cerrar sala')

@@ -9,7 +9,6 @@ import {
   Check,
   CircleHelp,
   Copy,
-  Globe,
   Laptop,
   LockKeyhole,
   Pin,
@@ -20,7 +19,6 @@ import {
   X,
   LoaderCircle,
   AppWindow,
-  Presentation,
   LockOpen,
   Users,
 } from 'lucide-react'
@@ -29,18 +27,13 @@ import { Crest, Wordmark } from './poster'
 import { JoinForm, GuestControl } from './guest'
 import { Picker, Permissions } from './picker'
 import { Session, initial, cleanName, capacity, type Status } from './session'
-import { createInvite, type Role } from './auth'
+import { createInvite, passwordKey, type Role } from './auth'
 import './style.css'
 
 const desktop = window.desktop
 const mac = desktop?.platform === 'darwin'
 const shortcut = mac ? '⌘ ⇧ ' : 'Ctrl + Shift + '
 const scopes = [
-  {
-    name: 'Pestaña',
-    icon: Globe,
-    value: 'tab',
-  },
   {
     name: 'Aplicación',
     icon: AppWindow,
@@ -113,11 +106,9 @@ function App() {
   const [managing, manage] = useState(false)
   const [preview, demo] = useState(0)
   const [name, setName] = useState('')
-  const [scope, select] = useState<Scope>('tab')
-  const [practice, practiceSet] = useState(false)
+  const [scope, select] = useState<Scope>('app')
   const [destinationName, setDestination] = useState('')
   const [access, ask] = useState(!!desktop?.permissions)
-  const [url, urlSet] = useState('')
   const [code, codeSet] = useState('')
   const [error, fail] = useState('')
   const [busy, wait] = useState(false)
@@ -129,8 +120,6 @@ function App() {
   const operation = useRef(0)
   const selected = scopes.find((item) => item.value === scope)!
   const host = role === 'host'
-  const destination =
-    scope === 'tab' ? (practice ? t('Presentación de práctica') : url) : t(selected.name)
   const { phase, count, message, ready } = status
   const active = phase === 'active'
   const paused = phase === 'paused'
@@ -217,18 +206,26 @@ function App() {
     go('home')
   }
 
-  function connect(role: Role, network: Connection) {
+  function connect(role: Role, network: Connection, protection?: string) {
     fail('')
     roleSet(role)
     codeSet(network.invitation || network.key)
     update(initial)
     go('session')
-    const client = new Session(role, network.key, update, cleanName(name), network)
+    const client = new Session(
+      role,
+      network.key,
+      update,
+      cleanName(name),
+      network,
+      desktop,
+      protection,
+    )
     session.current = client
     client.open().catch(() => client.end('No pudimos iniciar el canal seguro.'))
   }
 
-  async function create(choice: Target, host: string, title: string) {
+  async function create(choice: Target, host: string, title: string, password: string) {
     if (!desktop) return fail('Abre la aplicación de escritorio para recibir clics.')
     const id = ++operation.current
     wait(true)
@@ -237,13 +234,14 @@ function App() {
       const result = await desktop.prepare(choice)
       if (id !== operation.current) return
       if (result) return fail(result)
-      const network = await desktop.openRoom(host, createInvite())
+      const key = createInvite()
+      const protection = password ? await passwordKey(password, key) : undefined
+      if (id !== operation.current) return
+      const network = await desktop.openRoom(host, key)
       if (id !== operation.current) return
       select(choice.scope)
-      practiceSet(choice.practice)
-      urlSet(choice.url)
       setDestination(title)
-      connect('host', network)
+      connect('host', network, protection)
     } catch {
       if (id !== operation.current) return
       fail(
@@ -281,9 +279,7 @@ function App() {
     }
   }
 
-  const targetLabel =
-    destinationName ||
-    (scope === 'tab' && !practice && url && room ? new URL(destination).hostname : destination)
+  const targetLabel = destinationName || t(selected.name)
   const toolbar = page === 'create' || page === 'join' || (managing && full)
   const people = pending
     ? pending + t(' en espera')
@@ -434,7 +430,7 @@ function App() {
                     />
                     {message ? (
                       <p role="status">{t(message)}</p>
-                    ) : active && scope !== 'tab' ? (
+                    ) : active ? (
                       <p className="shortcut">
                         {t('Deja la presentación al frente y el puntero sobre la diapositiva.')}
                       </p>
@@ -448,16 +444,6 @@ function App() {
                         <Users />
                         {people}
                       </button>
-                      {scope === 'tab' && !destinationName && (
-                        <button
-                          className="outline deck"
-                          aria-label={t('Ver presentación')}
-                          title={t('Ver presentación')}
-                          onClick={() => desktop?.present()}
-                        >
-                          <Presentation />
-                        </button>
-                      )}
                     </div>
                     <button className="end" onClick={back}>
                       {t('Cerrar sala')}
@@ -632,7 +618,13 @@ function App() {
                     </div>
                   </>
                 )}
-                {!host && <GuestControl status={status} click={() => session.current?.click()} />}
+                {!host && (
+                  <GuestControl
+                    status={status}
+                    unlock={(value) => void session.current?.unlock(value)}
+                    click={() => session.current?.click()}
+                  />
+                )}
                 {phase === 'ended' && (
                   <>
                     <Crest />

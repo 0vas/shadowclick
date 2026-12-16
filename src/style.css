@@ -1268,8 +1268,7 @@ header .pin[aria-pressed='true'] {
 .pickerFooter,
 .modes,
 .network,
-.permission,
-.pair {
+.permission {
   display: flex;
   gap: 10px;
   align-items: center;
@@ -1373,15 +1372,6 @@ header .pin[aria-pressed='true'] {
 .noSources .outline {
   min-height: 31px;
 }
-.pair {
-  padding: 7px 9px;
-  background: var(--face);
-  border-radius: 7px;
-}
-.pair p {
-  font-size: 11px;
-}
-.pair button,
 .permission button {
   color: var(--accent);
   font-size: 12px;
@@ -1575,9 +1565,6 @@ header .pin[aria-pressed='true'] {
   min-height: 88px;
   padding: 7px 0;
 }
-.gallery.tab {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
 .source {
   height: 84px;
   gap: 3px;
@@ -1625,15 +1612,29 @@ header .pin[aria-pressed='true'] {
   font-size: 10px;
   line-height: 1.2;
 }
-.pair {
-  flex-wrap: wrap;
-  padding: 4px;
-  gap: 4px 15px;
+.passwordRow {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
 }
-.pair button {
+.pickerBody .passwordRow input[type='password'] {
+  flex: 1;
+  min-width: 0;
+  max-width: 202px;
+  margin: 1px 0 1px auto;
+  border-radius: 6px;
+  min-height: 28px;
+  padding: 4px 8px;
   font-size: 11px;
-  min-height: 22px;
+  font-weight: 400;
 }
+.state .fields {
+  width: 100%;
+  margin: 0;
+}
+
 .noSources {
   padding: 0;
   gap: 3px;

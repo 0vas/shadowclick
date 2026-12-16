@@ -98,10 +98,12 @@ export function JoinForm({
 export function GuestControl({
   status,
   click,
+  unlock,
   mobile,
 }: {
   status: Status
   click: () => void
+  unlock?: (value: string) => void
   mobile?: boolean
 }) {
   const { phase, count, message } = status
@@ -112,6 +114,36 @@ export function GuestControl({
   return (
     <>
       {' '}
+      {phase === 'password' && (
+        <>
+          <ShieldCheck className="stateIcon" />
+          <h1>{t('Sala protegida')}</h1>
+          <form
+            className="fields"
+            onSubmit={(e) => {
+              e.preventDefault()
+              const field = e.currentTarget.elements.namedItem('password') as HTMLInputElement
+              unlock?.(field.value)
+              field.value = ''
+            }}
+          >
+            <label htmlFor="password">{t('Contraseña de la sala')}</label>
+            <input
+              autoFocus
+              type="password"
+              id="password"
+              name="password"
+              autoComplete="off"
+              maxLength={128}
+              required
+              readOnly={status.busy}
+            />
+            <button className="primary wide" disabled={status.busy}>
+              {t('Verificar contraseña')}
+            </button>
+          </form>
+        </>
+      )}
       {phase === 'checking' && (
         <>
           <ShieldCheck className="stateIcon" />

@@ -38,13 +38,4 @@ class Gate {
   }
 }
 
-function tabUrl(value) {
-  try {
-    const url = new URL(value)
-    return url.protocol === 'https:' && !url.username && !url.password ? url.href : null
-  } catch {
-    return null
-  }
-}
-
-module.exports = { Gate, tabUrl }
+module.exports = { Gate }

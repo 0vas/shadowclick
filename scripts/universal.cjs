@@ -52,7 +52,6 @@ async function main() {
         from: path.join(out, 'koffi.node'),
         to: 'koffi/darwin_' + arch + '/koffi.node',
       })
-    extraResources.push({ from: 'extension', to: 'extension' })
     const config = path.join(scratch, 'universal.json')
     const base = require('../package.json').build
     fs.writeFileSync(

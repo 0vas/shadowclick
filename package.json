@@ -1,7 +1,7 @@
 {
   "name": "shadowclick",
   "productName": "ShadowClick",
-  "version": "0.8.6",
+  "version": "0.8.7",
   "private": true,
   "description": "Control de clics para presentaciones en equipo",
   "author": "ShadowClick",
@@ -42,10 +42,6 @@
           "to": "shadow-relay"
         },
         {
-          "from": "extension",
-          "to": "extension"
-        },
-        {
           "from": "build/cloudflared",
           "to": "cloudflared"
         },
@@ -71,10 +67,6 @@
           "to": "shadow-relay.exe"
         },
         {
-          "from": "extension",
-          "to": "extension"
-        },
-        {
           "from": "build/cloudflared.exe",
           "to": "cloudflared.exe"
         }
@@ -88,10 +80,6 @@
         {
           "from": "build/shadow-relay",
           "to": "shadow-relay"
-        },
-        {
-          "from": "extension",
-          "to": "extension"
         },
         {
           "from": "build/cloudflared",
@@ -109,8 +97,7 @@
     ]
   },
   "dependencies": {
-    "koffi": "3.5.0",
-    "ws": "^8.23.2"
+    "koffi": "3.5.0"
   },
   "devDependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

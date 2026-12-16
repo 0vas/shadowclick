@@ -2,6 +2,8 @@ name: ShadowClick Desktop
 on:
   workflow_call:
   workflow_dispatch:
+  push:
+    branches: [codex/desktop]
   pull_request:
     branches: [codex/desktop]
 permissions:
@@ -26,6 +28,33 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run package
+      - name: Windows · install NSIS and test two copies
+        if: runner.os == 'Windows'
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $installer = Get-Item "release/ShadowClick Setup $(node -p "require('./package.json').version").exe"
+          $installDir = Join-Path $env:RUNNER_TEMP 'ShadowClickTest'
+          $result = Start-Process -FilePath $installer.FullName -ArgumentList '/S',"/D=$installDir" -Wait -PassThru
+          if ($result.ExitCode -ne 0) { throw "NSIS failed with exit code $($result.ExitCode)" }
+          $binary = Join-Path $installDir 'ShadowClick.exe'
+          if (!(Test-Path $binary)) { throw 'ShadowClick.exe was not installed' }
+          node scripts/smoke.cjs "$binary"
+      - name: Linux · extract AppImage and test two copies under X11
+        if: runner.os == 'Linux'
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -qy xvfb xauth openbox libxtst6 libgtk-3-0t64 libnss3 libasound2t64
+          image="$PWD/release/ShadowClick-$(node -p "require('./package.json').version").AppImage"
+          chmod +x "$image"
+          (cd "$RUNNER_TEMP" && "$image" --appimage-extract > /dev/null)
+          export XDG_SESSION_TYPE=x11
+          xvfb-run -a -s '-screen 0 1440x900x24' bash -ec '
+            openbox >/dev/null 2>&1 &
+            node scripts/smoke.cjs "$RUNNER_TEMP/squashfs-root/shadowclick"
+          '
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: ShadowClick-${{ matrix.os }}

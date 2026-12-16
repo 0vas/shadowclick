@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createInvite, normalizeInvite, roomId, sign, verify } from '../src/auth'
-import { Gate, tabUrl } from '../desktop/policy.cjs'
+import { Gate } from '../desktop/policy.cjs'
 
 test('la sala no publica la credencial y solo acepta códigos completos', async () => {
   const invite = createInvite()
@@ -54,19 +54,6 @@ test('caducidad, antirrepetición y límite de frecuencia', () => {
   assert.ok(gate.accept(gate.issue()))
 })
 
-test('las pestañas solo admiten HTTPS sin credenciales', () => {
-  for (const url of [
-    'file:///etc/passwd',
-    'javascript:alert(1)',
-    'http://example.org',
-    'https://user:pass@example.org',
-    '',
-  ]) {
-    assert.equal(tabUrl(url), null)
-  }
-  assert.equal(tabUrl('https://example.org'), 'https://example.org/')
-})
-
 test('un clic invalida todos los permisos que aún estén en tránsito en la sala', () => {
   let now = 1000
   const gate = new Gate(() => now)
@@ -96,4 +83,16 @@ test('en Internet admite un viaje de 2,6 s, descarta clics antiguos y revoca al 
   const late = gate.issue()
   time += 4500
   assert.equal(gate.accept(late), false)
+})
+
+test('session password proofs are bound to a single invitation and challenge', async () => {
+  const { passwordKey } = await import('../src/auth')
+  const room = createInvite(),
+    challenge = createInvite()
+  const key = await passwordKey('Correcto 2026', room)
+  const proof = await sign(key, 'guest', challenge, room)
+  assert.ok(await verify(proof, await passwordKey('Correcto 2026', room), 'guest', challenge, room))
+  assert.ok(!(await verify(proof, key, 'guest', createInvite(), room)))
+  assert.ok(!(await verify(proof, await passwordKey('Incorrecto', room), 'guest', challenge, room)))
+  assert.notEqual(key, await passwordKey('Correcto 2026', createInvite()))
 })
