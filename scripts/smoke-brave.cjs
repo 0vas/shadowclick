@@ -28,6 +28,7 @@ async function run() {
       '-g',
       appPath,
       '--args',
+      '--shadowclick-language=es',
       '--user-data-dir=' + dir,
       '--remote-debugging-port=0',
     ])
@@ -46,7 +47,7 @@ async function run() {
     assert(perms.screen && perms.accessibility)
     guestApp = await _electron.launch({
       executablePath: path.join(process.env.GUEST_APP || appPath, 'Contents/MacOS/ShadowClick'),
-      args: ['--user-data-dir=' + dir + '/guest'],
+      args: ['--shadowclick-language=es', '--user-data-dir=' + dir + '/guest'],
     })
     const desktopGuest = await guestApp.firstWindow()
     let guest = desktopGuest
