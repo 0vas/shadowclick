@@ -94,8 +94,8 @@ export class Session {
     private role: Role,
     private code: string,
     private update: (s: Status) => void,
-    private name = '',
-    private network?: Connection,
+    private name: string,
+    private network: Connection,
     private bridge:
       | Pick<NonNullable<Window['desktop']>, 'dial' | 'onPacket' | 'sendPacket' | 'stop'>
       | undefined = window.desktop,
@@ -162,7 +162,7 @@ export class Session {
     }
   }
   async open() {
-    if (this.network?.online) {
+    if (this.network.online) {
       const bridge = this.bridge!
       this.unsubscribe = bridge.onPacket((msg) => this.packet(msg))
       this.clock = setInterval(() => this.tick(), 850)
@@ -177,28 +177,16 @@ export class Session {
     }
     const id = await roomId(this.code)
     if (this.closed) return
-    if (window.desktop && !this.network) throw Error('Se requiere una invitación de escritorio')
-    const server = this.network
-      ? {
-          host: this.network.host,
-          port: 7443,
-          secure: true,
-          key: id,
-          config: {
-            iceServers: this.network.turn ? [this.network.turn] : [],
-            iceTransportPolicy: (this.network.turn ? 'relay' : 'all') as RTCIceTransportPolicy,
-          },
-        }
-      : {
-          host: '0.peerjs.com',
-          port: 443,
-          secure: true,
-          config: {
-            iceServers: [
-              { urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] },
-            ],
-          },
-        }
+    const server = {
+      host: this.network.host,
+      port: 7443,
+      secure: true,
+      key: id,
+      config: {
+        iceServers: this.network.turn ? [this.network.turn] : [],
+        iceTransportPolicy: (this.network.turn ? 'relay' : 'all') as RTCIceTransportPolicy,
+      },
+    }
     const peer = (this.peer = new Peer(this.host ? id : clientId(), server))
     this.limit(20000, 'No se pudo conectar. Revisa tu red y el código.')
     peer.on('open', () => {
@@ -544,7 +532,7 @@ export class Session {
     clearTimeout(this.reconnect)
     clearTimeout(this.timeout)
     for (const link of this.links.values()) this.send(link, 'end')
-    if (this.network) void this.bridge?.stop()
+    void this.bridge?.stop()
     this.links.clear()
     this.peer?.destroy()
     this.update({ ...initial, phase: 'ended', message, count: this.status.count })

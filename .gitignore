@@ -10,7 +10,6 @@ web-dist/
 build/shadow-relay*
 build/cloudflared*
 build/shadow-spaces
-build/guest.wasm
 # macOS distribution and encrypted import packages
 *.p12
 *.p8

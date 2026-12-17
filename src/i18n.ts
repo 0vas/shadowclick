@@ -54,8 +54,6 @@ const english: Record<string, string> = {
   'Ambos túneles fallaron. Reintenta o elige Red local.':
     'Both tunnels failed. Retry or choose Local network.',
   'Revisa la red y el puerto TCP 7443.': 'Check your network and TCP port 7443.',
-  'Abre el enlace en un navegador compatible con WebRTC.':
-    'Open the link in a browser that supports WebRTC.',
   'Escribe tu nombre para que el anfitrión te reconozca.':
     'Enter your name so the host can recognize you.',
   'Pega la invitación completa de ShadowClick para escritorio.':
@@ -139,21 +137,13 @@ const english: Record<string, string> = {
   'Comparte solo la ventana de la presentación en tu videollamada. Así mantendrás en privado el código y la lista de ponentes.':
     'Share only the presentation window on your video call to keep the code and speaker list private.',
   Listo: 'Done',
-  'Unirme a la sala': 'Join room',
-  'Pega la invitación de Internet que te envió el anfitrión.':
-    'Paste the Internet invitation from the host.',
-  'Escribe tu nombre para que el anfitrión te admita.':
-    'Enter your name so the host can admit you.',
-  'Usa el código de quien presenta.': 'Use the host’s code.',
   'Sala por Internet · Túnel de localhost.run': 'Online room · localhost.run tunnel',
   'Sala por Internet · Túnel de Cloudflare': 'Online room · Cloudflare tunnel',
   'Sala local · Usa la misma red del anfitrión.': 'Local room · Join the host’s network.',
   'Pega la invitación completa de quien presenta.': 'Paste the host’s full invitation.',
   'Tu nombre': 'Your name',
   'Cómo te reconocerán': 'How others will recognize you',
-  'Enlace de sala': 'Room link',
   'Código de sala': 'Room code',
-  'Pega la invitación completa': 'Paste the full invitation',
   'Pega el código del anfitrión': 'Paste the host’s code',
   Unirme: 'Join',
   'Verifica el acceso': 'Verify access',
@@ -164,7 +154,6 @@ const english: Record<string, string> = {
     'The remote will unlock when the presentation starts.',
   'Enviar clic': 'Send click',
   'Control en pausa': 'Remote paused',
-  'Toca el botón para avanzar': 'Tap the button to advance',
   'para avanzar': 'to advance',
   'Modo compacto': 'Compact mode',
   'Expandir mando': 'Expand remote',

@@ -6,7 +6,7 @@
 
 Include your operating system, ShadowClick version, host or guest role, connection mode, expected result, observed result and the smallest example that demonstrates the problem. Use a disposable session on devices you control. Replace room links, passwords, IP addresses, names and verification numbers with placeholders. Never attach signing material or full logs containing secrets.
 
-Maintainers review reports, coordinate a fix and discuss disclosure with the reporter. Security fixes target the [latest desktop release](https://github.com/0vas/shadowclick/releases/latest). Older builds and legacy mobile rooms are outside this support scope.
+Maintainers review reports, coordinate a fix and discuss disclosure with the reporter. Security fixes target the [latest desktop release](https://github.com/0vas/shadowclick/releases/latest). Older builds are outside this support scope.
 
 ## If an invitation leaks
 

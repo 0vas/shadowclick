@@ -298,8 +298,6 @@ function App() {
   }
 
   async function join() {
-    if (typeof RTCPeerConnection === 'undefined')
-      return fail('Abre el enlace en un navegador compatible con WebRTC.')
     if (!cleanName(name)) return fail('Escribe tu nombre para que el anfitrión te reconozca.')
     const id = ++operation.current
     try {

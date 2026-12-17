@@ -154,14 +154,14 @@ test('sala con varios mandos independientes, pausa y cierre', async ({}, info) =
     await snap(host, 'anfitrion')
     if (process.env.TEST_HIDDEN_DECK) {
       await win.evaluate((w) => w.hide())
-      const mobile = guests[size - 1]
-      await send(mobile)
-      await expect(mobile.getByText(/Clic bloqueado/)).toBeVisible()
+      const lastGuest = guests[size - 1]
+      await send(lastGuest)
+      await expect(lastGuest.getByText(/Clic bloqueado/)).toBeVisible()
       await expect(deck.locator('.pageNumber')).toHaveText('1 / 4')
       await press(host, 'Pausar clics')
-      await expect(mobile.locator('.clicker')).toBeDisabled()
+      await expect(lastGuest.locator('.clicker')).toBeDisabled()
       await press(host, 'Cerrar sala')
-      await expect(mobile.getByText('Sesión finalizada')).toBeVisible({ timeout: 12000 })
+      await expect(lastGuest.getByText('Sesión finalizada')).toBeVisible({ timeout: 12000 })
       return
     }
     for (let i = 0; i < size; i++) {

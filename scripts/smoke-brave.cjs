@@ -15,7 +15,7 @@ const dir = mkdtempSync(path.join(tmpdir(), 'sc-brave-'))
 async function run() {
   const appPath = process.argv[2] || '/Applications/ShadowClick.app'
   const title = 'SC test ' + randomUUID().slice(0, 8)
-  let br, host, page, deck, guestApp, browserGuest
+  let br, host, page, deck, guestApp
   const press = (page, name) =>
     page.getByRole('button', { name, exact: true }).click({ timeout: 3500 })
   const clicker = async (guest) =>
@@ -49,24 +49,14 @@ async function run() {
       executablePath: path.join(process.env.GUEST_APP || appPath, 'Contents/MacOS/ShadowClick'),
       args: ['--shadowclick-language=es', '--user-data-dir=' + dir + '/guest'],
     })
-    const desktopGuest = await guestApp.firstWindow()
-    let guest = desktopGuest
+    const guest = await guestApp.firstWindow()
     await press(guest, 'Continuar')
     await press(guest, 'Unirme a una sala')
-    if (process.env.PORTABLE) {
-      assert(internet)
-      // Keep a desktop window for switching Spaces. Only the HTML guest joins.
-      browserGuest = await chromium.launch({
-        executablePath: '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser',
-      })
-      guest = await browserGuest.newPage()
-      await guest.goto(require('node:url').pathToFileURL(process.env.PORTABLE).href)
-    }
     await guest.getByLabel('Tu nombre').fill('Prueba')
     await press(page, 'Continuar')
     await press(page, 'Crear sala')
     if (!internet) await page.getByLabel('Conexión').selectOption({ index: 1 })
-    await desktopGuest.evaluate(() => window.desktop.minimize())
+    await guest.evaluate(() => window.desktop.minimize())
     br = await chromium.launch({
       headless: false,
       executablePath: '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser',
@@ -141,7 +131,7 @@ async function run() {
           ? 'Cloudflare'
           : 'local',
     )
-    await guest.getByLabel(process.env.PORTABLE ? 'Enlace de sala' : 'Código de sala').fill(code)
+    await guest.getByLabel('Código de sala').fill(code)
     await press(guest, 'Unirme')
     const digits = await guest.locator('.digits').innerText({ timeout: 33000 })
     await expect(page.locator('.person')).toContainText(digits, { timeout: 9500 })
@@ -252,7 +242,6 @@ async function run() {
     console.log('PASS pause and close')
   } finally {
     if (page) await page.evaluate(() => window.desktop.close()).catch(() => {})
-    await browserGuest?.close()
     await guestApp?.close()
     await br?.close()
     await host?.close()

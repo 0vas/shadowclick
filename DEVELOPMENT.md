@@ -9,15 +9,13 @@ npm ci
 npm test
 (cd relay && go test -race ./... && go vet ./...)
 npm run test:e2e
-npm run build:portable
 npm run package
 ```
 
 - Las pruebas de Electron requieren una sesión gráfica y TCP 7443 libre. La prueba de sala usa un anfitrión y nueve clientes locales en dos procesos. La prueba de selección simula la lista de ventanas y permisos. El portapapeles se sustituye en la prueba para conservar su contenido.
-- Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e`. Puedes indicar otro ejecutable con `CHROME_TEST` para las pruebas de las guías y del mando portátil. El selector normal solo ofrece Aplicación y Pantalla. La opción de arranque `--shadowclick-test-deck` proporciona una ventana interna de prueba para verificar clics sin capturar ventanas personales.
+- Instala Chromium con `npx playwright install chromium` y ejecuta `npm run test:e2e`. Puedes indicar otro ejecutable con `CHROME_TEST` para las pruebas de las guías. El selector normal solo ofrece Aplicación y Pantalla. La opción de arranque `--shadowclick-test-deck` proporciona una ventana interna de prueba para verificar clics sin capturar ventanas personales.
 - Para comprobar el instalador abre dos instancias aisladas con `node scripts/smoke.cjs "/ruta/al/ejecutable"`. El script verifica rechazo de una contraseña errónea, admisión con contraseña válida, avance, pausa y cierre usando la presentación integrada. El modo predeterminado de este script es local. Con `TEST_TUNNEL=1` abre un túnel temporal real.
 - Prueba opcional en macOS con Brave instalado y ambos permisos otorgados a la app compilada. Ejecuta `node scripts/smoke-brave.cjs "/ruta/ShadowClick.app"` solo si puedes dejar el equipo libre. Mueve el puntero y prueba clics reales en una presentación ficticia con dos perfiles independientes de ShadowClick. Verifica los contadores, el bloqueo de una segunda ventana de Brave y la recuperación al regresar. Con `TEST_TUNNEL=1` usa el túnel de Internet. Con `GUEST_APP` puedes elegir otra versión para el invitado. Con `TEST_FULLSCREEN=1` comprueba la selección desde otro espacio y dos avances en pantalla completa.
-- Para probar el HTML con un túnel real, ejecuta `PORTABLE="$PWD/release/ShadowClick-Mando-0.9.1.html" TEST_TUNNEL=1 node scripts/smoke.cjs "/ruta/al/ejecutable"`. Usa Brave en la ruta habitual de macOS o indica el navegador en `CHROME_TEST`. Para combinar el mando HTML con clics reales en Brave, usa `TEST_FULLSCREEN=1 TEST_TUNNEL=1 PORTABLE="$PWD/release/ShadowClick-Mando-0.9.1.html" node scripts/smoke-brave.cjs "/ruta/ShadowClick.app"`.
 - Antes de distribuir, prueba una presentación externa con permisos reales en cada plataforma y verifica la conexión entre redes diferentes. Los instaladores de desarrollo se guardan en `release/`.
 
 ## Firma local en macOS
@@ -71,6 +69,6 @@ Las páginas estáticas se encuentran en `docs/index.html` y `docs/es/index.html
 
 ## GitHub Pages desde main
 
-El flujo [Pages](.github/workflows/pages.yml) publica únicamente `web-dist/` desde `main`. Conserva la raíz del mando para los QR antiguos, `/join/` para abrir invitaciones de escritorio y [las guías](https://0vas.github.io/shadowclick/docs/) en `/docs/` y `/docs/es/`. No se necesita otra rama ni subir los archivos compilados.
+El flujo [Pages](.github/workflows/pages.yml) publica únicamente `web-dist/` desde `main`. La raíz redirige a [la guía](https://0vas.github.io/shadowclick/docs/) y descarta cualquier código antiguo. La versión en español está en `/docs/es/`. La página `/join/` abre la aplicación de escritorio al pulsar el botón de la invitación. No se necesita otra rama ni subir los archivos compilados.
 
 La propiedad `version` de `package.json` identifica la compilación. La propiedad `publishedVersion` identifica los instaladores disponibles. Después de que GitHub Releases publique los tres instaladores y sus sumas, actualiza `publishedVersion`, los dos README, las guías y las capturas en `main`. Comprueba que los enlaces coinciden con los archivos publicados antes de enviar el cambio.

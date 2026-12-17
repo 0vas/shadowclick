@@ -110,7 +110,7 @@ GitHub Actions prueba los instaladores en las tres plataformas. Dos equipos inde
 </details>
 
 <details>
-<summary><b>Instalación en Mac, mando HTML y solución de problemas</b></summary>
+<summary><b>Instalación en Mac, invitaciones y solución de problemas</b></summary>
 
 ### Instalar en macOS
 
@@ -120,11 +120,11 @@ GitHub Actions prueba los instaladores en las tres plataformas. Dos equipos inde
 
 Comparte el enlace de descarga. Si una app de mensajería guardó el archivo y macOS informa «File created by an AppSandbox, exec/open not allowed», descarga una copia nueva directamente desde el navegador y repite la instalación. No es necesario desactivar Gatekeeper. El archivo `.dmg.sha256` de la misma versión permite comprobar la descarga con `shasum -a 256 -c ShadowClick-0.9.0-universal.dmg.sha256`.
 
-### Unirse cuando la otra Mac no abre la aplicación
+### Unirse desde otra computadora
 
-1. En el equipo que presenta, usa ShadowClick 0.9.0 o posterior y crea una sala con **Internet · Automática**. Comparte en privado la invitación completa y el archivo `ShadowClick-Mando-0.9.0.html` generado con `npm run build:portable` en `main`. El archivo es reutilizable y no contiene la clave de tu sala.
-2. En la computadora invitada, guarda el HTML de confianza y ábrelo localmente en Brave o Chrome actualizado. En **Enlace de sala** pega el enlace original completo, incluido el fragmento después de #. Si ya abriste la página de invitación, copia el enlace del mensaje original.
-3. Escribe tu nombre, pulsa **Unirme** y verifica la contraseña si se solicita. Comparen los seis dígitos por voz antes de pulsar **Admitir** en el anfitrión. Al iniciar la presentación se activa **Enviar clic**. El mando HTML no requiere permisos de pantalla o accesibilidad. En modo Red local ambos equipos necesitan la app.
+1. Instala ShadowClick en ambos equipos. Si están en redes distintas, el anfitrión debe crear la sala con **Internet · Automática**.
+2. Abre el enlace privado y pulsa **Abrir ShadowClick**. También puedes pegar la invitación completa en **Unirme a una sala** dentro de la app.
+3. Escribe tu nombre, pulsa **Unirme** e introduce la contraseña si se solicita. Comparen los seis dígitos por voz antes de la admisión. Cuando el anfitrión inicie la presentación, podrás pulsar **Enviar clic**.
 
 ### Elegir el destino
 

@@ -1,5 +1,5 @@
 // Open two copies of the installed build with isolated user profiles.
-const { _electron: electron, expect, chromium } = require('@playwright/test')
+const { _electron: electron, expect } = require('@playwright/test')
 const { mkdtempSync, rmSync } = require('node:fs')
 const { tmpdir } = require('node:os')
 const { join } = require('node:path')
@@ -72,26 +72,14 @@ async function smoke(executablePath) {
     assert(code.startsWith('https://0vas.github.io/shadowclick/join/#'))
     if (process.env.TEST_TUNNEL)
       assert(code.includes('.trycloudflare.com/') || code.includes('.app.lhr.life/'))
-    let guest
-    if (process.env.PORTABLE) {
-      assert(process.env.TEST_TUNNEL)
-      const browser = await chromium.launch({
-        executablePath:
-          process.env.CHROME_TEST || '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser',
-      })
-      apps.push(browser)
-      guest = await browser.newPage()
-      guest.on('pageerror', (e) => console.log(e.message.slice(0, 70)))
-      await guest.goto(require('node:url').pathToFileURL(process.env.PORTABLE).href)
-      await guest.getByLabel('Enlace de sala').fill(code)
-    } else guest = await open('guest')
+    const guest = await open('guest')
     const appURL = code.replace('https://0vas.github.io/shadowclick/join/', 'shadowclick://join/')
-    if (!process.env.PORTABLE && process.platform === 'darwin') {
+    if (process.platform === 'darwin') {
       await apps[1].evaluate(({ app }, url) => {
         app.emit('open-url', { preventDefault() {} }, url)
       }, appURL)
       assert((await guest.getByLabel('Código de sala').inputValue()) === appURL)
-    } else if (!process.env.PORTABLE) {
+    } else {
       await press(guest, 'Unirme a una sala')
       await guest.getByLabel('Código de sala').fill(code)
     }
@@ -110,10 +98,9 @@ async function smoke(executablePath) {
     console.log('Guest connected after', Date.now() - start, 'ms')
     await expect(host.locator('.person')).toContainText(digits)
     await press(host, 'Admitir a Prueba')
-    if (!process.env.PORTABLE)
-      await apps[1].evaluate(({ BrowserWindow }) =>
-        BrowserWindow.getAllWindows().forEach((w) => w.hide()),
-      )
+    await apps[1].evaluate(({ BrowserWindow }) =>
+      BrowserWindow.getAllWindows().forEach((w) => w.hide()),
+    )
     const next = apps[0].waitForEvent('window')
     await press(host, 'Elegir destino')
     await expect(host.locator('.modes button')).toHaveCount(2)

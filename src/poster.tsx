@@ -15,7 +15,7 @@ export function Crest() {
   )
 }
 
-// Flat layers keep the silhouette sharp at both remote and phone sizes.
+// Flat layers keep the silhouette sharp at small sizes.
 function Ninja() {
   return (
     <g className="ninja" fill="#171127">

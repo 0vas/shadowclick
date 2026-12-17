@@ -1,7 +1,7 @@
 import { useTranslation } from './i18n'
 import { ShieldCheck, Radio, ArrowRight } from 'lucide-react'
 import { Dial } from './dial'
-import { Wordmark, Crest } from './poster'
+import { Crest } from './poster'
 import type { Status } from './session'
 
 type FormProps = {
@@ -11,44 +11,23 @@ type FormProps = {
   codeSet: (s: string) => void
   fail: (s: string) => void
   join: () => void
-  mobile?: boolean
-  scanned?: string | null
-  portable?: boolean
 }
-export function JoinForm({
-  name,
-  setName,
-  code,
-  codeSet,
-  fail,
-  join,
-  mobile,
-  scanned,
-  portable,
-}: FormProps) {
+export function JoinForm({ name, setName, code, codeSet, fail, join }: FormProps) {
   const t = useTranslation()
   return (
     <>
-      {' '}
-      {mobile && <Wordmark />}
       <h1>
-        {scanned ? t('Unirme a la sala') : t('Unirme a una sala')}
+        {t('Unirme a una sala')}
         <Crest />
       </h1>
       <p>
-        {portable
-          ? t('Pega la invitación de Internet que te envió el anfitrión.')
-          : scanned
-            ? t('Escribe tu nombre para que el anfitrión te admita.')
-            : mobile
-              ? t('Usa el código de quien presenta.')
-              : code.includes('.app.lhr.life/')
-                ? t('Sala por Internet · Túnel de localhost.run')
-                : code.includes('.trycloudflare.com/')
-                  ? t('Sala por Internet · Túnel de Cloudflare')
-                  : code
-                    ? t('Sala local · Usa la misma red del anfitrión.')
-                    : t('Pega la invitación completa de quien presenta.')}
+        {code.includes('.app.lhr.life/')
+          ? t('Sala por Internet · Túnel de localhost.run')
+          : code.includes('.trycloudflare.com/')
+            ? t('Sala por Internet · Túnel de Cloudflare')
+            : code
+              ? t('Sala local · Usa la misma red del anfitrión.')
+              : t('Pega la invitación completa de quien presenta.')}
       </p>
       <form
         className="fields"
@@ -60,7 +39,7 @@ export function JoinForm({
         <label htmlFor="name">{t('Tu nombre')}</label>
         <input
           id="name"
-          autoFocus={!mobile}
+          autoFocus
           autoComplete="off"
           maxLength={28}
           value={name}
@@ -70,24 +49,18 @@ export function JoinForm({
             fail('')
           }}
         />
-        {!scanned && (
-          <>
-            <label htmlFor="invite">{portable ? t('Enlace de sala') : t('Código de sala')}</label>
-            <input
-              id="invite"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder={
-                portable ? t('Pega la invitación completa') : t('Pega el código del anfitrión')
-              }
-              value={code}
-              onChange={(e) => {
-                codeSet(e.target.value)
-                fail('')
-              }}
-            />
-          </>
-        )}
+        <label htmlFor="invite">{t('Código de sala')}</label>
+        <input
+          id="invite"
+          autoComplete="off"
+          spellCheck={false}
+          placeholder={t('Pega el código del anfitrión')}
+          value={code}
+          onChange={(e) => {
+            codeSet(e.target.value)
+            fail('')
+          }}
+        />
         <button disabled={!code.trim() || !name.trim()} className="primary wide">
           {t('Unirme')} <ArrowRight />
         </button>
@@ -99,12 +72,10 @@ export function GuestControl({
   status,
   click,
   unlock,
-  mobile,
 }: {
   status: Status
   click: () => void
   unlock?: (value: string) => void
-  mobile?: boolean
 }) {
   const { phase, count, message } = status
   const paused = phase === 'paused'
@@ -183,8 +154,6 @@ export function GuestControl({
             <p className="shortcut">
               {paused ? (
                 t('Control en pausa')
-              ) : mobile ? (
-                t('Toca el botón para avanzar')
               ) : (
                 <>
                   <kbd>

@@ -1,14 +1,6 @@
 import { defineConfig } from 'vite'
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   base: './',
   esbuild: { jsx: 'automatic' },
-  ...(mode === 'mobile'
-    ? {
-        root: 'web',
-        publicDir: false,
-        build: { outDir: '../web-dist', emptyOutDir: true },
-      }
-    : {
-        build: { rollupOptions: { input: ['index.html', 'practice.html'] } },
-      }),
-}))
+  build: { rollupOptions: { input: ['index.html', 'practice.html'] } },
+})

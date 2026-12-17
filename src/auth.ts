@@ -45,15 +45,6 @@ export async function verify(
   return crypto.subtle.verify('HMAC', await keyFor(code), signature, payload(role, local, remote))
 }
 
-export const controller = 'https://0vas.github.io/shadowclick/'
-export function inviteLink(code: string) {
-  if (normalizeInvite(code) !== code) throw Error('Invitación inválida')
-  return controller + '#join=' + code
-}
-export function inviteFromHash(hash: string) {
-  return /^#join=([\w-]{22})$/.exec(hash)?.[1] ?? null
-}
-
 // Only the two endpoints derive this secret. A fresh room code salts each session.
 export async function passwordKey(password: string, code: string) {
   if (!password || password.length > 128) throw Error('Invalid password length')
