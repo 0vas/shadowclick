@@ -24,15 +24,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.0/ShadowClick-1.0.0-universal.dmg"><img src="docs/assets/macos.svg" alt="Descargar para macOS · DMG · Apple Silicon + Intel" width="226"></a>
-  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.0/ShadowClick-1.0.0-windows-x64.exe"><img src="docs/assets/windows.svg" alt="Descargar para Windows · EXE · x64" width="226"></a>
-  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.0/ShadowClick-1.0.0-linux-x86_64.AppImage"><img src="docs/assets/linux.svg" alt="Descargar para Linux · AppImage · x86_64" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.1/ShadowClick-1.0.1-universal.dmg"><img src="docs/assets/macos.svg" alt="Descargar para macOS · DMG · Apple Silicon + Intel" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.1/ShadowClick-1.0.1-windows-x64.exe"><img src="docs/assets/windows.svg" alt="Descargar para Windows · EXE · x64" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.1/ShadowClick-1.0.1-linux-x86_64.AppImage"><img src="docs/assets/linux.svg" alt="Descargar para Linux · AppImage · x86_64" width="226"></a>
 </p>
 
 <p align="center">
   DMG firmado y notarizado para macOS. Windows y Linux se distribuyen sin firma.<br>
   <a href="https://0vas.github.io/shadowclick/docs/es/#install">Guía de instalación</a> &nbsp; · &nbsp;
-  <a href="https://github.com/0vas/shadowclick/releases/tag/v1.0.0">v1.0.0 · SHA-256</a> &nbsp; · &nbsp;
+  <a href="https://github.com/0vas/shadowclick/releases/tag/v1.0.1">v1.0.1 · SHA-256</a> &nbsp; · &nbsp;
   <a href="https://0vas.github.io/shadowclick/docs/es/#help">Solución de problemas</a>
 </p>
 
@@ -50,8 +50,8 @@ Si tu versión incluye el actualizador, vuelve al inicio y abre **Preferencias �
   <img src="docs/assets/dark-es.png" width="30%" alt="Enviar un clic">
 </p>
 
-1. **Crea la sala.** Elige **Internet · Automática** si están en redes distintas. Puedes añadir una contraseña de ocho caracteres o más.
-2. **Invita a los demás.** Copia el enlace o compártelo por WhatsApp. Envía la contraseña por otro canal. Cada invitado abre el enlace en ShadowClick o lo pega en **Unirme a una sala**.
+1. **Crea la sala.** Elige **Internet · Automática** si están en redes distintas. **Agregar contraseña** está desactivado por defecto. Si lo activas, escribe al menos 4 caracteres.
+2. **Invita a los demás.** Copia el enlace o compártelo por WhatsApp. Si usas contraseña, envíala por otro canal. Cada invitado abre el enlace en ShadowClick o lo pega en **Unirme a una sala**.
 3. **Verifica a cada ponente.** Comparen los seis dígitos por voz antes de admitirlo. En **Elegir destino**, selecciona la ventana en **Aplicación** o el monitor en **Pantalla completa**.
 4. **Empieza a presentar.** Pulsa **Compartir → Iniciar presentación**. Activa la ventana y deja el puntero donde un clic haga avanzar las diapositivas. Los invitados pueden pulsar **Enviar clic** o <kbd>Espacio</kbd>.
 
@@ -122,7 +122,7 @@ GitHub Actions prueba los instaladores en las tres plataformas. Dos equipos inde
 2. Abre el DMG y arrastra ShadowClick sobre Aplicaciones. Si actualizas la app, cierra la copia anterior antes de reemplazarla.
 3. Expulsa la imagen de disco y abre ShadowClick desde Aplicaciones. Confirma el diálogo de apertura de macOS. Los invitados pueden pulsar **Continuar** sin autorizar capturas ni clics locales.
 
-Comparte el enlace de descarga. Si una app de mensajería guardó el archivo y macOS informa «File created by an AppSandbox, exec/open not allowed», descarga una copia nueva directamente desde el navegador y repite la instalación. No es necesario desactivar Gatekeeper. El archivo `.dmg.sha256` de la misma versión permite comprobar la descarga con `shasum -a 256 -c ShadowClick-1.0.0-universal.dmg.sha256`.
+Comparte el enlace de descarga. Si una app de mensajería guardó el archivo y macOS informa «File created by an AppSandbox, exec/open not allowed», descarga una copia nueva directamente desde el navegador y repite la instalación. No es necesario desactivar Gatekeeper. El archivo `.dmg.sha256` de la misma versión permite comprobar la descarga con `shasum -a 256 -c ShadowClick-1.0.1-universal.dmg.sha256`.
 
 ### Unirse desde otra computadora
 

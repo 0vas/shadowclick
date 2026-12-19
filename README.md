@@ -24,15 +24,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.0/ShadowClick-1.0.0-universal.dmg"><img src="docs/assets/macos.svg" alt="Download for macOS · DMG · Apple Silicon + Intel" width="226"></a>
-  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.0/ShadowClick-1.0.0-windows-x64.exe"><img src="docs/assets/windows.svg" alt="Download for Windows · EXE · x64" width="226"></a>
-  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.0/ShadowClick-1.0.0-linux-x86_64.AppImage"><img src="docs/assets/linux.svg" alt="Download for Linux · AppImage · x86_64" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.1/ShadowClick-1.0.1-universal.dmg"><img src="docs/assets/macos.svg" alt="Download for macOS · DMG · Apple Silicon + Intel" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.1/ShadowClick-1.0.1-windows-x64.exe"><img src="docs/assets/windows.svg" alt="Download for Windows · EXE · x64" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.1/ShadowClick-1.0.1-linux-x86_64.AppImage"><img src="docs/assets/linux.svg" alt="Download for Linux · AppImage · x86_64" width="226"></a>
 </p>
 
 <p align="center">
   The macOS DMG is signed and notarized. Windows and Linux packages are unsigned.<br>
   <a href="https://0vas.github.io/shadowclick/docs/#install">Installation guide</a> &nbsp; · &nbsp;
-  <a href="https://github.com/0vas/shadowclick/releases/tag/v1.0.0">v1.0.0 · SHA-256</a> &nbsp; · &nbsp;
+  <a href="https://github.com/0vas/shadowclick/releases/tag/v1.0.1">v1.0.1 · SHA-256</a> &nbsp; · &nbsp;
   <a href="https://0vas.github.io/shadowclick/docs/#help">Troubleshooting</a>
 </p>
 
@@ -50,8 +50,8 @@ If your build includes the updater, end your room and open **Settings → Check 
   <img src="docs/assets/dark-en.png" width="30%" alt="Send a click">
 </p>
 
-1. **Create the room.** Choose **Internet · Automatic** if you are on different networks. You can set a password of eight or more characters.
-2. **Invite your co-presenters.** Copy the link or use WhatsApp. Send the password separately. Guests open the link in ShadowClick or paste it into **Join a room**.
+1. **Create the room.** Choose **Internet · Automatic** if you are on different networks. **Add password** is off by default. Turn it on to set a password of at least 4 characters.
+2. **Invite your co-presenters.** Copy the link or use WhatsApp. If you set a password, send it separately. Guests open the link in ShadowClick or paste it into **Join a room**.
 3. **Check who joined.** Compare each guest’s six digits by voice, then admit that person. Choose the slide window under **Choose target → App** or a display under **Full screen**.
 4. **Start presenting.** Select **Share → Start presentation**. Bring the slides to the front and leave the pointer where a click advances them. Guests can press **Send click** or <kbd>Space</kbd>.
 

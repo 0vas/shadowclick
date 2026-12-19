@@ -32,6 +32,11 @@ test('visual guides work in both languages on desktop and phone', async () => {
         await page.evaluate(() => document.fonts.ready)
         await expect(page.locator('#quickstart')).toBeVisible()
         await expect(page.locator('#architecture')).toBeVisible()
+        const passwordShot = page.locator('#password + .pair img')
+        await expect(passwordShot).toBeVisible()
+        await expect
+          .poll(() => passwordShot.evaluate((img: HTMLImageElement) => img.naturalWidth))
+          .toBeGreaterThan(0)
         const routes = page.locator('#architecture input[type=radio]')
         await expect(routes).toHaveCount(2, { timeout: 800 })
         await routes.last().check()
@@ -97,7 +102,10 @@ test('guides start on Internet, describe passwords and only offer desktop target
     const html = readFileSync(resolve(process.env.GUIDE_ROOT || 'docs', lang, 'index.html'), 'utf8')
     const guide = html.slice(html.indexOf('id="quickstart"'))
     expect(guide).not.toMatch(/Pestaña|Practice deck|Chrome (?:or|o) Edge/i)
-    expect(guide).toMatch(/password|contraseña/i)
+    expect(guide).toContain(lang ? 'Agregar contraseña' : 'Add password')
+    expect(guide).toContain(lang ? '4 caracteres' : '4 characters')
+    expect(guide).toContain(lang ? 'Al activar Agregar contraseña' : 'Turning on Add password')
+    expect(guide).not.toMatch(/eight characters|ocho caracteres|leave password blank/i)
     expect(guide).toMatch(/different networks|redes diferentes|distintas redes/i)
   }
 })
