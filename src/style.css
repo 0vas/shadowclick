@@ -1877,3 +1877,47 @@ header .pin[aria-pressed='true'] {
   color: var(--ink);
   font-size: 12px;
 }
+
+.homeFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 248px;
+  margin: auto 0 4px;
+}
+.homeFooter .website {
+  color: var(--accent);
+  font-size: 11px;
+  gap: 4px;
+  min-height: 26px;
+}
+.website svg {
+  width: 13px;
+  height: 13px;
+}
+.website:hover {
+  text-decoration: underline;
+}
+.illustration:focus-visible {
+  outline: 2px solid var(--base);
+  outline-offset: -4px;
+}
+.illustration:hover:enabled, .illustration:active:enabled {
+  filter: none;
+  transform: none;
+}
+.portrait.settled .ninja, .portrait.settled .ribbons {
+  animation: none;
+}
+.ninjaScene .ninja, .ninjaScene .ribbons, .ninjaScene .gaze {
+  animation: none;
+}
+.ninjaScene .shoulders {
+  opacity: var(--portrait);
+}
+.ninjaScene .ribbons {
+  transform: var(--wind);
+}
+.ninjaScene .gaze {
+  transform: scaleY(var(--eyes));
+}

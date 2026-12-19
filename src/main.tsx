@@ -1,6 +1,7 @@
 import { Updates, type UIInfo } from './updates'
 import { Preferences, usePreferences } from './preferences'
 import {
+  ExternalLink,
   Settings,
   MessageCircle,
   Minimize2,
@@ -123,6 +124,7 @@ function App() {
   const [compact, setCompact] = useState(false)
   const [managing, manage] = useState(false)
   const [preview, demo] = useState(0)
+  const [siteError, setSiteError] = useState(false)
   const [name, setName] = useState('')
   const [scope, select] = useState<Scope>('app')
   const [destinationName, setDestination] = useState('')
@@ -412,14 +414,21 @@ function App() {
               <button
                 className="illustration"
                 aria-label={t('Probar botón')}
-                title={t('Haz un clic de prueba')}
-                onClick={() => demo((n) => n + 1)}
+                title={t('Animar al ninja')}
+                onClick={() => {
+                  setSiteError(false)
+                  demo((n) => n + 1)
+                }}
               >
-                <Wordmark pulse={preview} />
+                <Wordmark pulse={preview} finish={demo} />
               </button>
             </h1>
             <p className="tagline" aria-live="polite">
-              {preview ? t('Clic de prueba · ') + preview : t('Mando para presentaciones')}
+              {siteError
+                ? t('No se pudo abrir el navegador.')
+                : preview
+                  ? t('Clic de prueba · ') + preview
+                  : t('Mando para presentaciones')}
             </p>
             <div className="actions">
               <button className="primary" onClick={() => go('create')}>
@@ -431,10 +440,26 @@ function App() {
                 {t('Unirme a una sala')}
               </button>
             </div>
-            <button className="privacy" onClick={() => show('privacy')}>
-              <LockKeyhole />
-              {t('Cifrado de extremo a extremo')}
-            </button>
+            <footer className="homeFooter">
+              <button className="privacy" onClick={() => show('privacy')}>
+                <LockKeyhole />
+                {t('Cifrado de extremo a extremo')}
+              </button>
+              <button
+                className="website"
+                onClick={async () => {
+                  setSiteError(false)
+                  try {
+                    await desktop!.openWebsite()
+                  } catch {
+                    setSiteError(true)
+                  }
+                }}
+              >
+                {t('Sitio web')}
+                <ExternalLink />
+              </button>
+            </footer>
           </main>
         ) : (
           <main

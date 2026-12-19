@@ -3,7 +3,7 @@ const path = require('node:path')
 const { verify, createPublicKey, randomUUID } = require('node:crypto')
 
 // Increment when the renderer needs a different preload, relay or native host.
-const runtime = 1
+const runtime = 2
 const limit = 5 * 1024 * 1024
 const asset = 'ShadowClick-ui.json'
 const repo = 'https://github.com/0vas/shadowclick/releases'

@@ -1,3 +1,4 @@
+import { NinjaSequence } from './ninja'
 import { useTranslation } from './i18n'
 export function Crest() {
   return (
@@ -31,16 +32,18 @@ function Ninja() {
           d="M190 139Q216 132 234 171C247 195 278 170 298 195Q280 183 263 190C222 204 229 147 190 139Z"
         />
       </g>
-      <path d="M109 160L94 187 57 201Q41 207 33 226H254Q246 204 225 199L193 187 179 159Z" />
-      <path
-        fill="#402867"
-        d="M39 225L55 208 102 189 116 202 85 225M178 190L225 204 239 224 191 223Z"
-      />
-      <path
-        fill="#8350c6"
-        d="M49 217L57 208 101 191 82 205 66 206ZM236 216L210 208 191 193 224 206Z"
-      />
-      <path d="M57 226L84 207 94 203 74 226M205 226L191 201 208 209 223 226" />
+      <g className="shoulders">
+        <path d="M109 160L94 187 57 201Q41 207 33 226H254Q246 204 225 199L193 187 179 159Z" />
+        <path
+          fill="#402867"
+          d="M39 225L55 208 102 189 116 202 85 225M178 190L225 204 239 224 191 223Z"
+        />
+        <path
+          fill="#8350c6"
+          d="M49 217L57 208 101 191 82 205 66 206ZM236 216L210 208 191 193 224 206Z"
+        />
+        <path d="M57 226L84 207 94 203 74 226M205 226L191 201 208 209 223 226" />
+      </g>
       <path
         fill="#25173e"
         stroke="#140f24"
@@ -90,7 +93,7 @@ function Ninja() {
     </g>
   )
 }
-export function Wordmark({ pulse = 0 }: { pulse?: number }) {
+export function Wordmark({ pulse = 0, finish }: { pulse?: number; finish?: (n: number) => void }) {
   const t = useTranslation()
   return (
     <div className="art" aria-hidden="true">
@@ -114,9 +117,9 @@ export function Wordmark({ pulse = 0 }: { pulse?: number }) {
             CLICK
           </text>
         </g>
-        <g key={pulse} transform="translate(10 17) scale(.93)">
+        <NinjaSequence pulse={pulse} finish={finish}>
           <Ninja />
-        </g>
+        </NinjaSequence>
         <g className="petals">
           {[
             [40, 174, 31],

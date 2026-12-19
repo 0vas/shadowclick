@@ -394,6 +394,12 @@ app.whenReady().then(() => {
       refreshTray()
       refreshPractice()
     },
+    openWebsite: () =>
+      shell.openExternal(
+        locale === 'es'
+          ? 'https://0vas.github.io/shadowclick/docs/es/'
+          : 'https://0vas.github.io/shadowclick/docs/',
+      ),
     shareWhatsApp: async () => {
       const link = room?.invitation
       if (!link || !parseConnection(link)) throw Error('Invalid room')
