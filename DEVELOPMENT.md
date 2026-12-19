@@ -26,6 +26,20 @@ Para generar también un ZIP de pruebas con la firma ad hoc de Electron antes de
 
 Para verificar dos compilaciones firmadas localmente ejecuta `node scripts/check-mac-signature.cjs "/ruta/previa/ShadowClick.app" "/ruta/nueva/ShadowClick.app"`. La prueba verifica la firma y la compatibilidad de los requisitos de identidad en ambos sentidos. La autorización de cada permiso corresponde al usuario en macOS.
 
+## Actualizar la interfaz desde Preferencias
+
+En Inicio, abre **Preferencias → Buscar actualizaciones**. Si hay una versión compatible, la app descarga y verifica el paquete. Pulsa **Actualizar a …** para recargar la interfaz en la misma ventana. El proceso de Electron sigue abierto. Las salas y los formularios de conexión no permiten aplicar cambios. El paquete se guarda solo cuando React confirma que arrancó. Si falla o pasan 12 segundos, se recupera la interfaz anterior.
+
+Los instaladores incorporan la clave pública Ed25519 de `desktop/update-public.pem`. Actions comprueba que coincide con la variable `UI_PUBLIC_KEY`. El paso de firma usa únicamente el secreto `UI_PRIVATE_KEY` en formato PEM PKCS#8. Conserva el mismo par entre versiones. Para verificar la clave pública local, ejecuta lo siguiente desde una sesión autenticada con GitHub CLI.
+
+```sh
+UI_PUBLIC_KEY="$(gh api repos/0vas/shadowclick/actions/variables/UI_PUBLIC_KEY --jq .value)" node scripts/ui-release.cjs verify-key
+```
+
+La app usa la última publicación estable de GitHub y verifica la firma, la versión y el identificador de compatibilidad de `ShadowClick-ui.json`. Incrementa `runtime` en `desktop/updates.cjs` cuando una actualización necesite cambios en Electron, el proceso principal, el preload, el relay o componentes nativos. En ese caso se requiere instalar la distribución completa. El número de Preferencias corresponde a la interfaz activa. La versión del ejecutable permanece igual hasta instalar otro paquete.
+
+Para probar sin usar la clave oficial, ejecuta `npx vite build` y `npx playwright test tests/updates.spec.ts`. Las pruebas firman una versión temporal en memoria y simulan GitHub.
+
 ## Publicar una versión de escritorio
 
 El flujo `.github/workflows/release-mac.yml` se activa con una etiqueta nueva `vX.Y.Z` en un commit de `main`. Tras revisar y confirmar tus cambios puedes crear una actualización de parche desde esa rama.

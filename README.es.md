@@ -36,6 +36,10 @@
   <a href="https://0vas.github.io/shadowclick/docs/es/#help">Solución de problemas</a>
 </p>
 
+### Actualizar desde la app
+
+Si tu versión incluye el actualizador, vuelve al inicio y abre **Preferencias → Buscar actualizaciones**. Cuando aparezca **Actualizar a…**, púlsalo para aplicar la interfaz firmada en la misma ventana. Termina la sala antes de actualizar. Los cambios en componentes nativos y la primera instalación del actualizador requieren un instalador.
+
 ## Tu primera sala
 
 <p align="center">

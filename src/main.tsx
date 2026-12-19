@@ -1,3 +1,4 @@
+import { Updates, type UIInfo } from './updates'
 import { Preferences, usePreferences } from './preferences'
 import {
   Settings,
@@ -110,6 +111,13 @@ function App() {
   }
   const [page, go] = useState<Screen>('home')
   const [modal, show] = useState<Modal>()
+  const [ui, setUI] = useState<UIInfo>()
+  useEffect(() => {
+    void desktop?.uiReady?.().then((info) => {
+      setUI(info)
+      if (info?.notice) show('settings')
+    })
+  }, [])
   const [pinned, pin] = useState(false)
   const [choosing, choose] = useState(false)
   const [compact, setCompact] = useState(false)
@@ -755,7 +763,10 @@ function App() {
         {modal && (
           <Dialog title={t(modals[modal])} close={() => show(undefined)}>
             {modal === 'settings' ? (
-              <Preferences {...preferences} />
+              <>
+                <Preferences {...preferences} />
+                {ui && <Updates info={ui} idle={page === 'home' && !busy && !session.current} />}
+              </>
             ) : modal === 'help' ? (
               <>
                 <p>{t('Usa la chincheta para fijar el mando sobre las demás ventanas.')}</p>

@@ -24,6 +24,12 @@ interface Window {
     onAppearance: (callback: (language: 'en' | 'es', theme: string) => void) => () => void
   }
   desktop?: {
+    uiReady: () => Promise<{ version: string; notice?: 'installed' | 'failed'; enabled: boolean }>
+    checkUpdate: () => Promise<{
+      state: 'ready' | 'current' | 'native' | 'disabled'
+      version?: string
+    }>
+    applyUpdate: () => Promise<boolean>
     platform: string
     locale: string
     appearance: (locale: string, theme: string) => Promise<void>

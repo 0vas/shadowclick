@@ -17,6 +17,16 @@ export function translator(language: Language) {
 }
 
 const english: Record<string, string> = {
+  'Vuelve al inicio para actualizar.': 'Return home to update.',
+  'No se pudo actualizar. Inténtalo de nuevo.': 'Update failed. Try again.',
+  'Ya tienes la última versión.': 'You’re up to date.',
+  'Esta versión requiere un instalador nuevo.': 'This version needs a new installer.',
+  'Se actualizará la interfaz sin cerrar la app.': 'The interface will refresh without closing the app.',
+  'Actualización instalada.': 'Update installed.',
+  'No se pudo aplicar la actualización.': 'Could not apply the update.',
+  'Comprobando…': 'Checking…',
+  'Actualizar a ': 'Update to ',
+  'Buscar actualizaciones': 'Check for updates',
   REMOTO: 'REMOTE',
   Preferencias: 'Settings',
   Idioma: 'Language',
@@ -177,7 +187,6 @@ const english: Record<string, string> = {
   Accesibilidad: 'Accessibility',
   'Error al comprobar': 'Check failed',
   'Requiere una sesión X11': 'Requires an X11 session',
-  'Comprobando…': 'Checking…',
   'Sin solicitud adicional': 'No additional prompt',
   Permitido: 'Allowed',
   'Sin acceso': 'No access',

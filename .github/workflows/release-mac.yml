@@ -64,6 +64,9 @@ jobs:
         with:
           go-version-file: relay/go.mod
           cache: false
+      - run: node scripts/ui-release.cjs verify-key
+        env:
+          UI_PUBLIC_KEY: ${{ vars.UI_PUBLIC_KEY }}
       - name: Compile universal app
         id: bundle
         run: |
@@ -74,6 +77,10 @@ jobs:
           sha=$(shasum -a 256 "$zip" | cut -d' ' -f1)
           bash scripts/notarize-mac.sh "$zip" "$sha" "$VERSION" --check-input
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - name: Sign the renderer update
+        env:
+          UI_PRIVATE_KEY: ${{ secrets.UI_PRIVATE_KEY }}
+        run: node scripts/ui-release.cjs sign
       - name: Sign and notarize app and DMG
         env:
           INPUT_SHA: ${{ steps.bundle.outputs.sha }}
@@ -83,6 +90,11 @@ jobs:
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: bash scripts/notarize-mac.sh "release/ShadowClick-$VERSION-universal.zip" "$INPUT_SHA" "$VERSION" release
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ShadowClick-ui
+          path: release/ShadowClick-ui.json
+          if-no-files-found: error
       - name: Test installation and Launch Services
         id: verify
         run: |
@@ -118,6 +130,10 @@ jobs:
           name: ShadowClick-ubuntu-latest
           path: ubuntu
           digest-mismatch: error
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: ShadowClick-ui
+          digest-mismatch: error
       - name: Publish all three verified installers and their checksums
         env:
           GH_TOKEN: ${{ github.token }}
@@ -137,6 +153,6 @@ jobs:
             sha256sum "$asset" > "$asset.sha256"
             sha256sum -c "$asset.sha256"
           done
-          gh release create "$GITHUB_REF_NAME" "$dmg" "$dmg.sha256" "$win" "$win.sha256" "$linux" "$linux.sha256" \
+          gh release create "$GITHUB_REF_NAME" ShadowClick-ui.json "$dmg" "$dmg.sha256" "$win" "$win.sha256" "$linux" "$linux.sha256" \
             --repo "$GITHUB_REPOSITORY" --verify-tag --title "ShadowClick $VERSION" \
-            --notes "Language, theme and connection now share a keyboard-accessible picker with icons and a violet checkmark. Open Settings to change language or theme. Create room lets you choose the network. Use Internet · Automatic across networks and share any optional password separately. Protected rooms require ShadowClick 0.8.7 or newer. Choose the universal signed and notarized DMG for macOS, the unsigned x64 installer for Windows or the x86_64 AppImage for Linux. Each download includes a separate SHA-256 checksum. [Installation](https://0vas.github.io/shadowclick/docs/#install) · [Quickstart](https://0vas.github.io/shadowclick/docs/#quickstart) · [Guía en español](https://0vas.github.io/shadowclick/docs/es/#quickstart)"
+            --notes "Install ShadowClick 1.0 once to enable signed interface updates from Settings → Check for updates. Updates apply in the same window after you leave your room. Native changes still require an installer. Choose the signed and notarized universal DMG for macOS, the unsigned Windows x64 installer or the Linux x86_64 AppImage. ShadowClick-ui.json is downloaded by the app. [Installation](https://0vas.github.io/shadowclick/docs/#install) · [Guía en español](https://0vas.github.io/shadowclick/docs/es/#quickstart)"

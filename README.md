@@ -36,6 +36,10 @@
   <a href="https://0vas.github.io/shadowclick/docs/#help">Troubleshooting</a>
 </p>
 
+### Update in the app
+
+If your build includes the updater, end your room and open **Settings → Check for updates** from the home screen. Select **Update to…** to apply the signed interface in the same window. Native changes and the first installation of the updater require a full installer.
+
 ## Your first room
 
 <p align="center">

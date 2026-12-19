@@ -1845,3 +1845,18 @@ header .pin[aria-pressed='true'] {
 :root[data-theme='dark'] .compact header .tools button {
   color: var(--ink);
 }
+.updates {
+  display: grid;
+  gap: 7px;
+  color: var(--sub);
+  font-size: 12px;
+  line-height: 1.35;
+  margin: -16px 0 12px;
+  border-top: 1px solid var(--edge);
+  padding-top: 10px;
+}
+.updates button {
+  min-height: 32px;
+  color: var(--ink);
+  font-size: 12px;
+}

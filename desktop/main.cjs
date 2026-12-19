@@ -28,7 +28,8 @@ let network
 
 if (!app.isPackaged && process.env.SHADOWCLICK_TEST)
   app.setPath('userData', path.join(app.getPath('temp'), 'sc-' + randomUUID()))
-const file = (name) => path.join(__dirname, '../dist', name)
+let file = (name) => path.join(__dirname, '../dist', name)
+let joining = false
 const hardened = {
   contextIsolation: true,
   sandbox: true,
@@ -82,6 +83,7 @@ function restrict(s) {
 
 function stop(notify = false) {
   gate.stop()
+  joining = false
   room = null
   if (compact) resizeRemote(false)
   network?.stop()
@@ -362,7 +364,10 @@ app.whenReady().then(() => {
     app.quit()
   })
   for (const action of ['lock-screen', 'suspend']) powerMonitor.on(action, () => stop(true))
+  const ui = require('./live-ui.cjs').liveUI(app, main, () => !room && !joining && !pendingInvite)
+  file = ui.file
   const handlers = {
+    ...ui.handlers,
     takeInvite: () => {
       const value = pendingInvite
       pendingInvite = undefined
@@ -417,8 +422,14 @@ app.whenReady().then(() => {
       }
     },
     sendPacket: (id, data) => network.send(id, data),
-    dial: (invite) => network.dial(invite),
-    joinRoom: (invitation) => network.join(invitation),
+    dial: (invite) => {
+      joining = true
+      return network.dial(invite)
+    },
+    joinRoom: (invitation) => {
+      joining = true
+      return network.join(invitation)
+    },
     copy: (invitation) => {
       if (!parseConnection(invitation)) throw Error('Invitación no válida')
       return clipboard.writeText(invitation)
@@ -454,7 +465,7 @@ app.whenReady().then(() => {
       return handler(...args)
     })
   }
-  main.loadFile(file('index.html'))
+  ui.start()
 })
 app.on('will-quit', () => {
   network?.stop()

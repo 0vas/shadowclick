@@ -27,6 +27,10 @@ jobs:
           cache-dependency-path: relay/go.sum
       - run: npm ci
       - run: npm test
+      - run: node scripts/ui-release.cjs verify-key
+        if: github.ref_type == 'tag'
+        env:
+          UI_PUBLIC_KEY: ${{ vars.UI_PUBLIC_KEY }}
       - run: npm run package
       - name: Windows · install NSIS and test two copies
         if: runner.os == 'Windows'

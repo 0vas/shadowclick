@@ -37,6 +37,11 @@ async function smoke(executablePath) {
       assert(count > 0, 'No display available for sharing')
     }
     await press(host, 'Preferencias')
+    if (!process.env.TEST_DEV) {
+      const version = require('../package.json').version
+      await expect(host.getByText('ShadowClick ' + version, { exact: true })).toBeVisible()
+      await expect(host.getByRole('button', { name: 'Buscar actualizaciones' })).toBeVisible()
+    }
     for (const name of ['Idioma', 'Tema', 'Conexión']) {
       if (name === 'Conexión') {
         await press(host, 'Listo')

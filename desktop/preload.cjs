@@ -1,6 +1,9 @@
 const { contextBridge, ipcRenderer } = require('electron')
 
 contextBridge.exposeInMainWorld('desktop', {
+  uiReady: () => ipcRenderer.invoke('uiReady'),
+  checkUpdate: () => ipcRenderer.invoke('checkUpdate'),
+  applyUpdate: () => ipcRenderer.invoke('applyUpdate'),
   platform: process.platform,
   locale: process.argv.find((a) => a.startsWith('--sc-locale='))?.split('=')[1],
   appearance: (language, theme) => ipcRenderer.invoke('appearance', language, theme),
