@@ -43,8 +43,10 @@ const english: Record<string, string> = {
   'Autoriza Grabación de pantalla y Accesibilidad en Permisos.':
     'Allow Screen Recording and Accessibility in Permissions.',
   Contraseña: 'Password',
-  'Opcional · 8 caracteres o más': 'Optional · 8 or more characters',
-  'Usa al menos 8 caracteres.': 'Use at least 8 characters.',
+  'Agregar contraseña': 'Add password',
+  'Tú decides a quién admitir.': 'You decide who can join.',
+  'Mínimo 4 caracteres': 'At least 4 characters',
+  'Usa al menos 4 caracteres.': 'Use at least 4 characters.',
   'Contraseña de la sala': 'Room password',
   'Sala protegida': 'Protected room',
   'Verificar contraseña': 'Verify password',

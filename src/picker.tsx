@@ -14,6 +14,8 @@ import {
 import { Choice } from './choice'
 
 const desktop = window.desktop!
+const characters = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+
 export function Permissions({ done }: { done: () => void }) {
   const t = useTranslation()
   const [state, set] = useState<Access>()
@@ -154,7 +156,7 @@ export function RoomSetup({
   create: (host: string, password: string) => void
 }) {
   const t = useTranslation()
-  const [password, edit] = useState('')
+  const [password, edit] = useState<string | null>(null)
   const [ip, address] = useState('internet')
   const [lan, networks] = useState<string[]>([])
 
@@ -180,7 +182,8 @@ export function RoomSetup({
       networks(s.addresses)
     })
   }, [])
-  const tooShort = !!password && password.trim().length < 8
+  const protectedRoom = password !== null
+  const tooShort = protectedRoom && Array.from(characters.segment(password.trim())).length < 4
 
   return (
     <div className="roomSetup">
@@ -219,33 +222,52 @@ export function RoomSetup({
             : t('Cloudflare y, si falla, localhost.run · Cifrado')
           : t('Solo en tu red. Sin túnel externo.')}
       </p>
-      <label className="passwordRow">
-        {t('Contraseña')}
+      <button
+        type="button"
+        className="passwordSwitch"
+        role="switch"
+        aria-checked={protectedRoom}
+        disabled={busy}
+        onClick={() => {
+          edit(protectedRoom ? null : '')
+          clear()
+        }}
+      >
+        {t('Agregar contraseña')}
+        <span aria-hidden="true" />
+      </button>
+      {protectedRoom && (
         <input
+          className="roomPassword"
+          aria-label={t('Contraseña')}
           type="password"
           autoComplete="new-password"
+          required
+          aria-invalid={!!password && tooShort}
+          aria-describedby="password-note"
           maxLength={128}
           disabled={busy}
           value={password}
-          placeholder={t('Opcional · 8 caracteres o más')}
+          placeholder={t('Mínimo 4 caracteres')}
           onChange={(e) => {
             edit(e.target.value)
             clear()
           }}
         />
-      </label>
-
-      <div className="setupNote">
-        {error || tooShort ? (
-          <p role="alert">{t(error || 'Usa al menos 8 caracteres.')}</p>
+      )}
+      <div className="setupNote" id="password-note">
+        {error || (password && tooShort) ? (
+          <p role="alert">{t(error || 'Usa al menos 4 caracteres.')}</p>
         ) : (
-          <p>{t('Comparte la contraseña por separado.')}</p>
+          <p>
+            {t(protectedRoom ? 'Comparte la contraseña por separado.' : 'Tú decides a quién admitir.')}
+          </p>
         )}
       </div>
       <button
         className="primary wide"
         disabled={busy || !ip || tooShort}
-        onClick={() => create(ip, password)}
+        onClick={() => create(ip, password ?? '')}
       >
         {busy ? t('Conectando…') : t('Crear sala')}
         <ArrowRight />

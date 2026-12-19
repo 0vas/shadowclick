@@ -1313,24 +1313,6 @@ header .pin[aria-pressed='true'] {
   font-size: 10px;
   line-height: 1.2;
 }
-.passwordRow {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  font-size: 12px;
-  font-weight: 600;
-}
-.pickerBody .passwordRow input[type='password'] {
-  flex: 1;
-  min-width: 0;
-  max-width: 202px;
-  margin: 1px 0 1px auto;
-  border-radius: 6px;
-  min-height: 28px;
-  padding: 4px 8px;
-  font-size: 11px;
-  font-weight: 400;
-}
 .state .fields {
   width: 100%;
   margin: 0;
@@ -1547,8 +1529,7 @@ header .pin[aria-pressed='true'] {
   color: var(--sub);
   line-height: 1.38;
 }
-.roomSetup .network,
-.roomSetup .passwordRow {
+.roomSetup .network {
   display: grid;
   grid-template-columns: 1fr;
   gap: 5px;
@@ -1557,7 +1538,43 @@ header .pin[aria-pressed='true'] {
   margin-top: 13px;
   padding: 0;
 }
-.roomSetup .passwordRow input {
+.passwordSwitch {
+  margin: 10px 0 0;
+  min-height: 32px;
+  justify-content: space-between;
+  font-weight: 740;
+}
+.passwordSwitch span {
+  width: 38px;
+  padding: 2px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ink) 45%, var(--base));
+}
+.passwordSwitch span::after {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 3px #20153445;
+}
+.passwordSwitch[aria-checked='true'] span {
+  background: var(--accent);
+}
+.passwordSwitch[aria-checked='true'] span::after {
+  transform: translateX(16px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .passwordSwitch span {
+    transition: background-color 160ms;
+  }
+  .passwordSwitch span::after {
+    transition: transform 160ms ease-out;
+  }
+}
+.roomSetup .roomPassword {
+  margin: 5px 0 0;
   width: 100%;
   max-width: none;
   min-height: 37px;

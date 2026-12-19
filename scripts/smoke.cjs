@@ -55,7 +55,9 @@ async function smoke(executablePath) {
       await expect(picker).toBeFocused()
     }
     if (!process.env.TEST_TUNNEL) await host.getByLabel('Conexión').selectOption({ index: 1 })
-    const secret = require('node:crypto').randomUUID()
+    // Exercise the minimum length in local installer checks only.
+    const secret = process.env.TEST_TUNNEL ? require('node:crypto').randomUUID() : 't!4z'
+    await host.getByRole('switch', { name: 'Agregar contraseña' }).click()
     await host.getByLabel('Contraseña').fill(secret)
     await press(host, 'Crear sala')
     const start = Date.now()

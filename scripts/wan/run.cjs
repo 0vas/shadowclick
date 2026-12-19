@@ -59,6 +59,7 @@ async function host(p) {
   await expect(p.getByLabel('Conexión')).toHaveValue('internet')
   await expect(p.locator('.source')).toHaveCount(0)
   const password = randomUUID()
+  await p.getByRole('switch', { name: 'Agregar contraseña' }).click()
   await p.getByLabel('Contraseña').fill(password)
   progress('Opening an Internet room')
   for (let i = 0; i < 2; i++) {
