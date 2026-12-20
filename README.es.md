@@ -24,19 +24,21 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.1/ShadowClick-1.0.1-universal.dmg"><img src="docs/assets/macos.svg" alt="Descargar para macOS · DMG · Apple Silicon + Intel" width="226"></a>
-  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.1/ShadowClick-1.0.1-windows-x64.exe"><img src="docs/assets/windows.svg" alt="Descargar para Windows · EXE · x64" width="226"></a>
-  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.1/ShadowClick-1.0.1-linux-x86_64.AppImage"><img src="docs/assets/linux.svg" alt="Descargar para Linux · AppImage · x86_64" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.2/ShadowClick-1.0.2-universal.dmg"><img src="docs/assets/macos.svg" alt="Descargar para macOS · DMG · Apple Silicon + Intel" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.2/ShadowClick-1.0.2-windows-x64.exe"><img src="docs/assets/windows.svg" alt="Descargar para Windows · EXE · x64" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.2/ShadowClick-1.0.2-linux-x86_64.AppImage"><img src="docs/assets/linux.svg" alt="Descargar para Linux · AppImage · x86_64" width="226"></a>
 </p>
 
 <p align="center">
   DMG firmado y notarizado para macOS. Windows y Linux se distribuyen sin firma.<br>
   <a href="https://0vas.github.io/shadowclick/docs/es/#install">Guía de instalación</a> &nbsp; · &nbsp;
-  <a href="https://github.com/0vas/shadowclick/releases/tag/v1.0.1">v1.0.1 · SHA-256</a> &nbsp; · &nbsp;
+  <a href="https://github.com/0vas/shadowclick/releases/tag/v1.0.2">v1.0.2 · SHA-256</a> &nbsp; · &nbsp;
   <a href="https://0vas.github.io/shadowclick/docs/es/#help">Solución de problemas</a>
 </p>
 
-### Actualizar desde la app
+### Actualizar ShadowClick
+
+Si usas la versión 1.0.0 o 1.0.1, cierra ShadowClick e instala la 1.0.2 completa para habilitar el nuevo botón Sitio web.
 
 Si tu versión incluye el actualizador, vuelve al inicio y abre **Preferencias → Buscar actualizaciones**. Cuando aparezca **Actualizar a…**, púlsalo para aplicar la interfaz firmada en la misma ventana. Termina la sala antes de actualizar. Los cambios en componentes nativos y la primera instalación del actualizador requieren un instalador.
 
@@ -67,12 +69,14 @@ Pulsa las flechas junto a la chincheta. Arrastra el mando por los puntos de la i
 <summary><b>Idioma, tema y controles del anfitrión</b></summary>
 
 <p align="center">
-  <img src="docs/assets/settings-es.png" width="29%" alt="Selector de tema">
+  <img src="docs/assets/settings-es.png" width="29%" alt="Idioma, tema y efecto de clic">
   <img src="docs/assets/target-es.png" width="29%" alt="Elegir ventana">
   <img src="docs/assets/host-es.png" width="29%" alt="Mando del anfitrión">
 </p>
 
 - Abre el engranaje del mando expandido. **Idioma** y **Tema** siguen al sistema por defecto. Puedes elegir español o inglés y modo claro u oscuro. Las preferencias se guardan en el equipo.
+- El efecto de clic alterna entre shurikens y kunáis. En **Efecto de clic** puedes elegir una sola arma o **Solo pulso**. Los efectos funcionan también con la barra espaciadora y el mando compacto.
+- En la pantalla de inicio, haz clic cinco veces en el ninja para ver su ataque en cámara lenta.
 - Pulsa **Pausar** antes de cambiar de tarea. Abre la lista de ponentes para revocar accesos. Para terminar la sesión pulsa <kbd>⌘ ⇧ X</kbd> en Mac o <kbd>Ctrl + Shift + X</kbd> en Windows y Linux.
 - En macOS el anfitrión necesita Grabación de pantalla y Accesibilidad. En Linux usa X11, libX11 y libXtst para presentar. En Wayland puedes unirte como invitado.
 
@@ -122,7 +126,7 @@ GitHub Actions prueba los instaladores en las tres plataformas. Dos equipos inde
 2. Abre el DMG y arrastra ShadowClick sobre Aplicaciones. Si actualizas la app, cierra la copia anterior antes de reemplazarla.
 3. Expulsa la imagen de disco y abre ShadowClick desde Aplicaciones. Confirma el diálogo de apertura de macOS. Los invitados pueden pulsar **Continuar** sin autorizar capturas ni clics locales.
 
-Comparte el enlace de descarga. Si una app de mensajería guardó el archivo y macOS informa «File created by an AppSandbox, exec/open not allowed», descarga una copia nueva directamente desde el navegador y repite la instalación. No es necesario desactivar Gatekeeper. El archivo `.dmg.sha256` de la misma versión permite comprobar la descarga con `shasum -a 256 -c ShadowClick-1.0.1-universal.dmg.sha256`.
+Comparte el enlace de descarga. Si una app de mensajería guardó el archivo y macOS informa «File created by an AppSandbox, exec/open not allowed», descarga una copia nueva directamente desde el navegador y repite la instalación. No es necesario desactivar Gatekeeper. El archivo `.dmg.sha256` de la misma versión permite comprobar la descarga con `shasum -a 256 -c ShadowClick-1.0.2-universal.dmg.sha256`.
 
 ### Unirse desde otra computadora
 

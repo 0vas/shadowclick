@@ -24,19 +24,21 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.1/ShadowClick-1.0.1-universal.dmg"><img src="docs/assets/macos.svg" alt="Download for macOS · DMG · Apple Silicon + Intel" width="226"></a>
-  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.1/ShadowClick-1.0.1-windows-x64.exe"><img src="docs/assets/windows.svg" alt="Download for Windows · EXE · x64" width="226"></a>
-  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.1/ShadowClick-1.0.1-linux-x86_64.AppImage"><img src="docs/assets/linux.svg" alt="Download for Linux · AppImage · x86_64" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.2/ShadowClick-1.0.2-universal.dmg"><img src="docs/assets/macos.svg" alt="Download for macOS · DMG · Apple Silicon + Intel" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.2/ShadowClick-1.0.2-windows-x64.exe"><img src="docs/assets/windows.svg" alt="Download for Windows · EXE · x64" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.2/ShadowClick-1.0.2-linux-x86_64.AppImage"><img src="docs/assets/linux.svg" alt="Download for Linux · AppImage · x86_64" width="226"></a>
 </p>
 
 <p align="center">
   The macOS DMG is signed and notarized. Windows and Linux packages are unsigned.<br>
   <a href="https://0vas.github.io/shadowclick/docs/#install">Installation guide</a> &nbsp; · &nbsp;
-  <a href="https://github.com/0vas/shadowclick/releases/tag/v1.0.1">v1.0.1 · SHA-256</a> &nbsp; · &nbsp;
+  <a href="https://github.com/0vas/shadowclick/releases/tag/v1.0.2">v1.0.2 · SHA-256</a> &nbsp; · &nbsp;
   <a href="https://0vas.github.io/shadowclick/docs/#help">Troubleshooting</a>
 </p>
 
-### Update in the app
+### Updating ShadowClick
+
+Upgrading from 1.0.0 or 1.0.1? Quit ShadowClick and install the full 1.0.2 release to enable the new Website button.
 
 If your build includes the updater, end your room and open **Settings → Check for updates** from the home screen. Select **Update to…** to apply the signed interface in the same window. Native changes and the first installation of the updater require a full installer.
 
@@ -67,12 +69,14 @@ Use the arrows next to the pin to shrink the remote to a single line. Drag the d
 <summary><b>Language, theme and host controls</b></summary>
 
 <p align="center">
-  <img src="docs/assets/settings-en.png" width="29%" alt="Theme picker">
+  <img src="docs/assets/settings-en.png" width="29%" alt="Language, theme and click effect">
   <img src="docs/assets/target-en.png" width="29%" alt="Window picker">
   <img src="docs/assets/host-en.png" width="29%" alt="Host remote">
 </p>
 
 - Open the gear in the expanded remote. **Language** and **Theme** follow the system by default. Choose English or Spanish and light or dark at any time. Preferences stay on the device.
+- The remote alternates between shurikens and kunai. Under **Click effect**, pick one weapon or choose **Pulse only**. Effects also work with the space bar and the compact remote.
+- On the home screen, click the ninja five times to see its slow-motion attack.
 - Use **Pause** before switching tasks. Open the speaker count to revoke access. To stop the session, press <kbd>⌘ ⇧ X</kbd> on Mac or <kbd>Ctrl + Shift + X</kbd> on Windows and Linux.
 - On macOS the host needs Screen Recording and Accessibility. Use X11, libX11 and libXtst to host on Linux. Wayland users can join as guests.
 
