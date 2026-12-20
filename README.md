@@ -24,23 +24,23 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.2/ShadowClick-1.0.2-universal.dmg"><img src="docs/assets/macos.svg" alt="Download for macOS · DMG · Apple Silicon + Intel" width="226"></a>
-  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.2/ShadowClick-1.0.2-windows-x64.exe"><img src="docs/assets/windows.svg" alt="Download for Windows · EXE · x64" width="226"></a>
-  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.2/ShadowClick-1.0.2-linux-x86_64.AppImage"><img src="docs/assets/linux.svg" alt="Download for Linux · AppImage · x86_64" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.3/ShadowClick-1.0.3-universal.dmg"><img src="docs/assets/macos.svg" alt="Download for macOS · DMG · Apple Silicon + Intel" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.3/ShadowClick-1.0.3-windows-x64.exe"><img src="docs/assets/windows.svg" alt="Download for Windows · EXE · x64" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.3/ShadowClick-1.0.3-linux-x86_64.AppImage"><img src="docs/assets/linux.svg" alt="Download for Linux · AppImage · x86_64" width="226"></a>
 </p>
 
 <p align="center">
   The macOS DMG is signed and notarized. Windows and Linux packages are unsigned.<br>
   <a href="https://0vas.github.io/shadowclick/docs/#install">Installation guide</a> &nbsp; · &nbsp;
-  <a href="https://github.com/0vas/shadowclick/releases/tag/v1.0.2">v1.0.2 · SHA-256</a> &nbsp; · &nbsp;
+  <a href="https://github.com/0vas/shadowclick/releases/tag/v1.0.3">v1.0.3 · SHA-256</a> &nbsp; · &nbsp;
   <a href="https://0vas.github.io/shadowclick/docs/#help">Troubleshooting</a>
 </p>
 
 ### Updating ShadowClick
 
-Upgrading from 1.0.0 or 1.0.1? Quit ShadowClick and install the full 1.0.2 release to enable the new Website button.
+Using 1.0.2 or earlier? Quit ShadowClick and install 1.0.3 once to enable full desktop updates.
 
-If your build includes the updater, end your room and open **Settings → Check for updates** from the home screen. Select **Update to…** to apply the signed interface in the same window. Native changes and the first installation of the updater require a full installer.
+For future releases, leave your room and open **Settings → Check for updates** on the home screen. Select **Update & restart**. ShadowClick downloads and verifies the package for your system, closes and reopens. You can cancel during the download.
 
 ## Your first room
 

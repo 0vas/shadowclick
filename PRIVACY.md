@@ -9,8 +9,8 @@ This document covers the ShadowClick desktop app and the public guide. It descri
 | Room invitations | The URL fragment contains sensitive connection material. Browsers keep fragments out of HTTP requests, but anyone with the complete link can read it. A local invitation can include a private network address. The optional password travels separately. |
 | Internet rooms | The host starts a temporary tunnel through Cloudflare or localhost.run. The apps use an encrypted channel inside the tunnel. Providers can observe connection metadata such as IP addresses, timing and traffic volume. |
 | Local rooms | The selected address routes the session through the host’s local server. Paste the link into the desktop app to avoid opening the public invitation page. |
-| Update checks | Selecting Check for updates contacts GitHub Releases and downloads a signed interface package when available. GitHub receives normal connection metadata. No invitation, room data or user files are sent. |
-| Preferences | The app stores language and theme on the device. The guide stores its theme separately in the browser. Choose System to follow device settings. |
+| Update checks | Selecting Check for updates contacts GitHub Releases and downloads signed release metadata and interface files when available. Update & restart downloads the platform package from GitHub and checks its digest against the signed metadata. GitHub receives normal connection metadata. No invitation, room data or user files are sent. |
+| Preferences | The app stores language, theme and click effect on the device. The guide stores its theme separately in the browser. Choose System to follow device settings. |
 | Sharing and browsing | Opening the guide or invitation page contacts GitHub Pages. Using WhatsApp hands the invitation to WhatsApp or copies it to the clipboard for pasting into WhatsApp Web. Chat history and clipboard managers can retain it. |
 
 Closing a room stops the session. It cannot erase copies of invitations in messages, browser history, screenshots or clipboard history. Only share the presentation window in a meeting and close the room if its link becomes public.
