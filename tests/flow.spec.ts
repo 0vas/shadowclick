@@ -138,6 +138,9 @@ test('sala con varios mandos independientes, pausa y cierre', async ({}, info) =
     await press(host, 'Iniciar presentación')
     const deck = await nextDeck
     const win = await apps[0].browserWindow(deck)
+    // Keep desktop mouse input out of the practice deck. ShadowClick sends its
+    // clicks directly to webContents and still requires a visible, focused deck.
+    await win.evaluate((w) => w.setIgnoreMouseEvents(true))
     const focusDeck = () => activateDeck(apps[0], deck)
     await focusDeck()
     const ready = () => Promise.all(guests.map((g) => expect(g.locator('.clicker')).toBeEnabled()))

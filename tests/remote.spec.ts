@@ -47,6 +47,26 @@ test('La sala sobrevive al cambio de ventana y los dos mandos se compactan', asy
     await expect(g.locator('.clicker')).toBeEnabled()
     await expect(g.getByText(/O pulsa/)).toHaveCount(0)
     await expect(g.locator('kbd')).toHaveText('Espacio')
+    await g.emulateMedia({ reducedMotion: 'no-preference' })
+    const volley = g.locator('.volley')
+    const checkVolley = async (kind: string) => {
+      await expect(volley).toHaveAttribute('data-kind', kind, { timeout: 400 })
+      await expect(volley.locator('.wing')).toHaveCount(2)
+      if (kind === 'shuriken') {
+        await expect(volley.locator('.dart')).toHaveCount(2, { timeout: 250 })
+        const midline = await g.locator('.clicker').evaluate((el) => {
+          const r = el.getBoundingClientRect()
+          return r.top + r.height / 2
+        })
+        for (const dart of await volley.locator('.dart').all()) {
+          const box = await dart.boundingBox()
+          expect(Math.abs(box!.y + box!.height / 2 - midline)).toBeLessThan(1)
+        }
+      }
+      await expect(volley).toHaveCSS('pointer-events', 'none')
+      await expect(h.locator('.volley')).toHaveCount(0)
+      await expect(volley).toHaveCount(0, { timeout: 1500 })
+    }
     await shot(g, 'mando')
     await shot(h, 'host')
     await press(g, 'Fijar encima')
@@ -61,6 +81,7 @@ test('La sala sobrevive al cambio de ventana y los dos mandos se compactan', asy
     await focusDeck(host, deck)
     await g.locator('.clicker').evaluate((el: HTMLButtonElement) => el.click())
     await expect(g.locator('.pulse')).toHaveCount(1)
+    await checkVolley('shuriken')
     await expect(deck.locator('.pageNumber')).toHaveText('2 / 4')
     await expect(g.locator('.signal')).toContainText('1')
     await press(g, 'Expandir mando')
@@ -89,8 +110,29 @@ test('La sala sobrevive al cambio de ventana y los dos mandos se compactan', asy
     await expect(g.locator('.clicker')).toBeEnabled()
     await focusDeck(host, deck)
     await g.keyboard.press('Space')
+    await checkVolley('kunai')
     await expect(deck.locator('.pageNumber')).toHaveText('3 / 4')
     await expect(h.locator('.signal')).toContainText('2 clics')
+    await expect(g.locator('.clicker')).toBeEnabled()
+    await g.emulateMedia({ reducedMotion: 'reduce' })
+    await focusDeck(host, deck)
+    await g.locator('.clicker').evaluate((el: HTMLButtonElement) => el.click())
+    await expect(g.locator('.volley')).toHaveCount(0)
+    await expect(deck.locator('.pageNumber')).toHaveText('4 / 4')
+    await expect(g.locator('.signal')).toContainText('3 clics')
+    await g.emulateMedia({ reducedMotion: 'no-preference' })
+    for (const [i, effect] of ['shuriken', 'kunai', 'pulse'].entries()) {
+      await press(g, 'Preferencias')
+      await g.getByLabel('Efecto de clic').selectOption(effect)
+      await press(g, 'Listo')
+      await expect(g.locator('.clicker')).toBeEnabled()
+      await focusDeck(host, deck)
+      await g.locator('.clicker').evaluate((el: HTMLButtonElement) => el.click())
+      if (effect === 'pulse') await expect(volley).toHaveCount(0)
+      else await checkVolley(effect)
+      await expect(deck.locator('.pageNumber')).toHaveText(i + 1 + ' / 4')
+      await expect(g.locator('.signal')).toContainText(i + 4 + ' clics')
+    }
     await press(g, 'Modo compacto')
     await press(h, 'Cerrar sala')
     await expect(g.getByText('Sesión finalizada')).toBeVisible()

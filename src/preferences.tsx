@@ -1,7 +1,8 @@
 import { useState, useEffect, useLayoutEffect } from 'react'
-import { Languages, Sun, Moon, Monitor } from 'lucide-react'
+import { Languages, Sun, Moon, Monitor, Repeat2, Sparkle, Sword, CircleDot } from 'lucide-react'
 import { translator, type Language, useTranslation } from './i18n'
 import { Choice } from './choice'
+import type { ClickEffect } from './dial'
 
 const languages = ['system', 'en', 'es'] as const
 const themes = ['system', 'light', 'dark'] as const
@@ -27,6 +28,12 @@ function usePreference<T extends string>(key: string, options: readonly T[]) {
 export function usePreferences() {
   const [language, setLanguage] = usePreference('shadowclick.language', languages)
   const [theme, setTheme] = usePreference('shadowclick.theme', themes)
+  const [effect, setEffect] = usePreference<ClickEffect>('shadowclick.effect', [
+    'alternate',
+    'shuriken',
+    'kunai',
+    'pulse',
+  ])
   const [media] = useState(() => matchMedia('(prefers-color-scheme: dark)'))
   const [dark, setDark] = useState(media.matches)
   useEffect(() => {
@@ -43,7 +50,16 @@ export function usePreferences() {
     document.documentElement.dataset.theme = appearance
     void window.desktop?.appearance?.(locale, appearance)
   }, [locale, appearance])
-  return { language, setLanguage, theme, setTheme, locale, t: translator(locale) }
+  return {
+    language,
+    setLanguage,
+    theme,
+    setTheme,
+    effect,
+    setEffect,
+    locale,
+    t: translator(locale),
+  }
 }
 
 export function Preferences({
@@ -51,6 +67,8 @@ export function Preferences({
   setLanguage,
   theme,
   setTheme,
+  effect,
+  setEffect,
 }: ReturnType<typeof usePreferences>) {
   const t = useTranslation()
   const names = {
@@ -79,6 +97,17 @@ export function Preferences({
         options={themes.map((value) => ({ value, text: names[value], icon: icons[value] }))}
         value={theme}
         onChange={setTheme}
+      />
+      <Choice<ClickEffect>
+        label={t('Efecto de clic')}
+        options={[
+          { value: 'alternate', text: t('Alternar armas'), icon: Repeat2 },
+          { value: 'shuriken', text: 'Shurikens', icon: Sparkle },
+          { value: 'kunai', text: t('Kunáis'), icon: Sword },
+          { value: 'pulse', text: t('Solo pulso'), icon: CircleDot },
+        ]}
+        value={effect}
+        onChange={setEffect}
       />
     </div>
   )

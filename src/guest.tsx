@@ -1,6 +1,6 @@
 import { useTranslation } from './i18n'
 import { ShieldCheck, Radio, ArrowRight } from 'lucide-react'
-import { Dial } from './dial'
+import { Dial, type ClickEffect } from './dial'
 import { Crest } from './poster'
 import type { Status } from './session'
 
@@ -71,10 +71,12 @@ export function JoinForm({ name, setName, code, codeSet, fail, join }: FormProps
 export function GuestControl({
   status,
   click,
+  effect,
   unlock,
 }: {
   status: Status
   click: () => void
+  effect: ClickEffect
   unlock?: (value: string) => void
 }) {
   const { phase, count, message } = status
@@ -149,6 +151,7 @@ export function GuestControl({
             mode={paused ? 'paused' : 'send'}
             disabled={!canClick}
             action={click}
+            effect={effect}
           />
           {!message && (
             <p className="shortcut">

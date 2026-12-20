@@ -33,6 +33,7 @@ import {
   Users,
 } from 'lucide-react'
 import { Dial } from './dial'
+import { clickCount } from './choreography'
 import { Crest, Wordmark } from './poster'
 import { JoinForm, GuestControl } from './guest'
 import { Picker, Permissions, RoomSetup } from './picker'
@@ -124,6 +125,9 @@ function App() {
   const [compact, setCompact] = useState(false)
   const [managing, manage] = useState(false)
   const [preview, demo] = useState(0)
+  useEffect(() => {
+    if (page !== 'home') demo(0)
+  }, [page])
   const [siteError, setSiteError] = useState(false)
   const [name, setName] = useState('')
   const [scope, select] = useState<Scope>('app')
@@ -234,7 +238,6 @@ function App() {
     choose(false)
     setDestination('')
     select('app')
-    demo(0)
     go('home')
   }
 
@@ -415,9 +418,13 @@ function App() {
                 className="illustration"
                 aria-label={t('Probar botón')}
                 title={t('Animar al ninja')}
+                onKeyDown={(event) => {
+                  if (event.repeat && (event.key === 'Enter' || event.key === ' '))
+                    event.preventDefault()
+                }}
                 onClick={() => {
                   setSiteError(false)
-                  demo((n) => n + 1)
+                  demo((n) => Math.min(clickCount, n + 1))
                 }}
               >
                 <Wordmark pulse={preview} finish={demo} />
@@ -427,7 +434,7 @@ function App() {
               {siteError
                 ? t('No se pudo abrir el navegador.')
                 : preview
-                  ? t('Clic de prueba · ') + preview
+                  ? t('Clic de prueba · ') + preview + '/' + clickCount
                   : t('Mando para presentaciones')}
             </p>
             <div className="actions">
@@ -754,6 +761,7 @@ function App() {
                 )}
                 {!host && (
                   <GuestControl
+                    effect={preferences.effect}
                     status={status}
                     unlock={(value) => void session.current?.unlock(value)}
                     click={() => session.current?.click()}

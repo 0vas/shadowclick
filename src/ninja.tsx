@@ -1,5 +1,7 @@
-import { memo, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
-import { blade, duration, ease, joint, pose, rad, type Point } from './choreography'
+import { FlyingStar, Kunai, Steel } from './weapons'
+import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { blade, clickCount, duration, ease, hits, pose, rad, timeline } from './choreography'
+import { Arm, Glove, Leg, Scarf, Tunic } from './fighter'
 
 const ink = '#171127',
   violet = '#53328d',
@@ -100,106 +102,47 @@ function Roof() {
 }
 const Tiles = memo(Roof)
 
-function Limb({
-  a,
-  b,
-  width,
-  wrap = false,
-}: {
-  a: Point
-  b: Point
-  width: number
-  wrap?: boolean
-}) {
-  const dx = b[0] - a[0],
-    dy = b[1] - a[1]
-  return (
-    <g
-      transform={
-        translate(...a) +
-        ' rotate(' +
-        Math.atan2(dy, dx) / rad +
-        ') scale(' +
-        Math.hypot(dx, dy) / 30 +
-        ' ' +
-        width / 10 +
-        ')'
-      }
-    >
-      <path fill={ink} d="M-5-6L2-10 18-9 21-7 29-8 34-2 32 7 10 10-4 7-7 0Z" />
-      <path fill="#382259" d="M-2-5L4-8 18-7 14-4 25-5 19 0 4 5 9 0Z" />
-      <path fill="#8250c2" d="M0-5L4-8 16-7 6-6 3-3Z" />
-      {wrap && (
-        <>
-          <path d="M6-8L26-7 28 6 8 8Z" fill={violet} />
-          <path d="M7-7L22-3 12-6 22-7 27-5 14-2 26 0 9 2 19 4 10 7Z" fill="#9866e1" />
-          <path d="M10 3L24 0 15 4 27 3 26 6 11 7Z" fill="#30184e" />
-        </>
-      )}
-    </g>
-  )
-}
-function Leg({ hip, foot, side }: { hip: Point; foot: Point; side: number }) {
-  const knee = joint(hip, foot, 33, side)
-  return (
-    <g>
-      <Limb a={hip} b={knee} width={13} />
-      <Limb a={knee} b={foot} width={8} wrap />
-      <path transform={translate(...foot)} fill={ink} d="M-5-7L5-6 7 3H-15Q-19-2-5-7Z" />
-    </g>
-  )
-}
-function Arm({ shoulder, hand }: { shoulder: Point; hand: Point }) {
-  // Foreshorten the upper arm as the wrist passes in front of the shoulder.
-  const reach = Math.hypot(hand[0] - shoulder[0], hand[1] - shoulder[1])
-  const elbow = joint(shoulder, hand, 25 * (0.27 + 0.73 * ease(reach, 4, 25)), -1)
-  return (
-    <g>
-      <Limb a={shoulder} b={elbow} width={10} />
-      <Limb a={elbow} b={hand} width={7} wrap />
-      <g transform={translate(...hand)}>
-        <path d="M-7-3L-2-7 5-5 7 2 3 6-5 5-8 1Z" fill={ink} />
-        <path d="M-6-2L-2-5 3-4-3-2 1 0-5 0Z" fill="#8052bc" />
-      </g>
-    </g>
-  )
-}
+// Kunai leave each hand just before the wrist crosses the chest. Keep
+// the point on that axis and project the grip behind it throughout flight.
+const casts = [
+  { time: 1.72, end: 2.61, hand: pose(1.72).left, star: { x: 133, y: 42, roll: -4 }, size: 0.61 },
+  { time: 2, end: 2.68, hand: pose(2).right, star: { x: 155, y: 151, roll: 5 }, size: 0.61 },
+  { time: 1.89, end: 2.68, hand: pose(1.89).right, size: 0.63, bearing: 52, roll: -38 },
+  { time: 2.2, end: 2.74, hand: pose(2.2).left, size: 0.93, bearing: -34, roll: 24 },
+  { time: 2.29, end: 2.77, hand: pose(2.29).left, star: { x: 144, y: 110, roll: -1 }, size: 0.92 },
+]
 
-const throws = [1.72, 2, 2.29].map((time, index) => ({
-  time,
-  hand: index === 1 ? pose(time).right : pose(time).left,
-  height: [-44, 1, 37][index],
-}))
-function Stars({ t }: { t: number }) {
+function Salvo({ t }: { t: number }) {
   return (
     <>
-      {throws.map(({ time, hand, height }) => {
-        const u = (t - time) / 0.66
+      <Steel />
+      {casts.map(({ time, end, hand, star, bearing, roll, size: initialSize }, i) => {
+        const u = (t - time) / (end - time)
         if (u < 0 || u > 1) return null
-        const x = hand[0] - 205 * u,
-          y = hand[1] + height * u + 14 * u * u
+        const depth = 1 / (1 - 0.945 * u)
+        const size = initialSize * depth
+        const spin = (t - 2.455 - i * 0.018) * 9.4 * (i % 2 ? -1 : 1)
+        const approach = ease(u, 0, 0.74)
+        const light = Math.sin(Math.PI * ease(u, 0.45, 0.95))
         return (
           <g
-            className="shuriken"
-            key={time}
-            transform={translate(x, y) + ' rotate(' + (-height * 0.26 - 6 * u) + ')'}
+            key={i}
+            transform={
+              star
+                ? translate(mix(hand[0], star.x, approach), mix(hand[1], star.y, approach))
+                : translate(...hand)
+            }
+            opacity={1 - ease(u, 0.86, 1)}
           >
-            <path
-              fill="#fff3da"
-              opacity=".8"
-              transform={'scale(' + ease(u, 0, 0.24) + ' 1)'}
-              d="M0-2L60 0 0 2ZM11-6L58-4 22-4ZM8 5L45 6 22 7Z"
-            />
-            <g transform={'rotate(' + -u * 820 + ') scale(' + (0.45 + 2.1 * u) + ')'}>
-              {[0, 90, 180, 270].map((angle) => (
-                <g key={angle} transform={'rotate(' + angle + ')'}>
-                  <path fill="#19112b" d="M-5 0Q-5-9 3-16L2-10 5-3 2 3Z" />
-                  <path fill={paper} d="M-4-4L2-14-1-5Z" />
-                </g>
-              ))}
-              <circle r="4" fill="#53228e" stroke={ink} strokeWidth="2" />
-              <circle r="2" fill={paper} />
-            </g>
+            {!star ? (
+              <g className="kunai" transform={`scale(${size})`}>
+                <Kunai light={light} depth={depth} bearing={bearing} roll={roll + u * 12} />
+              </g>
+            ) : (
+              <g className="shuriken" transform={`scale(${size}) rotate(${star.roll})`}>
+                <FlyingStar spin={spin} />
+              </g>
+            )}
           </g>
         )
       })}
@@ -208,27 +151,48 @@ function Stars({ t }: { t: number }) {
 }
 
 function Sword({ t }: { t: number }) {
-  const { hand, angle, draw } = blade(t)
+  const { hand, angle, projection, depth } = blade(t)
   return (
-    <g transform={translate(hand[0], hand[1]) + ' rotate(' + angle + ')'}>
-      <path d="M-17-2.8H8V2.8H-17Z" fill={ink} stroke="#c486f0" strokeWidth="1" />
-      <path d="M-15-2L-12 2-9-2-6 2-3-2 0 2 3-2" fill="none" stroke={lilac} strokeWidth="1.5" />
-      <path d="M6-8H10V8H6Z" fill="#ffbb7e" stroke={ink} strokeWidth="1.5" />
-      {draw > 0 && <path fill={ink} d="M-6-4L3-5 5-2 4 4-5 5-7 0Z" />}
-      {draw > 0 && (
-        <g transform={'translate(10) scale(' + draw + ' 1)'}>
-          <path fill={paper} stroke={ink} strokeWidth="1.2" d="M0-3Q49-2 76-8Q68 2 0 3Z" />
-          <path fill="#9675f4" d="M0-2Q46-2 72-7Q54-3 0 0Z" />
-          {t > 3.08 && t < 3.48 && (
+    <g transform={translate(...hand) + ` rotate(${angle})`}>
+      <path d="M-21-2.6H8V2.6H-21Z" fill={ink} stroke="#9874c4" strokeWidth=".65" />
+      <path d="M-21-2.5H-18V2.5H-21Z" fill="#efba82" />
+      <path
+        d="M-18-2L-15 2-12-2-9 2-6-2-3 2 0-2 3 2 6-2M-18 2L-15-2-12 2-9-2-6 2-3-2 0 2 3-2 6 2"
+        stroke="#9468d6"
+        strokeWidth=".85"
+        fill="none"
+      />
+      <ellipse
+        cx="8"
+        rx={1.5 + 5 * depth}
+        ry="8.2"
+        fill="#422536"
+        stroke="#161026"
+        strokeWidth="1.8"
+      />
+      <ellipse
+        cx="9"
+        rx={1 + 5 * depth}
+        ry="7.6"
+        fill="url(#gunmetal)"
+        stroke="#ffc27f"
+        strokeWidth="1.2"
+      />
+      <path d="M8-3H13V3H8Z" fill="#da955b" />
+      {projection > 0 && (
+        <g transform={`translate(9 0) scale(${projection} 1)`}>
+          <path d="M0-3Q41 1 77 0Q68 7 0 3Z" stroke="#140d24" strokeWidth="1.5" fill="url(#edge)" />
+          <path d="M0-2.8Q44 1 76 0Q48 4 0 .8Z" fill="url(#steel)" />
+          <path d="M0 1Q45 4 73 1Q50 6 0 2.8" fill="#fff9e5" />
+          <path d="M0-3H5V3H0Z" fill="#dda468" />
+          {t > 3.05 && t < 3.46 && (
             <path
-              fill="white"
+              d="M0-15L1-1 10 0 1 1 0 15-1 1-10 0-1-1Z"
               transform={
-                translate(70 * ease(t, 3.08, 3.48), -3) +
-                ' scale(' +
-                Math.sin((Math.PI * (t - 3.08)) / 0.4) +
-                ')'
+                translate(72 * ease(t, 3.05, 3.46), 1) +
+                ` scale(${Math.sin(((t - 3.05) * Math.PI) / 0.41)})`
               }
-              d="M0-15L2-2 12 0 2 2 0 15-2 2-12 0-2-2Z"
+              fill="white"
             />
           )}
         </g>
@@ -237,107 +201,154 @@ function Sword({ t }: { t: number }) {
   )
 }
 
-// The sweep is sampled from the sword tip, tapering with the age of the trail.
-function Slash({ t, start }: { t: number; start: number }) {
-  const elapsed = t - start
-  if (elapsed < 0.04 || elapsed > 0.45) return null
-  const tip = (u: number) => {
-    const { hand, tip } = blade(t - Math.min(0.2, elapsed) * u)
-    const width = Math.sin(Math.PI * u) * 0.23
-    return { tip, inner: tip.map((v, i) => mix(v, hand[i], width)) }
+// Trace the real tip through the last fraction of a second. The tapered
+// second edge follows points closer to the hilt, like an ink brush.
+function Strike({ t, index }: { t: number; index: number }) {
+  const age = t - hits[index]
+  if (age < -0.145 || age > 0.28) return null
+  const end = Math.min(t, hits[index] + 0.125)
+  const start = Math.max(hits[index] - 0.145, t - 0.16)
+  const samples = Array.from({ length: 21 }, (_, i) => blade(mix(start, end, i / 20)))
+  function edge(offset: number) {
+    return samples.map(({ tip, hand }, i) => {
+      const w = offset * Math.sin((Math.PI * i) / 20)
+      return [mix(tip[0], hand[0], w), mix(tip[1], hand[1], w)].join(' ')
+    })
   }
-  const edge = Array.from({ length: 20 }, (_, i) => tip(i / 19))
-  const outline = edge.map((p) => p.tip)
-  const d =
-    'M' +
-    outline.join('L') +
-    'L' +
-    edge
-      .reverse()
-      .map((p) => p.inner)
-      .join('L') +
-    'Z'
+  const sweep = (a: number, b: number) =>
+    'M' + edge(a).join('L') + 'L' + edge(b).reverse().join('L') + 'Z'
+  const flash = ease(age, -0.02, 0.02) - ease(age, 0.02, 0.132)
+  const reach = 1 + ease(age, 0, 0.17)
   return (
-    <g className="cutTrail" opacity={1 - ease(elapsed, 0.25, 0.45)}>
-      <path d={d} fill="#ff69bc" stroke="#fa70ce" strokeWidth="6" opacity=".65" />
-      <path d={d} fill="#fff3e7" />
-      <path
-        d={'M' + outline.join('L')}
-        fill="none"
-        stroke="white"
-        strokeWidth="1.2"
-        transform="translate(-2 -4)"
-      />
-    </g>
-  )
-}
-
-function Fighter({ t, children }: { t: number; children: ReactNode }) {
-  const { x, y, lean, pitch, head, left, right, frontFoot, backFoot } = pose(t)
-  const portrait = 1 - ease(t, 0.05, 0.32) + ease(t, 5.72, 6.13)
-  const breeze = Math.sin(t * 8) * 4 + Math.sin(4 * t) * 6
-  const cloth = {
-    '--portrait': portrait,
-    '--eyes': 1 - 0.94 * (ease(t, 0.09, 0.16) - ease(t, 0.16, 0.23)),
-    '--wind':
-      'scaleX(' +
-      (1 + 0.12 * Math.sin(6 * t) * (1 - portrait)) +
-      ') rotate(' +
-      (breeze + lean * 0.8) * (1 - portrait) +
-      'deg)',
-  } as CSSProperties
-  return (
-    <g style={cloth}>
-      <g opacity={ease(t, 0, 0.1) - ease(t, 6.04, duration)}>
-        <Leg hip={[x + 9, y]} foot={backFoot} side={-1} />
-        <Leg hip={[x - 9, y]} foot={frontFoot} side={1} />
-        <Arm shoulder={[x + lean * 0.6 - 13, y - 32]} hand={left} />
-        <g transform={translate(x, y)}>
-          <g transform={'skewX(' + -lean * 0.86 + ')'}>
-            <path fill={ink} d="M-18-40Q0-52 19-40L25-24 17-14 21 13 2 8-22 15-17-13-23-30Z" />
-            <path
-              fill="#412368"
-              d="M-16-34L16-31 13-12 5-7-13-10-10-17-18-26ZM-16-3L-2 2-19 11ZM10 0L16-5 18 8Z"
-            />
-            <path fill="#241440" d="M-17-31L16-20 13-9-16-23ZM-14-16L16-31 11-18-8-9Z" />
-            <path fill="#9d6dec" d="M-17-31L16-19-10-26ZM12-29L-14-12 2-19Z" />
+    <g className="cutTrail" opacity={1 - ease(age, 0.13, 0.28)}>
+      <path d={sweep(-0.04, 0.62)} fill="#aa61ff" opacity=".4" />
+      <path d={sweep(-0.045, 0.24)} fill="#ecaeff" opacity=".8" />
+      <path d={sweep(-0.045, 0.08)} fill="#fffeea" />
+      <path d={sweep(-0.14, -0.11)} fill="#ffefe2" />
+      <path d={sweep(0.28, 0.31)} fill="#fbe9ff" />
+      {flash > 0 && (
+        <g transform={`translate(144 108) rotate(${[-39, 39, 90][index]})`} opacity={flash}>
+          <path d="M-124 0Q-16-7 129 0Q-1 8-124 0" fill="#d788ff" />
+          <path d="M-141 0Q-5-3 147 0Q3 3-141 0M-47-5L0-3 85-7 15-3Z" fill="#fffee6" />
+          <g transform={`scale(${reach})`}>
+            <path fill={paper} d="M-43 0Q-3-1 0-16Q2-1 43 0Q2 1 0 16Q-2 1-43 0" />
+            {[0, 19, 57, 126, 148, 182, 197, 259, 325, 341].map((a, i) => (
+              <path
+                key={i}
+                transform={`rotate(${a}) translate(${11 + (i % 3) * 7} 0)`}
+                d="M0 0L3-1 18 0 6 .5Z"
+                fill={paper}
+              />
+            ))}
           </g>
-          <path d="M-20-10L19-13 20-4-18-1Z" fill="#7233d2" />
-          <path d="M-18-10L18-12-9-7ZM-4-5L19-8 17-4Z" fill="#d499ff" />
-          <path d="M-6-10L2-13 5-6-3-2Z" fill="#fbb174" />
-          <g transform="translate(6 -6) rotate(24)">
-            <path d="M0-4L73-3Q83-2 75 3L0 4Z" fill={ink} />
-            <path d="M1-2H72L12 0Z" fill={violet} />
-            <path d="M1-3H5V3H1ZM72-3H75V3H72Z" fill="#f6ae7c" />
-          </g>
-        </g>
-        {t < 3.17 && <Sword t={t} />}
-        <Arm shoulder={[x + lean * 0.65 + 13, y - 32]} hand={right} />
-      </g>
-      <g transform={translate(...head) + ' rotate(' + pitch + ') scale(.34) translate(-144 -149)'}>
-        {children}
-      </g>
-      {t >= 3.17 && (
-        <g opacity={1 - ease(t, 5.03, 5.38)}>
-          <Sword t={t} />
         </g>
       )}
     </g>
   )
 }
 
+type Motion = ReturnType<ReturnType<typeof timeline>>
+
+function Refusal({ motion, children }: { motion: Motion; children: ReactNode }) {
+  const { shake, reaction, progress, resting, completed } = motion
+  const intensity = Math.min(4, reaction)
+  const turn = shake * (10 + intensity * 3)
+  const tension = Math.sin(progress * Math.PI)
+  const style = {
+    '--head': `translate(${turn * 0.53}px,${Math.abs(turn) * 0.14}px) rotate(${turn * 0.38}deg) scaleX(${1 - Math.abs(turn) * 0.005})`,
+    '--look': `translateX(${turn * 0.59}px) scaleY(${1 - 0.115 * intensity * tension})`,
+    '--tie': `rotate(${-turn * 0.9}deg) scaleX(${1 + turn * 0.005})`,
+  } as CSSProperties
+  return (
+    <g className="ninjaScene" data-rest={resting ? completed : undefined}>
+      <g className="headShake" style={style} transform="translate(10 17) scale(.93)">
+        {children}
+        <g
+          opacity={tension}
+          transform={`translate(${175 + turn * 0.65} 105) rotate(14) scale(${(0.58 + intensity * 0.14) * tension})`}
+        >
+          {[0, 90, 180, 270].map((angle) => (
+            <path
+              key={angle}
+              transform={`rotate(${angle})`}
+              d="M2-14Q3-4 14-3L14-1Q0-1 0-14Z"
+              fill="#ff665c"
+              stroke="#ff8471"
+              strokeWidth="1.4"
+              strokeLinejoin="round"
+            />
+          ))}
+        </g>
+      </g>
+    </g>
+  )
+}
+
+function Fighter({ motion, children }: { motion: Motion; children: ReactNode }) {
+  const { t, clock } = motion
+  const body = pose(t)
+  const { x, y, pitch, head, near, far, frontFoot, backFoot } = body
+  const visible = ease(t, 0.05, 0.36) - ease(t, 5.65, 6.1)
+  const previous = pose(t - 0.09)
+  const open = (first: number, last = first) =>
+    ease(t, first - 0.05, first + 0.01) - ease(t, last + 0.09, last + 0.22)
+  const armed = t >= 2.78 && t <= 5.4
+  const support = t >= 4.53 && t <= 4.82
+  const face = translate(...head) + ' rotate(' + pitch + ')'
+  const headSize = 0.34 + 0.045 * visible
+  const eyes =
+    1 -
+    0.92 * (ease(t, 0.05, 0.15) - ease(t, 0.15, 0.25) + ease(t, 5.67, 5.75) - ease(t, 5.75, 5.87))
+  return (
+    <>
+      <g transform={face} opacity={visible}>
+        <g className="scarf" transform="translate(4 12)">
+          <Scarf
+            clock={clock}
+            rush={previous.head[0] - head[0]}
+            lift={previous.head[1] - head[1]}
+          />
+        </g>
+      </g>
+      <g opacity={visible}>
+        <Leg hip={[x + 9, y]} foot={backFoot} front={false} />
+        <Leg hip={[x - 9, y]} foot={frontFoot} front />
+        <Tunic body={body} />
+        {!armed && <Sword t={t} />}
+      </g>
+      <g
+        transform={face + ` scale(${headSize}) translate(-144 -149)`}
+        style={{ '--eyes': eyes, '--portrait': 1 - visible } as CSSProperties}
+      >
+        {children}
+      </g>
+      <g opacity={visible}>
+        <Arm arm={far} grip={support} open={open(1.72) + open(2.2, 2.29)} />
+        <Arm arm={near} open={open(1.89, 2)} grip={armed} />
+        {armed && (
+          <>
+            <Sword t={t} />
+            {support && <Glove p={far.wrist} angle={blade(t).angle - 90} />}
+            <Glove p={near.wrist} angle={blade(t).angle + 90} />
+          </>
+        )}
+      </g>
+    </>
+  )
+}
+
 function Sparks({ t }: { t: number }) {
   return (
     <>
-      {[1.29, 1.5, 3.78, 4.27, 4.68].map((time, index) => {
-        const u = (t - time) / 0.47
+      {[1.29, 1.5].map((time, index) => {
+        if (time > t) return null
+        const u = (t - time) / 0.38
         if (u < 0 || u > 1) return null
-        const landing = index < 2
-        const origin = landing ? [index === 0 ? 210 : 151, 186] : blade(time).tip
+        const origin = [index === 0 ? 184 : 104, 186]
         return (
           <g key={time} transform={translate(origin[0], origin[1])} opacity={1 - u * u}>
             {Array.from({ length: 12 }, (_, i) => {
-              const a = (landing ? -i * 16 : i * 137) * rad
+              const a = -i * 16 * rad
               const speed = 22 + (i % 5) * 11
               const dist = speed * (1 - (1 - u) ** 3)
               return (
@@ -346,10 +357,7 @@ function Sparks({ t }: { t: number }) {
                   fill={i % 2 ? paper : '#ff98ce'}
                   d="M0-1L10 0 0 1-3 0Z"
                   transform={
-                    translate(
-                      Math.cos(a) * dist,
-                      Math.sin(a) * dist * (landing ? 0.35 : 1) + u * u * 16,
-                    ) +
+                    translate(Math.cos(a) * dist, Math.sin(a) * dist * 0.35 + u * u * 16) +
                     ' rotate(' +
                     a / rad +
                     ') scale(' +
@@ -366,34 +374,48 @@ function Sparks({ t }: { t: number }) {
   )
 }
 
-const cuts = [3.54, 4.02, 4.44]
-function Frame({ t, children }: { t: number; children: ReactNode }) {
-  const { head, x } = pose(t)
-  const fade = ease(t, 0.08, 0.73) - ease(t, 5.56, duration)
-  const pull = ease(t, 0.06, 1.11)
-  const close = ease(t, 4.88, 5.64)
+function Frame({ motion, children }: { motion: Motion; children: ReactNode }) {
+  const { t, clock } = motion
+  if (t === 0) return <Refusal motion={motion}>{children}</Refusal>
+  const { head, x, y, frontFoot, backFoot } = pose(t)
+  const fade = ease(t, 0.04, 0.34) - ease(t, 5.74, duration)
+  const pull = ease(t, 0.06, 0.84)
+  const close = ease(t, 4.93, 5.64)
   const settle = ease(t, 5.65, duration)
   const wide = pull - close
-  const shake = cuts.reduce((sum, start) => {
-    const u = t - start - 0.2
-    return sum + (u > 0 ? Math.sin(u * 70) * Math.exp(-19 * u) * 3 : 0)
+  const fight = ease(t, 3.03, 3.53) - ease(t, 4.81, 5.12)
+  const shake = hits.reduce((sum, start) => {
+    const u = t - start
+    return sum + (u > 0 ? Math.sin(u * 42) * Math.exp(-14 * u) * 4 : 0)
   }, 0)
+  // Interpolate camera magnification in log space for even apparent travel.
+  const portraitScale = 0.93 / 0.34
   const zoom =
-    mix(0.93 / 0.34, 1, pull) +
-    3.95 * close -
-    (4.95 - 0.93 / 0.34) * settle +
-    0.13 * (ease(t, 1.46, 2.53) - ease(t, 2.88, 3.45))
-  const focusX = mix(head[0], 144 + (x - 144) * 0.29, wide)
-  const focusY = mix(head[1], 111, wide)
+    portraitScale ** (1 - pull + settle) * 4.95 ** (close - settle) +
+    0.29 * (ease(t, 0.3, 0.84) - ease(t, 2.87, 3.42)) +
+    0.38 * fight +
+    hits.reduce((sum, h) => sum + 0.27 * (ease(t, h - 0.15, h) - ease(t, h, h + 0.19)), 0)
+  const focusX = mix(head[0], 144, wide)
+  const focusY = mix(head[1], 112 - 5 * fight, wide) - Math.sin(Math.PI * close) * 5
   const eyeY = mix(155.57, 112, pull) + 43.57 * settle
+  // Lean the camera into each strike and let it settle on the follow-through.
+  const bank = hits.reduce(
+    (sum, h, i) =>
+      sum + [6, -6, 0][i] * (ease(t, h - 0.27, h - 0.08) - ease(t, h - 0.08, h + 0.13)),
+    0,
+  )
+  const rush = hits.reduce(
+    (sum, h) => sum + ease(t, h - 0.17, h - 0.01) - ease(t, h + 0.025, h + 0.18),
+    0,
+  )
   const camera =
     translate(143.92 + shake, eyeY + shake * 0.55) +
-    ' scale(' +
+    ` rotate(${bank}) scale(` +
     zoom +
     ') ' +
     translate(-focusX, -focusY)
   return (
-    <g className="ninjaScene">
+    <g className="ninjaScene attack">
       <g opacity={fade}>
         <path d="M0 0H288V224H0Z" fill="#501697" />
         <g
@@ -410,28 +432,60 @@ function Frame({ t, children }: { t: number; children: ReactNode }) {
       <g className={close > 0.8 ? 'closeUp' : undefined} transform={camera}>
         <g opacity={fade}>
           <Tiles />
-          <ellipse cx={x} cy="187" rx="53" ry="4" fill="#130d28" opacity=".8" />
+          <ellipse cx={x} cy="187" rx={41 + (y - 120) * 0.48} ry="4" fill="#130d28" opacity=".72" />
+          {[frontFoot, backFoot].map(([fx, fy], i) => (
+            <ellipse
+              key={i}
+              cx={fx - 4}
+              cy="186"
+              rx="15"
+              ry="2.5"
+              fill="#100a20"
+              opacity={ease(fy, 165, 183)}
+            />
+          ))}
         </g>
-        <Fighter t={t}>{children}</Fighter>
-        <Stars t={t} />
-        {cuts.map((start) => (
-          <Slash key={start} t={t} start={start} />
+
+        {rush > 0 && (
+          <g opacity={rush * 0.8} transform="translate(144 106)">
+            {Array.from({ length: 50 }, (_, i) => {
+              const a = i * 137
+              const start = 114 - (28 + (i % 7) * 5) * rush
+              return (
+                <path
+                  key={i}
+                  fill={i % 3 === 0 ? '#24133e' : '#fff0ee'}
+                  opacity={i % 4 === 0 ? 0.8 : 0.48}
+                  transform={`rotate(${a})`}
+                  d={`M${start} 0L169 -${1 + (i % 3)}V2Z`}
+                />
+              )
+            })}
+          </g>
+        )}
+        <Fighter motion={motion}>{children}</Fighter>
+        {hits.map((time, index) => (
+          <Strike key={time} t={t} index={index} />
         ))}
+        <Salvo t={t} />
         <Sparks t={t} />
       </g>
       <g opacity={fade}>
         {Array.from({ length: 15 }, (_, i) => {
           const k = (i % 3) + 1
-          const drift = t * (15 + k * 12) + close * 91
+          const drift = clock * (15 + k * 12) + close * 91
           return (
             <path
               key={i}
               d="M-5 0Q0-4 5-1L3 0 5 1Q-2 3-5 0"
               fill={i % 2 ? '#ffb4d2' : '#e2afff'}
               transform={
-                translate(((i * 107 + drift) % 340) - 25, 10 + i * 13 + Math.sin(i + 3 * t) * 10) +
+                translate(
+                  ((i * 107 + drift) % 340) - 25,
+                  10 + i * 13 + Math.sin(i + 2 * clock) * 10,
+                ) +
                 ' rotate(' +
-                (t * 114 + i * 91) +
+                (clock * 94 + i * 91) +
                 ') scale(' +
                 k * 0.32 +
                 ')'
@@ -453,7 +507,9 @@ export function NinjaSequence({
   finish?: (n: number) => void
   children: ReactNode
 }) {
-  const [time, setTime] = useState<number | null>(null)
+  const [motion, setMotion] = useState<Motion | null>(null)
+  const clock = useRef(timeline())
+  const active = pulse > 0
   const [reduced, setReduced] = useState(
     () => matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
@@ -464,34 +520,43 @@ export function NinjaSequence({
     return () => media.removeEventListener('change', change)
   }, [])
   useEffect(() => {
-    if (!pulse || !finish) return
-    if (reduced) {
-      const timeout = window.setTimeout(() => finish(0), 1200)
-      return () => clearTimeout(timeout)
+    if (!reduced || pulse !== clickCount || !finish) return
+    const timeout = window.setTimeout(() => finish(0), 1000)
+    return () => clearTimeout(timeout)
+  }, [pulse, finish, reduced])
+  useEffect(() => {
+    if (!pulse || reduced || !finish) {
+      clock.current = timeline()
+      return
     }
-    setTime(0)
+    const advance = clock.current
     let frame: number
-    const start = performance.now()
+    let last = performance.now()
     function step(now: number) {
-      const elapsed = Math.max(0, now - start) / 1000
-      if (elapsed >= duration) {
+      // A suspended window must not skip an entire action on resume.
+      const dt = Math.max(0, Math.min(0.06, (now - last) / 1000))
+      last = now
+      const state = advance(pulse, dt)
+      if (state.completed === clickCount) {
+        setMotion(state)
         finish?.(0)
         return
       }
-      setTime(elapsed)
-      frame = requestAnimationFrame(step)
+      setMotion(state)
+      if (!state.resting) frame = requestAnimationFrame(step)
     }
+    setMotion(advance(pulse, 0))
     frame = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame)
   }, [pulse, finish, reduced])
-  if (!pulse || reduced || time === null)
+  if (!active || reduced || !motion || motion.completed === clickCount)
     return (
       <g
-        className={time === null ? 'portrait' : 'portrait settled'}
+        className={motion === null ? 'portrait' : 'portrait settled'}
         transform="translate(10 17) scale(.93)"
       >
         {children}
       </g>
     )
-  return <Frame t={time}>{children}</Frame>
+  return <Frame motion={motion}>{children}</Frame>
 }
