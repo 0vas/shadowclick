@@ -127,5 +127,7 @@ hdiutil attach -quiet -readonly -nobrowse -mountpoint "$mount" "$dmg"
 verify "$mount/ShadowClick.app"
 hdiutil detach -quiet "$mount"
 mkdir -p "$out"
+# Squirrel.Mac needs the stapled application, never the unsigned build input.
+ditto -c -k --keepParent "$app" "$out/ShadowClick-$version-mac-update.zip"
 cp "$dmg" "$out/"
 shasum -a 256 "$out/$(basename "$dmg")"

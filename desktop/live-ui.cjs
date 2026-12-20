@@ -15,6 +15,7 @@ function liveUI(app, win, idle) {
   let root = bundled
   let loading
   let notice
+  let installing
   const file = (name) => path.join(root, name)
   const clean = (dir) => {
     if (dir && dir !== bundled) fs.rm(dir, { recursive: true, force: true }, () => {})
@@ -82,9 +83,40 @@ function liveUI(app, win, idle) {
         notice = undefined
         return result
       },
-      checkUpdate: () => updater.check(),
+      checkUpdate() {
+        if (installing || loading || !idle()) throw Error('Update unavailable')
+        return updater.check()
+      },
+      cancelUpdate() {
+        installing?.abort()
+      },
+      async installUpdate(version) {
+        const info = updater.installer
+        if (installing || loading || !info || info.version !== version || !idle()) return false
+        installing = new AbortController()
+        try {
+          const { autoUpdater } = require('electron-updater')
+          const { install } = require('./installer.cjs')
+          await install(
+            autoUpdater,
+            info,
+            () => !win.isDestroyed() && idle(),
+            (percent) => {
+              if (!win.isDestroyed()) win.webContents.send('updateProgress', percent)
+            },
+            app,
+            installing.signal,
+          )
+          return true
+        } catch (error) {
+          if (installing.signal.aborted) return 'cancelled'
+          throw error
+        } finally {
+          installing = undefined
+        }
+      },
       applyUpdate() {
-        if (loading || !idle()) return false
+        if (installing || loading || !idle()) return false
         const next = updater.take()
         if (!next) return false
         load(next.data, next.raw)

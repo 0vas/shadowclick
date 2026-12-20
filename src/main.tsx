@@ -66,10 +66,12 @@ const modals = {
 
 function Dialog({
   title,
+  locked,
   close,
   children,
 }: {
   title: string
+  locked: boolean
   close: () => void
   children: ReactNode
 }) {
@@ -82,13 +84,13 @@ function Dialog({
     <dialog
       ref={ref}
       aria-label={title}
-      onCancel={close}
+      onCancel={(e) => locked ? e.preventDefault() : close()}
       onClick={(e) => {
-        if (e.target === ref.current) close()
+        if (!locked && e.target === ref.current) close()
       }}
     >
       <section>
-        <button className="round close" aria-label={t('Cerrar')} onClick={close}>
+        <button className="round close" disabled={locked} aria-label={t('Cerrar')} onClick={close}>
           <X size={18} />
         </button>
         <h2>{title}</h2>
@@ -113,6 +115,7 @@ function App() {
   }
   const [page, go] = useState<Screen>('home')
   const [modal, show] = useState<Modal>()
+  const [installing, setInstalling] = useState(false)
   const [ui, setUI] = useState<UIInfo>()
   useEffect(() => {
     void desktop?.uiReady?.().then((info) => {
@@ -794,11 +797,11 @@ function App() {
           </main>
         )}
         {modal && (
-          <Dialog title={t(modals[modal])} close={() => show(undefined)}>
+          <Dialog locked={installing} title={t(modals[modal])} close={() => show(undefined)}>
             {modal === 'settings' ? (
               <>
                 <Preferences {...preferences} />
-                {ui && <Updates info={ui} idle={page === 'home' && !busy && !session.current} />}
+                {ui && <Updates info={ui} onInstalling={setInstalling} idle={page === 'home' && !busy && !session.current} />}
               </>
             ) : modal === 'help' ? (
               <>
@@ -850,9 +853,11 @@ function App() {
                 </p>
               </>
             )}
-            <button className="primary wide" onClick={() => show(undefined)}>
-              {t('Listo')}
-            </button>
+            {!installing && (
+              <button className="primary wide" onClick={() => show(undefined)}>
+                {t('Listo')}
+              </button>
+            )}
           </Dialog>
         )}
       </div>

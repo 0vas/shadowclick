@@ -16,7 +16,12 @@ test('solo las etiquetas de versión de ShadowClick permiten firmar la distribuc
   assert.equal(flow.jobs.sign.needs, 'build')
   assert.match(flow.jobs.build.if, /0vas\/shadowclick/)
   assert.doesNotMatch(JSON.stringify(flow.jobs.build), /secrets\.|hyperion/i)
-  const signed = flow.jobs.sign.steps.filter((s: any) => /secrets\./.test(JSON.stringify(s)))
+  const metadata = flow.jobs.metadata
+  assert.deepEqual(metadata.needs, ['build', 'sign', 'desktop'])
+  assert.doesNotMatch(JSON.stringify(metadata), /CSC_LINK|APPLE_|contents.*write/)
+  const signed = [...metadata.steps, ...flow.jobs.sign.steps].filter((s: any) =>
+    /secrets\./.test(JSON.stringify(s)),
+  )
   assert.equal(signed.length, 2)
   assert.deepEqual(signed[0].env, { UI_PRIVATE_KEY: '${{ secrets.UI_PRIVATE_KEY }}' })
   assert.equal(signed[0].run, 'node scripts/ui-release.cjs sign')
@@ -26,6 +31,16 @@ test('solo las etiquetas de versión de ShadowClick permiten firmar la distribuc
   const steps = flow.jobs.sign.steps
   assert.match(steps.at(-1).uses, /upload-artifact@/)
   assert.doesNotMatch(steps.at(-1).with.path, /\.zip/)
+  assert.ok(steps.some((s: any) => s.with?.path?.endsWith('-mac-update.zip')))
+  assert.ok(flow.jobs.publish.steps.at(-1).run.includes('mac-update.zip'))
+  for (const platform of ['mac-update', 'windows-latest', 'ubuntu-latest']) {
+    assert.ok(
+      metadata.steps.some(
+        (s: any) =>
+          s.with?.name === 'ShadowClick-' + platform && s.with['digest-mismatch'] === 'error',
+      ),
+    )
+  }
   assert.ok(steps.some((s: any) => s.run?.includes('verify-install')))
 })
 test('rechaza etiquetas que no coinciden con package.json y package-lock.json', () => {
@@ -60,7 +75,7 @@ test(
 )
 test('la publicación comprueba el SHA del DMG firmado y separa permisos de escritura y firma', () => {
   const { jobs } = yaml.load(readFileSync('.github/workflows/release-mac.yml', 'utf8'))
-  assert.deepEqual(jobs.publish.needs, ['build', 'sign', 'desktop'])
+  assert.deepEqual(jobs.publish.needs, ['build', 'sign', 'desktop', 'metadata'])
   assert.equal(jobs.publish.permissions.contents, 'write')
   assert.doesNotMatch(JSON.stringify(jobs.publish), /CSC_LINK|APPLE_|checkout@/)
   const run = jobs.publish.steps.at(-1).run

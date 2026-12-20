@@ -1983,15 +1983,40 @@ header .pin[aria-pressed='true'] {
 :root[data-theme='dark'] .compact header .tools button {
   color: var(--ink);
 }
+dialog:has(.updates button) .preferences {
+  gap: 8px;
+  margin: 10px 0 24px;
+}
+dialog:has(.updates button) .wide {
+  margin-top: 6px;
+  min-height: 34px;
+}
+dialog:has(.updates .primary) .wide {
+  color: var(--sub);
+  background: transparent;
+  border-color: transparent;
+}
 .updates {
   display: grid;
-  gap: 7px;
+  gap: 6px;
   color: var(--sub);
   font-size: 12px;
   line-height: 1.35;
-  margin: -16px 0 12px;
+  margin: -16px 0 4px;
   border-top: 1px solid var(--edge);
   padding-top: 10px;
+}
+.updates progress {
+  width: 100%;
+  height: 5px;
+  accent-color: var(--accent);
+}
+.updates button.primary:disabled {
+  opacity: 1;
+}
+.updates button.primary {
+  color: var(--base);
+  gap: 6px;
 }
 .updates button {
   min-height: 32px;

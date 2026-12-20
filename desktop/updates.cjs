@@ -3,7 +3,12 @@ const path = require('node:path')
 const { verify, createPublicKey, randomUUID } = require('node:crypto')
 
 // Increment when the renderer needs a different preload, relay or native host.
-const runtime = 2
+const runtime = 3
+const suffixes = {
+  darwin: 'mac-update.zip',
+  win32: 'windows-x64.exe',
+  linux: 'linux-x86_64.AppImage',
+}
 const limit = 5 * 1024 * 1024
 const asset = 'ShadowClick-ui.json'
 const repo = 'https://github.com/0vas/shadowclick/releases'
@@ -64,10 +69,11 @@ async function read(url, request) {
   return Buffer.concat(chunks)
 }
 
-function createUpdater(dir, installed, pem, request = fetch) {
+function createUpdater(dir, installed, pem, request = fetch, platform = process.platform) {
   const cache = path.join(dir, 'shadowclick-ui.json')
   let current = installed
   let pending
+  let installer
   let checking
   function restore() {
     if (!pem || !fs.existsSync(cache)) return
@@ -80,6 +86,7 @@ function createUpdater(dir, installed, pem, request = fetch) {
     }
   }
   async function check() {
+    installer = undefined
     if (!pem) return { state: 'disabled' }
     const release = JSON.parse(
       await read('https://api.github.com/repos/0vas/shadowclick/releases/latest', request),
@@ -92,12 +99,33 @@ function createUpdater(dir, installed, pem, request = fetch) {
     const raw = await read(repo + '/download/v' + version + '/' + asset, request)
     const data = decode(raw, pem)
     if (data.version !== version) throw Error('Release mismatch')
+    // Full installers can upgrade across runtimes. Only a signed digest and a
+    // locally constructed GitHub URL can reach the native installer.
+    if (data.installers) {
+      const suffix = suffixes[platform]
+      if (!suffix) return { state: 'native', version }
+      const { sha512, size } = data.installers[platform] ?? {}
+      if (
+        typeof sha512 !== 'string' ||
+        !/^[A-Za-z0-9+/]{86}==$/.test(sha512) ||
+        !Number.isSafeInteger(size) ||
+        size < 1 ||
+        size > 1024 * 1024 * 1024
+      )
+        throw Error('Invalid installer metadata')
+      const url = repo + '/download/v' + version + '/ShadowClick-' + version + '-' + suffix
+      installer = { version, files: [{ url, sha512, size }] }
+      return { state: 'installer', version }
+    }
     if (data.runtime !== runtime) return { state: 'native', version }
     pending = { raw, data }
     return { state: 'ready', version }
   }
   return {
     restore,
+    get installer() {
+      return installer
+    },
     discard() {
       fs.rm(cache, { force: true }, () => {})
     },

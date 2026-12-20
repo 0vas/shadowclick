@@ -39,6 +39,11 @@ jobs:
       - run: npx --no-install tsc --noEmit && npx --no-install vite build
       - working-directory: relay
         run: go test -race ./... && go vet ./...
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ShadowClick-renderer
+          path: dist/
+          if-no-files-found: error
 
   desktop:
     needs: build
@@ -77,10 +82,6 @@ jobs:
           sha=$(shasum -a 256 "$zip" | cut -d' ' -f1)
           bash scripts/notarize-mac.sh "$zip" "$sha" "$VERSION" --check-input
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
-      - name: Sign the renderer update
-        env:
-          UI_PRIVATE_KEY: ${{ secrets.UI_PRIVATE_KEY }}
-        run: node scripts/ui-release.cjs sign
       - name: Sign and notarize app and DMG
         env:
           INPUT_SHA: ${{ steps.bundle.outputs.sha }}
@@ -90,26 +91,75 @@ jobs:
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: bash scripts/notarize-mac.sh "release/ShadowClick-$VERSION-universal.zip" "$INPUT_SHA" "$VERSION" release
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: ShadowClick-ui
-          path: release/ShadowClick-ui.json
-          if-no-files-found: error
       - name: Test installation and Launch Services
         id: verify
         run: |
           dmg="release/ShadowClick-$VERSION-universal.dmg"
           bash scripts/verify-install.sh "$dmg" "$VERSION"
+          zip="release/ShadowClick-$VERSION-mac-update.zip"
+          dir=$(mktemp -d)
+          ditto -x -k "$zip" "$dir"
+          codesign --verify --deep --strict "$dir/ShadowClick.app"
+          xcrun stapler validate "$dir/ShadowClick.app"
+          spctl --assess --type execute "$dir/ShadowClick.app"
           echo "sha=$(shasum -a 256 "$dmg" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           shasum -a 256 "$dmg" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ShadowClick-mac-update
+          path: release/ShadowClick-${{ needs.build.outputs.version }}-mac-update.zip
+          compression-level: 0
+          if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           path: release/ShadowClick-${{ needs.build.outputs.version }}-universal.dmg
           archive: false
           if-no-files-found: error
 
-  publish:
+  metadata:
     needs: [build, sign, desktop]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: ShadowClick-renderer
+          path: dist
+          digest-mismatch: error
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: ShadowClick-mac-update
+          path: release
+          digest-mismatch: error
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: ShadowClick-windows-latest
+          path: release
+          digest-mismatch: error
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: ShadowClick-ubuntu-latest
+          path: release
+          digest-mismatch: error
+      - name: Sign renderer and installer digests
+        env:
+          UI_PRIVATE_KEY: ${{ secrets.UI_PRIVATE_KEY }}
+        run: node scripts/ui-release.cjs sign
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ShadowClick-ui
+          path: release/ShadowClick-ui.json
+          if-no-files-found: error
+
+  publish:
+    needs: [build, sign, desktop, metadata]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -134,6 +184,10 @@ jobs:
         with:
           name: ShadowClick-ui
           digest-mismatch: error
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: ShadowClick-mac-update
+          digest-mismatch: error
       - name: Publish all three verified installers and their checksums
         env:
           GH_TOKEN: ${{ github.token }}
@@ -149,10 +203,11 @@ jobs:
           mv -- "ubuntu/ShadowClick-$VERSION.AppImage" "$linux"
           file "$win" | grep -q 'Nullsoft Installer'
           file "$linux" | grep -q 'ELF 64-bit.*x86-64'
-          for asset in "$win" "$linux"; do
+          zip="ShadowClick-$VERSION-mac-update.zip"
+          for asset in "$win" "$linux" "$zip"; do
             sha256sum "$asset" > "$asset.sha256"
             sha256sum -c "$asset.sha256"
           done
-          gh release create "$GITHUB_REF_NAME" ShadowClick-ui.json "$dmg" "$dmg.sha256" "$win" "$win.sha256" "$linux" "$linux.sha256" \
+          gh release create "$GITHUB_REF_NAME" ShadowClick-ui.json "$zip" "$zip.sha256" "$dmg" "$dmg.sha256" "$win" "$win.sha256" "$linux" "$linux.sha256" \
             --repo "$GITHUB_REPOSITORY" --verify-tag --title "ShadowClick $VERSION" \
-            --notes "Install ShadowClick 1.0 once to enable signed interface updates from Settings → Check for updates. Updates apply in the same window after you leave your room. Native changes still require an installer. Choose the signed and notarized universal DMG for macOS, the unsigned Windows x64 installer or the Linux x86_64 AppImage. ShadowClick-ui.json is downloaded by the app. [Installation](https://0vas.github.io/shadowclick/docs/#install) · [Guía en español](https://0vas.github.io/shadowclick/docs/es/#quickstart)"
+            --notes "Upgrading from 1.0.0–1.0.2? Install the app once to enable full desktop updates. For subsequent versions, leave your room and select Settings → Check for updates → Update & restart. Choose the signed and notarized universal DMG for macOS, the unsigned Windows x64 installer or the Linux x86_64 AppImage. The app manages the update ZIP and ShadowClick-ui.json automatically. [Installation](https://0vas.github.io/shadowclick/docs/#install) · [Guía en español](https://0vas.github.io/shadowclick/docs/es/#quickstart)"

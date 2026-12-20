@@ -26,9 +26,13 @@ Para generar también un ZIP de pruebas con la firma ad hoc de Electron antes de
 
 Para verificar dos compilaciones firmadas localmente ejecuta `node scripts/check-mac-signature.cjs "/ruta/previa/ShadowClick.app" "/ruta/nueva/ShadowClick.app"`. La prueba verifica la firma y la compatibilidad de los requisitos de identidad en ambos sentidos. La autorización de cada permiso corresponde al usuario en macOS.
 
-## Actualizar la interfaz desde Preferencias
+## Actualizar ShadowClick desde Preferencias
 
-En Inicio, abre **Preferencias → Buscar actualizaciones**. Si hay una versión compatible, la app descarga y verifica el paquete. Pulsa **Actualizar a …** para recargar la interfaz en la misma ventana. El proceso de Electron sigue abierto. Las salas y los formularios de conexión no permiten aplicar cambios. El paquete se guarda solo cuando React confirma que arrancó. Si falla o pasan 12 segundos, se recupera la interfaz anterior.
+La actualización completa se incorpora a partir de la versión 1.0.3. Para pasar desde la 1.0.0, 1.0.1 o 1.0.2, instala una vez el paquete de tu sistema. Para las versiones siguientes, termina la sala, abre **Preferencias → Buscar actualizaciones** y pulsa **Actualizar y reiniciar**. Puedes cancelar durante la descarga. Si la descarga falla o se inicia una sala, la app permanece abierta.
+
+El trabajo `metadata` firma en `ShadowClick-ui.json` la interfaz y los tamaños y resúmenes SHA-512 de los tres paquetes probados. El proceso principal construye la URL para su plataforma y versión en GitHub Releases. `electron-updater` comprueba el archivo antes de instalar. En macOS se usa el ZIP generado después de notarizar la app. El DMG sigue disponible para instalar por primera vez. Windows usa NSIS y Linux necesita ejecutar la AppImage.
+
+Para una publicación que solo contenga la interfaz firmada y sea compatible, **Actualizar a …** recarga la misma ventana. Si React no confirma el arranque en 12 segundos, se recupera la interfaz anterior.
 
 Los instaladores incorporan la clave pública Ed25519 de `desktop/update-public.pem`. Actions comprueba que coincide con la variable `UI_PUBLIC_KEY`. El paso de firma usa únicamente el secreto `UI_PRIVATE_KEY` en formato PEM PKCS#8. Conserva el mismo par entre versiones. Para verificar la clave pública local, ejecuta lo siguiente desde una sesión autenticada con GitHub CLI.
 

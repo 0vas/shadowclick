@@ -3,6 +3,13 @@ const { contextBridge, ipcRenderer } = require('electron')
 contextBridge.exposeInMainWorld('desktop', {
   uiReady: () => ipcRenderer.invoke('uiReady'),
   checkUpdate: () => ipcRenderer.invoke('checkUpdate'),
+  cancelUpdate: () => ipcRenderer.invoke('cancelUpdate'),
+  installUpdate: (version) => ipcRenderer.invoke('installUpdate', version),
+  onUpdateProgress(callback) {
+    const listener = (_, percent) => callback(percent)
+    ipcRenderer.on('updateProgress', listener)
+    return () => ipcRenderer.removeListener('updateProgress', listener)
+  },
   applyUpdate: () => ipcRenderer.invoke('applyUpdate'),
   platform: process.platform,
   locale: process.argv.find((a) => a.startsWith('--sc-locale='))?.split('=')[1],

@@ -26,10 +26,13 @@ interface Window {
   desktop?: {
     uiReady: () => Promise<{ version: string; notice?: 'installed' | 'failed'; enabled: boolean }>
     checkUpdate: () => Promise<{
-      state: 'ready' | 'current' | 'native' | 'disabled'
+      state: 'ready' | 'current' | 'native' | 'disabled' | 'installer'
       version?: string
     }>
     applyUpdate: () => Promise<boolean>
+    cancelUpdate: () => Promise<void>
+    installUpdate: (version: string) => Promise<boolean | 'cancelled'>
+    onUpdateProgress: (callback: (percent: number) => void) => () => void
     platform: string
     locale: string
     appearance: (locale: string, theme: string) => Promise<void>
