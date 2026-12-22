@@ -30,6 +30,8 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npx tsc --noEmit
       - run: npm run build:pages
+      - name: Verify public metadata, preview images and sitemap
+        run: PAGES_ALREADY_BUILT=1 npx --no-install tsx --test tests/pages.test.ts
       - run: npx playwright install --with-deps chromium webkit
       - name: Verify invitations, browser guests and guides
         run: npx playwright test tests/docs.spec.ts tests/invite.spec.ts tests/browser.spec.ts

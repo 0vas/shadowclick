@@ -12,7 +12,7 @@
 <h2 align="center">Una presentación. Un mando por ponente.</h2>
 
 <p align="center">
-  Abre las diapositivas en tu computadora y deja que hasta 15 invitados avancen desde su celular, tablet o computadora.<br>
+  ShadowClick es un control remoto para presentaciones, gratuito y de código abierto. Hasta 15 invitados pueden escanear un QR y avanzar las diapositivas desde el navegador.<br>
   Comparte las diapositivas en tu videollamada. ShadowClick se encarga de los clics.
 </p>
 

@@ -12,7 +12,7 @@
 <h2 align="center">One slide deck. A remote for every speaker.</h2>
 
 <p align="center">
-  Keep the slides on one computer and let up to 15 guests advance them from a phone, tablet or computer.<br>
+  ShadowClick is a free, open-source presentation remote. Up to 15 guests can scan a QR code and advance slides from their browser.<br>
   Share the slides in your video call. ShadowClick handles the clicks.
 </p>
 

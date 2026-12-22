@@ -4,14 +4,17 @@ const root = path.join(__dirname, '..')
 const site = path.join(root, 'web-dist')
 
 require('./docs-page.cjs')
+const search = require('./search.cjs')
 // Remove bundles left by older builds. Only publish these static entry points.
 fs.rmSync(site, { recursive: true, force: true })
 for (const file of ['index.html', 'docs/index.html', 'docs/es/index.html']) {
-  const source = file.startsWith('docs/') ? 'release' : 'web'
+  const lang = file === 'index.html' ? null : file.includes('/es/') ? 'es' : 'en'
+  const source = lang ? root : path.join(root, 'web')
   const dest = path.join(site, file)
   fs.mkdirSync(path.dirname(dest), { recursive: true })
-  fs.copyFileSync(path.join(root, source, file), dest)
+  fs.writeFileSync(dest, search.page(fs.readFileSync(path.join(source, file), 'utf8'), lang))
 }
+fs.writeFileSync(path.join(site, 'sitemap.xml'), search.sitemap)
 fs.cpSync(path.join(root, 'docs/assets'), path.join(site, 'docs/assets'), { recursive: true })
 
 // Keep the existing invitation URL. Compile only the guest side of the
@@ -53,7 +56,7 @@ async function buildGuest() {
     "' 'wasm-unsafe-eval'; connect-src wss://*.trycloudflare.com wss://*.app.lhr.life; base-uri 'none'; form-action 'none'"
   fs.writeFileSync(
     path.join(out, 'transport.html'),
-    '<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="' +
+    '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="' +
       policy +
       '"><script>' +
       script +

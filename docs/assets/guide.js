@@ -26,6 +26,7 @@ const steps = all('.steps details')
 const controls = all('.advance button')
 const localeLink = $('a[hreflang]'),
   base = new URL(localeLink.href)
+if (base.protocol === 'file:' && base.pathname.endsWith('/')) base.pathname += 'index.html'
 const theme = $('#theme')
 const themes = $('#themes')
 const choices = all('#themes button')
