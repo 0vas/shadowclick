@@ -122,7 +122,9 @@ async function present(p, title, invitation) {
     await press(p, 'Gestionar ponentes')
     await press(p, 'Mostrar código')
   }
-  assert.equal(await p.locator('code').innerText(), invitation)
+  const current = await p.locator('code').innerText()
+  assert(require('./diagnose.cjs').sameRoom(invitation, current))
+  if (current !== invitation) await expect(p.locator('.renewed')).toBeVisible()
   await expect(p.locator('.person')).toContainText('Alex')
   if (second) await press(p, 'Volver al mando')
   await press(p, second ? 'Reanudar clics' : 'Iniciar presentación')
@@ -175,7 +177,16 @@ async function guest(p) {
   await receive('ready-Orbit')
   progress('Sending one click from Windows')
   await p.locator('.clicker:enabled').click()
-  await expect(p.locator('.signal')).toContainText('1 clic', { timeout: 15000 })
+  try {
+    await expect(p.locator('.signal')).toContainText('1 clic', { timeout: 15000 })
+  } catch (error) {
+    // Never log room data, codes, hostnames or raw error messages.
+    const text = await p.locator('body').innerText()
+    const symptoms = ['activar la presentación', 'ventana y el puntero', 'revisar sus permisos',
+      'Espera a que se active', 'Sesión finalizada', 'En pausa', 'Clic bloqueado', 'En vivo']
+    console.log('Guest status:', symptoms.find((label) => text.includes(label)) || 'unknown')
+    throw error
+  }
   await expect(p.locator('.signal')).toContainText('En pausa', { timeout: 15000 })
   await expect(p.locator('.clicker')).toBeDisabled()
   await press(p, 'Modo compacto')

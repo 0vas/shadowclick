@@ -45,4 +45,13 @@ function diagnose({ host, key }, send = request) {
     req.end()
   })
 }
-module.exports = { diagnose }
+
+function sameRoom(before, after) {
+  const { parseConnection } = require('../../desktop/connection.cjs')
+  const a = parseConnection(before)
+  const b = parseConnection(after)
+  if (!a || !b || a.key !== b.key || a.pin !== b.pin) return false
+  return before === after ||
+    (a.host.endsWith('.app.lhr.life') && b.host.endsWith('.app.lhr.life'))
+}
+module.exports = { diagnose, sameRoom }

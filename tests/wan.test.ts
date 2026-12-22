@@ -90,3 +90,16 @@ test('a listed coordination file can take a moment to become downloadable', asyn
     assert.equal(count, error === missing ? 4 : 1)
   }
 })
+
+test('WAN checks allow only a verified address rotation within the same room', () => {
+  const { sameRoom } = req('../scripts/wan/diagnose.cjs')
+  const { makeConnection } = req('../desktop/connection.cjs')
+  const link = makeConnection('first.app.lhr.life', 'a'.repeat(22), 'b'.repeat(64))
+  const next = link.replace('first.', 'second.')
+  assert.equal(sameRoom(link, link), true)
+  assert.equal(sameRoom(link, next), true)
+  assert.equal(sameRoom(link, next.replace('aaa', 'ccc')), false)
+  assert.equal(sameRoom(link, next.replace('bbb', 'ccc')), false)
+  assert.equal(sameRoom(link, next.replace('app.lhr.life', 'trycloudflare.com')), false)
+  assert.equal(sameRoom('', ''), false)
+})
