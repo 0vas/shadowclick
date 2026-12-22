@@ -6,10 +6,58 @@ const site = path.join(root, 'web-dist')
 require('./docs-page.cjs')
 // Remove bundles left by older builds. Only publish these static entry points.
 fs.rmSync(site, { recursive: true, force: true })
-for (const file of ['index.html', 'join/index.html', 'docs/index.html', 'docs/es/index.html']) {
+for (const file of ['index.html', 'docs/index.html', 'docs/es/index.html']) {
   const source = file.startsWith('docs/') ? 'release' : 'web'
   const dest = path.join(site, file)
   fs.mkdirSync(path.dirname(dest), { recursive: true })
   fs.copyFileSync(path.join(root, source, file), dest)
 }
 fs.cpSync(path.join(root, 'docs/assets'), path.join(site, 'docs/assets'), { recursive: true })
+
+// Keep the existing invitation URL. Compile only the guest side of the
+// desktop TLS channel and load it on demand, after the guest elects to join.
+async function buildGuest() {
+  const { execFileSync } = require('node:child_process')
+  const { createHash } = require('node:crypto')
+  const { gzipSync } = require('node:zlib')
+  const { build } = await import('vite')
+  const entry = path.join(root, 'web/join')
+  const out = path.join(site, 'join')
+  await build({
+    configFile: false,
+    root: entry,
+    publicDir: false,
+    base: './',
+    esbuild: { jsx: 'automatic' },
+    build: { outDir: out, emptyOutDir: true, target: 'es2020' },
+  })
+  const cwd = path.join(root, 'relay')
+  const wasm = path.join(out, 'guest.wasm')
+  const goroot = execFileSync('go', ['env', 'GOROOT'], { cwd, encoding: 'utf8' }).trim()
+  execFileSync(
+    'go',
+    ['build', '-trimpath', '-ldflags=-s -w', '-o', wasm, 'guest_js.go', 'channel.go'],
+    { cwd, env: { ...process.env, GOOS: 'js', GOARCH: 'wasm' }, stdio: 'inherit' },
+  )
+  fs.writeFileSync(wasm + '.gz', gzipSync(fs.readFileSync(wasm)))
+  const script = [path.join(goroot, 'lib/wasm/wasm_exec.js'), path.join(entry, 'frame.js')]
+    .map((file) => fs.readFileSync(file, 'utf8').replaceAll('\r\n', '\n'))
+    .join('\n;\n')
+  const hash = createHash('sha256').update(script).digest('base64')
+  const policy =
+    "default-src 'none'; script-src 'sha256-" +
+    hash +
+    "' 'wasm-unsafe-eval'; connect-src wss://*.trycloudflare.com wss://*.app.lhr.life; base-uri 'none'; form-action 'none'"
+  fs.writeFileSync(
+    path.join(out, 'transport.html'),
+    '<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="' +
+      policy +
+      '"><script>' +
+      script +
+      '</script>',
+  )
+}
+buildGuest().catch((error) => {
+  console.error(error)
+  process.exitCode = 1
+})

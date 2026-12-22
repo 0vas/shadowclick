@@ -83,10 +83,12 @@ Las páginas estáticas se encuentran en `docs/index.html` y `docs/es/index.html
 
 - Para renovar las capturas en macOS ejecuta `npm run build` y luego `TEST_TUNNEL=1 node scripts/guide-shots.cjs`. La captura abre dos perfiles aislados y muestra el mando antes del primer clic de práctica en cada idioma. Sustituye los datos de conexión y verificación antes de guardar las imágenes. Revisa las capturas antes de publicarlas.
 - Ejecuta `npx playwright test tests/docs.spec.ts` para revisar la navegación, las imágenes y los tamaños de pantalla. Puedes usar `CHROME_TEST` para indicar el navegador.
-- Ejecuta `npm run build:pages` para generar el sitio en `web-dist/`. Prueba la exportación con `GUIDE_ROOT=web-dist/docs npx playwright test tests/docs.spec.ts tests/invite.spec.ts`.
+- Ejecuta `npm run build:pages` para generar el sitio en `web-dist/`. Prueba la exportación con `GUIDE_ROOT=web-dist/docs npx playwright test tests/docs.spec.ts tests/invite.spec.ts tests/browser.spec.ts`.
 
 ## GitHub Pages desde main
 
-El flujo [Pages](.github/workflows/pages.yml) publica únicamente `web-dist/` desde `main`. La raíz redirige a [la guía](https://0vas.github.io/shadowclick/docs/) y descarta cualquier código antiguo. La versión en español está en `/docs/es/`. La página `/join/` abre la aplicación de escritorio al pulsar el botón de la invitación. No se necesita otra rama ni subir los archivos compilados.
+El flujo [Pages](.github/workflows/pages.yml) publica únicamente `web-dist/` desde `main`. La raíz redirige a [la guía](https://0vas.github.io/shadowclick/docs/) y descarta cualquier código antiguo. La versión en español está en `/docs/es/`. En `/join/`, los invitados pueden abrir la app o entrar por navegador a una sala de Internet. La red local requiere la app. El cliente web comparte `Session`, `GuestControl` y el canal TLS de Go compilado a WebAssembly. Al unirse, la página transfiere el módulo, la huella y el secreto por MessageChannel a un iframe aislado que usa la ruta de origen opaco del anfitrión. El QR se genera en el navegador.
+
+Instala los navegadores de prueba con `npx playwright install chromium webkit`. La prueba de integración inicia un servidor Go de bucle local y un proxy de prueba para el túnel. Verifica contraseña, admisión, clic único, pausa, cierre y rechazo de una huella incorrecta sin contactar proveedores externos. No se necesita otra rama ni subir los archivos compilados.
 
 La propiedad `version` de `package.json` identifica la compilación. La propiedad `publishedVersion` identifica los instaladores disponibles. Después de que GitHub Releases publique los tres instaladores y sus sumas, actualiza `publishedVersion`, los dos README, las guías y las capturas en `main`. Comprueba que los enlaces coinciden con los archivos publicados antes de enviar el cambio.

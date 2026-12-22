@@ -12,7 +12,7 @@
 <h2 align="center">One slide deck. A remote for every speaker.</h2>
 
 <p align="center">
-  Keep the slides on one computer and let up to 15 guests advance them from their own.<br>
+  Keep the slides on one computer and let up to 15 guests advance them from a phone, tablet or computer.<br>
   Share the slides in your video call. ShadowClick handles the clicks.
 </p>
 
@@ -53,11 +53,17 @@ For future releases, leave your room and open **Settings → Check for updates**
 </p>
 
 1. **Create the room.** Choose **Internet · Automatic** if you are on different networks. **Add password** is off by default. Turn it on to set a password of at least 4 characters.
-2. **Invite your co-presenters.** Copy the link or use WhatsApp. If you set a password, send it separately. Guests open the link in ShadowClick or paste it into **Join a room**.
+2. **Invite your co-presenters.** Copy the link or use WhatsApp. If you set a password, send it separately. In an Internet room, guests open the link, enter a name and tap **Join in browser**. To switch to a phone, open the original invitation on a computer and select **Show QR**.
 3. **Check who joined.** Compare each guest’s six digits by voice, then admit that person. Choose the slide window under **Choose target → App** or a display under **Full screen**.
 4. **Start presenting.** Select **Share → Start presentation**. Bring the slides to the front and leave the pointer where a click advances them. Guests can press **Send click** or <kbd>Space</kbd>.
 
 > **Switching decks?** Select **Change target**. Clicks pause while you choose another window. Select **Share → Resume** to keep going with the same link, speakers and count.
+
+### Join without installing
+
+The host uses the desktop app. Guests can open an Internet invitation in a browser, even on mobile data. If a chat app blocks the connection, use **Copy link** and open it in Safari or Chrome. For a local network room, everyone uses the desktop app.
+
+<p align="center"><img src="docs/assets/browser-en.png" width="240" alt="Internet invitation on a phone with Join in browser and Show QR"></p>
 
 ### Keep the remote out of the way
 
@@ -86,7 +92,7 @@ Use the arrows next to the pin to shrink the remote to a single line. Drag the d
 
 ![Encrypted click from guest to host](docs/assets/architecture-en.svg)
 
-The host runs a **Go** server on their computer. The **React** remote sends a click request. **Electron** checks admission, the selected target and focus before dispatching it locally. The counter confirms dispatch. Whether the slide advances depends on the presentation. Guests cannot move the pointer, choose coordinates or type.
+The host runs a **Go** server on their computer. In a browser, the **React** remote loads the Go client as WebAssembly when you join. It checks the certificate fingerprint in your invitation before sending your name. Both desktop and browser guests send click requests. **Electron** checks admission, the selected target and focus before dispatching it locally. The counter confirms dispatch. Whether the slide advances depends on the presentation. Guests cannot move the pointer, choose coordinates or type.
 
 | Connection | Use it when | Route |
 | --- | --- | --- |

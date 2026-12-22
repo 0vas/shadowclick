@@ -993,6 +993,11 @@ pre code {
 .steps .shot {
   width: min(33%, 300px);
 }
+@media (min-width: 768px) {
+  .steps #guest + div .shot {
+    max-width: 204px;
+  }
+}
 .advance {
   justify-content: space-between;
   margin: 20px 0;

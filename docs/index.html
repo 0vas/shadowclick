@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
-    <title>ShadowClick · Desktop guide</title>
+    <title>ShadowClick · Presentation guide</title>
     <link
       rel="icon"
       href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij4KPHJlY3QgeD0iMyIgeT0iMyIgd2lkdGg9IjEyMiIgaGVpZ2h0PSIxMjIiIHJ4PSIyOSIgZmlsbD0iIzY4MjhkOSIvPgo8cGF0aCBkPSJNMTggNjVRMjIgMTggNjQgMThUMTEwIDY1TDEwMiA5OSA2NSAxMTUgMjggOTlaIiBmaWxsPSIjMTcxMTI3Ii8+CjxwYXRoIGQ9Ik0xOCA1MlE3NSAzMiAxMTEgNTBMMTExIDYzUTcxIDUwIDE4IDY4WiIgZmlsbD0iI2E1N2FmZiIvPgo8cGF0aCBkPSJNNTUgMzdMNzggNDcgNjYgNTEgNjIgNjFaIiBmaWxsPSIjZmFmM2U5Ii8+CjxwYXRoIGQ9Ik0zMSA2OUw1OSA3OVEzOSA4OSAzMSA2OU03MSA3OUw5NyA2N1E5MyA4NSA3MSA3OSIgZmlsbD0iI2ZhZjNlOSIvPgo8cGF0aCBkPSJNMTkgODBMNjYgOTkgMTA4IDc5IDEwNSA5NyA2MyAxMTQgMjUgMTAwWiIgZmlsbD0iIzQ3MjQ4YSIvPgo8cGF0aCBkPSJNNDYgMTA3UTkyIDkyIDEwNiA3N0wxMDkgODZRODMgMTA0IDU1IDExMVoiIGZpbGw9IiNhNzc5ZmYiLz4KPC9zdmc+Cg=="
@@ -302,7 +302,7 @@
         </div>
         <canvas aria-hidden="true"></canvas>
         <div class="pitch">
-          Advance the slides from your own computer.<br /><a href="#guest">Join a room ↘</a>
+          Advance slides from your phone or computer.<br /><a href="#guest">Join a room ↘</a>
         </div>
         <div class="tagline">Presentation remote</div>
         <a href="#install" class="down" aria-label="Downloads">↓</a>
@@ -366,7 +366,7 @@
         </div>
         <div class="downloads" id="install">
           <h2>Download ShadowClick</h2>
-          <p>Install the app on each speaker’s computer. No account needed.</p>
+          <p>Install the app on the computer with the slides. Guests can join Internet rooms in a browser.</p>
           <p>Using 1.0.2 or earlier? Quit ShadowClick and install 1.0.3 once to enable full desktop updates.</p>
           <div class="platforms">
             <article>
@@ -461,8 +461,7 @@
           </svg>
           <h2>One slide deck.<br />Every speaker gets a turn.</h2>
           <p>
-            Share your slides in your video call. Your co-presenters can advance them from their own
-            computers with a single click.
+            Share your slides in your video call. Your co-presenters can advance them from a phone, tablet or computer with one tap.
           </p>
           <div><a href="#host">I’m hosting ↘</a><a href="#guest">I’m a guest ↘</a></div>
         </div>
@@ -487,7 +486,7 @@
             <h2>Quickstart</h2>
             <p>
               Presenting from different networks?
-              <a href="#install">Install ShadowClick 1.0.3</a> on both computers. Keep
+              <a href="#install">Install ShadowClick 1.0.3</a> on the computer presenting the slides. Keep
               <strong>Internet · Automatic</strong> selected on the host. No router changes are
               needed. Share the slides in your video call so everyone can see them.
             </p>
@@ -525,18 +524,19 @@
               </details>
               <details name="steps">
                 <summary id="guest">
-                  <span>03</span><em>Guest</em>Join from the second computer
+                  <span>03</span><em>Guest</em>Join from your phone or computer
                 </summary>
                 <div>
-                  Open the invitation in ShadowClick or paste it into
-                  <strong>Join a room → Room code</strong>. Enter your name and select
-                  <strong>Join</strong>. In a <a href="#password">protected room</a>, enter the
+                  Open the invitation in a browser, enter your name and tap
+                  <strong>Join in browser</strong>. To use a phone, open the link on a computer,
+                  select <strong>Show QR</strong> and scan it with your camera.
+                  If you prefer the desktop app, select <strong>Open ShadowClick</strong>. In a <a href="#password">protected room</a>, enter the
                   password and select <strong>Verify password</strong>.<img
                     class="shot"
-                    src="assets/join-en.png"
-                    width="328"
-                    height="464"
-                    alt="Guest form with the name Alex and a masked invitation"
+                    src="assets/browser-en.png"
+                    width="375"
+                    height="780"
+                    alt="Mobile invitation with the name Alex and Join in browser"
                   />
                 </div>
               </details>
@@ -792,6 +792,8 @@
                   <strong>On different networks.</strong> The host opens an outbound Cloudflare
                   tunnel. If setup fails, it tries localhost.run. Guests connect to the public
                   tunnel address. Neither side needs to open a router port.
+                  When you tap Join in browser, the page loads the Go client as WebAssembly.
+                  It connects directly to the tunnel. GitHub Pages serves the remote and stays out of the click path.
                 </p>
                 <details>
                   <summary>How this connection is protected</summary>
@@ -838,7 +840,7 @@
                 </div>
                 <p>
                   <strong>On the same network.</strong> The host connects remotes over your local
-                  network. Both computers must be able to reach each other. If guest Wi-Fi isolates
+                  network. Everyone needs the desktop app. Both computers must be able to reach each other. If guest Wi-Fi isolates
                   devices, choose Internet.
                 </p>
                 <details>
@@ -911,8 +913,9 @@
             <details>
               <summary>Invitation opens an empty page</summary>
               <div>
-                The landing page clears the fragment from the address bar. Copy the original message
-                link with everything after # and paste it into Join a room.
+                The page removes the room key from the address bar. Reopen the original link, including everything after #.
+                If a chat app blocks the remote, tap Copy link and open it in Safari or Chrome.
+                For a local room, ask the host to create an Internet room instead.
               </div>
             </details>
             <details>

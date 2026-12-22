@@ -23,8 +23,18 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: relay/go.mod
+          cache-dependency-path: relay/go.sum
       - run: npm ci --ignore-scripts
+      - run: npx tsc --noEmit
       - run: npm run build:pages
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Verify invitations, browser guests and guides
+        run: npx playwright test tests/docs.spec.ts tests/invite.spec.ts tests/browser.spec.ts
+        env:
+          GUIDE_ROOT: web-dist/docs
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         with:
           path: web-dist

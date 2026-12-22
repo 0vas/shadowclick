@@ -12,7 +12,7 @@
 <h2 align="center">Una presentación. Un mando por ponente.</h2>
 
 <p align="center">
-  Abre las diapositivas en tu computadora y deja que hasta 15 invitados avancen desde la suya.<br>
+  Abre las diapositivas en tu computadora y deja que hasta 15 invitados avancen desde su celular, tablet o computadora.<br>
   Comparte las diapositivas en tu videollamada. ShadowClick se encarga de los clics.
 </p>
 
@@ -53,11 +53,17 @@ Para las próximas versiones, sal de la sala y abre **Preferencias → Buscar ac
 </p>
 
 1. **Crea la sala.** Elige **Internet · Automática** si están en redes distintas. **Agregar contraseña** está desactivado por defecto. Si lo activas, escribe al menos 4 caracteres.
-2. **Invita a los demás.** Copia el enlace o compártelo por WhatsApp. Si usas contraseña, envíala por otro canal. Cada invitado abre el enlace en ShadowClick o lo pega en **Unirme a una sala**.
+2. **Invita a los demás.** Copia el enlace o compártelo por WhatsApp. Si usas contraseña, envíala por otro canal. En una sala de Internet, cada invitado abre el enlace, escribe su nombre y pulsa **Unirme desde el navegador**. Para pasar al celular, abre la invitación original en la computadora y pulsa **Mostrar QR**.
 3. **Verifica a cada ponente.** Comparen los seis dígitos por voz antes de admitirlo. En **Elegir destino**, selecciona la ventana en **Aplicación** o el monitor en **Pantalla completa**.
 4. **Empieza a presentar.** Pulsa **Compartir → Iniciar presentación**. Activa la ventana y deja el puntero donde un clic haga avanzar las diapositivas. Los invitados pueden pulsar **Enviar clic** o <kbd>Espacio</kbd>.
 
 > **¿Cambió la presentación?** Pulsa **Cambiar destino**. Los mandos se pausan mientras eliges otra ventana. Pulsa **Compartir → Reanudar** para continuar con el mismo enlace, ponentes y contador.
+
+### Entrar sin instalar la app
+
+Quien presenta usa la app de escritorio. Los invitados pueden abrir el enlace de Internet desde su navegador, incluso con datos móviles. Si una app de mensajería bloquea la conexión, pulsa **Copiar enlace** y ábrelo en Safari o Chrome. En una sala de red local todos necesitan la app de escritorio.
+
+<p align="center"><img src="docs/assets/browser-es.png" width="240" alt="Invitación en un celular con Unirme desde el navegador y Mostrar QR"></p>
 
 ### Un mando que cabe en una línea
 
@@ -86,7 +92,7 @@ Pulsa las flechas junto a la chincheta. Arrastra el mando por los puntos de la i
 
 ![Clic cifrado del invitado al anfitrión](docs/assets/architecture-es.svg)
 
-El anfitrión ejecuta un servidor en **Go** en su computadora. El mando en **React** envía una solicitud. **Electron** comprueba la admisión, el destino y el foco antes de emitir el clic localmente. El contador confirma el envío. El avance depende de la presentación. Los invitados no pueden mover el puntero, elegir coordenadas ni escribir.
+El anfitrión ejecuta un servidor en **Go** en su computadora. Al unirte desde el navegador, el mando en **React** carga el cliente de Go como WebAssembly. Comprueba la huella del certificado de la invitación antes de enviar tu nombre. Tanto el navegador como la app envían solicitudes de clic. **Electron** comprueba la admisión, el destino y el foco antes de emitir el clic localmente. El contador confirma el envío. El avance depende de la presentación. Los invitados no pueden mover el puntero, elegir coordenadas ni escribir.
 
 | Conexión | Cuándo usarla | Recorrido |
 | --- | --- | --- |

@@ -1,0 +1,240 @@
+body {
+  background-color: color-mix(in srgb, var(--base) 94%, var(--accent));
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--accent) 12%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 19px 19px;
+}
+#root {
+  height: auto;
+  min-height: 100svh;
+  padding: 26px 14px;
+  font-size: 15px;
+}
+.pocket {
+  width: min(100%, 390px);
+  overflow: hidden;
+  border-radius: 26px;
+  background: var(--base);
+  box-shadow:
+    0 24px 70px #31155327,
+    0 0 0 1px var(--edge);
+}
+.band {
+  display: flex;
+  align-items: center;
+  color: #faf3e9;
+  background: #6828d9;
+  padding: 3px 10px 3px 20px;
+  border-bottom: 1px solid #fff5;
+}
+.band .crest {
+  color: inherit;
+  width: 25px;
+  height: 25px;
+  margin-right: 9px;
+}
+.band strong {
+  margin-right: auto;
+  font-size: 17px;
+  letter-spacing: -0.03em;
+}
+.pocket button {
+  touch-action: manipulation;
+}
+.band button {
+  width: 44px;
+  height: 44px;
+  color: inherit;
+}
+.band button:hover {
+  background: #fff2;
+}
+.pocket .art {
+  background: #6828d9;
+  color: #faf3e9;
+}
+.pocket .wordmark {
+  margin: auto;
+  width: min(100%, 34svh);
+  min-width: 212px;
+}
+.pocket main {
+  overflow: visible;
+  padding: 24px;
+}
+.pocket h1 {
+  font-size: 32px;
+  line-height: 1.15;
+}
+.pocket p {
+  color: var(--sub);
+  font-size: 15px;
+}
+.entry p {
+  margin: 9px 0 19px;
+}
+.entry form {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.entry label,
+.pocket .fields label {
+  font-weight: 700;
+  font-size: 14px;
+}
+.pocket input {
+  user-select: text;
+  font-size: 16px;
+  width: 100%;
+  border: 1px solid var(--edge);
+  background: var(--face);
+  color: var(--ink);
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin-bottom: 6px;
+}
+.pocket :is(.primary, .outline, .end) {
+  min-height: 48px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+.entry a {
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  font-weight: 700;
+}
+.extras {
+  display: flex;
+  justify-content: space-evenly;
+  margin-top: 10px;
+  gap: 6px;
+}
+.extras button {
+  min-height: 44px;
+  color: var(--accent);
+  font-size: 14px;
+}
+.pocket .entry {
+  padding-bottom: 10px;
+}
+.pocket footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 4px 18px;
+  border-top: 1px solid var(--edge);
+  color: var(--dim);
+  font-size: 12px;
+  font-weight: 600;
+}
+.pocket footer svg {
+  width: 14px;
+}
+.pocket :is(.state, .remote) {
+  min-height: min(530px, calc(100svh - 112px));
+  padding: 30px 22px;
+  gap: 22px;
+}
+.pocket .state .digits {
+  font-size: 40px;
+}
+.pocket .fields {
+  width: 100%;
+}
+.pocket .state svg[role='img'] {
+  width: min(100%, 272px);
+  height: auto;
+  border-radius: 12px;
+}
+.pocket .dial {
+  width: min(72vw, 42svh, 278px);
+  height: auto;
+  min-width: 170px;
+  aspect-ratio: 1;
+}
+.pocket .dial .key {
+  font-size: clamp(22px, 7vw, 30px);
+}
+.pocket .signal {
+  font-size: 16px;
+}
+.pocket .touchHelp {
+  display: none;
+}
+.pocket .end {
+  margin: 0;
+  padding: 0 24px;
+}
+.pocket .remote p[role='status'] {
+  font-size: 14px;
+}
+@media (pointer: coarse) {
+  .pocket .shortcut {
+    display: none;
+  }
+  .pocket .touchHelp {
+    display: block;
+  }
+}
+@media (max-width: 490px) {
+  body {
+    background: var(--base);
+  }
+  #root {
+    padding: 0;
+    display: block;
+  }
+  .pocket {
+    border-radius: 0;
+    box-shadow: none;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+  }
+  .band {
+    padding-top: max(3px, env(safe-area-inset-top));
+  }
+  .pocket footer {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .pocket main {
+    justify-content: center;
+  }
+  .pocket .remote {
+    justify-content: space-evenly;
+  }
+}
+@media (max-height: 660px) {
+  .pocket .entry {
+    padding: 14px 18px 4px;
+  }
+  .entry p {
+    margin: 6px 0 12px;
+  }
+  .pocket .wordmark {
+    width: 172px;
+    min-width: 0;
+  }
+  .pocket h1 {
+    font-size: 26px;
+  }
+}
+@media (max-height: 450px) and (orientation: landscape) {
+  .pocket .art,
+  .pocket .remote .shortcut,
+  .pocket .remote .touchHelp {
+    display: none;
+  }
+  .pocket .remote {
+    padding: 12px;
+    gap: 10px;
+  }
+}

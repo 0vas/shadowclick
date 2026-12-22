@@ -101,6 +101,9 @@ test('guides start on Internet, describe passwords and only offer desktop target
   for (const lang of ['', 'es']) {
     const html = readFileSync(resolve(process.env.GUIDE_ROOT || 'docs', lang, 'index.html'), 'utf8')
     const guide = html.slice(html.indexOf('id="quickstart"'))
+    expect(guide).toContain(lang ? 'Unirme desde el navegador' : 'Join in browser')
+    expect(guide).toContain(lang ? 'Mostrar QR' : 'Show QR')
+    expect(guide).toContain('WebAssembly')
     expect(guide).not.toMatch(/Pestaña|Practice deck|Chrome (?:or|o) Edge/i)
     expect(guide).toContain(lang ? 'Agregar contraseña' : 'Add password')
     expect(guide).toContain(lang ? '4 caracteres' : '4 characters')
