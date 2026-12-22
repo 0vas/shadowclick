@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/tls"
 	"encoding/json"
+	"errors"
 	"github.com/coder/websocket"
 	"io"
 	"net"
@@ -149,5 +150,84 @@ func TestGuestOrigins(t *testing.T) {
 		if allowedRoomRequest(r, "/room/abc") != c.valid {
 			t.Errorf("origin %q suffix %q", c.origin, c.suffix)
 		}
+	}
+}
+
+func TestAddressRotation(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	r, w := io.Pipe()
+	defer w.Close()
+	defer r.Close()
+	started := make(chan string, 5)
+	published := make(chan string, 5)
+	done := make(chan error, 1)
+	go func() {
+		done <- watchAddresses(ctx, r, func(check context.Context, host string) bool {
+			started <- host
+			if host == "slow.app.lhr.life" {
+				<-check.Done()
+			}
+			return true
+		}, func(host string) { published <- host })
+	}()
+	write := func(host string) {
+		t.Helper()
+		_, err := io.WriteString(w, `{"data":{"address":"`+host+`"}}`+"\n")
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	expect := func(ch chan string, want string) {
+		t.Helper()
+		select {
+		case got := <-ch:
+			if got != want {
+				t.Fatal(got)
+			}
+		case <-ctx.Done():
+			t.Fatal(want)
+		}
+	}
+	write("first.app.lhr.life")
+	expect(started, "first.app.lhr.life")
+	expect(published, "first.app.lhr.life")
+	write("first.app.lhr.life")
+	write("other.example")
+	write("slow.app.lhr.life")
+	expect(started, "slow.app.lhr.life")
+	write("last.app.lhr.life")
+	expect(started, "last.app.lhr.life")
+	expect(published, "last.app.lhr.life")
+	w.Close()
+	if <-done == nil || len(published) != 0 {
+		t.Fatal("stale address or missing EOF")
+	}
+}
+
+func TestGuestRetriesOnlyBeforeTLSVerification(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		first error
+		want  int
+	}{
+		{"connection interrupted", io.ErrUnexpectedEOF, 2},
+		{"timeout", context.DeadlineExceeded, 2},
+		{"certificate mismatch", errors.New("room certificate mismatch"), 1},
+		{"connected", nil, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			calls := 0
+			err := retryHandshake(context.Background(), 0, func() error {
+				calls++
+				if calls == 1 {
+					return tc.first
+				}
+				return nil
+			})
+			if calls != tc.want || (err != nil) != (tc.want == 1 && tc.first != nil) {
+				t.Fatalf("calls=%d error=%v", calls, err)
+			}
+		})
 	}
 }

@@ -29,7 +29,8 @@ function fixture() {
   return { procs, network, events }
 }
 const key = 'k'.repeat(22)
-const ready = (host: string) => JSON.stringify({ Type: 'ready', ID: host, Data: 'a'.repeat(64) }) + '\n'
+const ready = (host: string) =>
+  JSON.stringify({ Type: 'ready', ID: host, Data: 'a'.repeat(64) }) + '\n'
 test('si Cloudflare se queda colgado cambia de túnel y descarta el enlace tardío', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const { network, procs, events } = fixture()
@@ -72,4 +73,70 @@ test('dos proveedores caídos devuelven el selector en 19 segundos como máximo'
   await assert.rejects(pending)
   assert.equal(procs.length, 2)
   assert.ok(procs.every((p) => p.stdin.writableEnded))
+})
+
+test('la rotación de localhost.run actualiza la invitación sin cerrar el anfitrión', async () => {
+  const { network, procs, events } = fixture()
+  const pending = network.open('internet', key)
+  procs[0].emit('exit', 1)
+  const proc = procs[1]
+  try {
+    proc.stdout.write(ready('first.app.lhr.life'))
+    const room = await pending
+    events.length = 0
+    proc.stdout.write(ready('first.app.lhr.life'))
+    proc.stdout.write(ready('invalid.example.org'))
+    proc.stdout.write(ready('second.app.lhr.life').replace('a'.repeat(64), 'b'.repeat(64)))
+    proc.stdout.write(ready('second.app.lhr.life'))
+    assert.deepEqual(events, [
+      {
+        Type: 'invitation',
+        ID: '',
+        Data: room.invitation.replace('first.', 'second.'),
+      },
+    ])
+    assert.equal(proc.stdin.writableEnded, false)
+    assert.equal(procs.length, 2)
+  } finally {
+    network.stop()
+  }
+})
+
+test('al perder el túnel activo, retira el enlace y solo anuncia el reemplazo verificado', async () => {
+  const { network, procs, events } = fixture()
+  const pending = network.open('internet', key)
+  try {
+    procs[0].stdout.write(ready('first.trycloudflare.com'))
+    const room = await pending
+    procs[0].emit('exit', 1)
+    assert.equal(events[0]?.Type, 'reconnecting')
+    assert.equal(procs[1].config.Key, key)
+    procs[1].emit('exit', 1)
+    procs[2].stdout.write(ready('next.app.lhr.life'))
+    assert.equal(
+      events.at(-1).Data,
+      room.invitation.replace('first.trycloudflare.com', 'next.app.lhr.life'),
+    )
+    procs[2].emit('exit', 1)
+    assert.equal(events.at(-1), 'closed')
+    assert.equal(procs.length, 3)
+  } finally {
+    network.stop()
+  }
+})
+
+test('cerrar durante la reconexión impide que reaparezca la sala', async () => {
+  const { network, procs, events } = fixture()
+  const pending = network.open('internet', key)
+  procs[0].stdout.write(ready('first.trycloudflare.com'))
+  await pending
+  procs[0].emit('exit', 1)
+  network.stop()
+  assert.equal(procs.length, 2)
+  procs[1].stdout.write(ready('next.trycloudflare.com'))
+  procs[1].emit('exit', 1)
+  assert.deepEqual(
+    events.map((e) => e.Type),
+    ['reconnecting'],
+  )
 })

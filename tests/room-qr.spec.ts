@@ -45,7 +45,7 @@ for (const lang of ['es', 'en']) {
         await p.getByLabel('Contraseña').fill('secreto-123')
       }
       await create.click()
-      const url = await p.locator('code').innerText()
+      let url = await p.locator('code').innerText()
       await expect(share).toBeVisible({ timeout: 1200 })
       await expect(whatsapp).toHaveCount(0)
       await expect(qr).toHaveCount(0)
@@ -89,6 +89,22 @@ for (const lang of ['es', 'en']) {
         expect(code?.data).not.toContain('secreto-123')
       }
       await decode()
+      if (!es) {
+        url = url.replace('sample.app.lhr.life', 'renewed.app.lhr.life')
+        await app.evaluate(
+          ({ BrowserWindow }, next) =>
+            BrowserWindow.getAllWindows()[0].webContents.send('packet', {
+              Type: 'invitation',
+              ID: '',
+              Data: next,
+            }),
+          url,
+        )
+        await expect(p.locator('code')).toHaveText(url, { timeout: 1200 })
+        await expect(p.getByText('New link')).toBeVisible()
+        await expect(image).toBeVisible()
+        await decode()
+      }
       expect(await p.evaluate(() => [innerWidth, innerHeight])).toEqual([328, 464])
       expect(
         await lobby.evaluate(
@@ -127,14 +143,40 @@ for (const lang of ['es', 'en']) {
       await button(es ? 'Abrir admisión' : 'Unlock room').click()
       await expect(share).toBeVisible()
       if (webgl) await expect(shuriken).toBeVisible()
+      const packet = (Type: string, Data: string) =>
+        app.evaluate(
+          ({ BrowserWindow }, msg) =>
+            BrowserWindow.getAllWindows()[0].webContents.send('packet', msg),
+          { Type, ID: 'a'.repeat(48), Data },
+        )
+      if (!es) {
+        await packet('open', '123456')
+        await packet('data', 'name:Alex')
+        await button('Manage speakers').click()
+        await button('Admit Alex').click()
+        await expect(p.locator('.person')).toContainText('Alex')
+        url = url.replace('renewed.app.lhr.life', 'again.app.lhr.life')
+        await packet('invitation', url)
+        await expect(p.locator('code')).toHaveText(url)
+        await expect(p.locator('.person.admitted, .person .admitted')).toHaveCount(1)
+        await packet('reconnecting', '')
+        await expect(p.getByRole('status')).toContainText('Reconnecting')
+        await expect(share).toHaveCount(0)
+        await expect(p.locator('code,.person')).toHaveCount(0)
+        url = url.replace('again.app.lhr.life', 'another.trycloudflare.com')
+        await packet('invitation', url)
+        await expect(share).toBeVisible()
+        await expect(p.locator('.person')).toHaveCount(0)
+      }
       await button(es ? 'Elegir destino' : 'Choose target').click()
       await button(es ? 'Cancelar' : 'Cancel').click()
       await expect(p.locator('code')).toHaveText(url)
       await app.evaluate(({ BrowserWindow }) =>
-        BrowserWindow.getAllWindows()[0].webContents.send('stopped'),
+        BrowserWindow.getAllWindows()[0].webContents.send('stopped', 'tunnel'),
       )
       await expect(p.locator('dialog')).toHaveCount(0)
       await expect(share).toHaveCount(0)
+      await expect(p.getByRole('status')).toContainText(es ? 'túnel' : 'tunnel')
     } finally {
       await app.close()
     }

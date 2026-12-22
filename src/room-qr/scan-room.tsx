@@ -23,7 +23,8 @@ export function ScanRoom({ invitation, close }: { invitation: string; close?: ()
   const [sound, setSound] = useState(false)
   const current = useRef(false)
   useEffect(() => {
-    const surface = canvas.current!
+    const surface = canvas.current
+    if (!surface) return
     const controller = new AbortController()
     const { signal } = controller
     function skip() {
@@ -133,7 +134,7 @@ export function ScanRoom({ invitation, close }: { invitation: string; close?: ()
       )}
       <div className="scanArea">
         <div className="scanSquare" data-view={flat || fallback ? 'code' : 'blade'}>
-          {!fallback && <canvas ref={canvas} aria-hidden="true" />}
+          {!fallback && <canvas key={invitation} ref={canvas} aria-hidden="true" />}
           {(flat || fallback) && <RoomCode code={code} />}
           {!loaded && !fallback && <span role="status">{t('Preparando la invitación…')}</span>}
         </div>

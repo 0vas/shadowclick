@@ -190,7 +190,7 @@ export function mount(
     time = 0,
     frame = 0,
     last = 0,
-    progress = 0,
+    progress = initial ? 1 : 0,
     previous = -1
   function render(now: number) {
     if (signal.aborted) return

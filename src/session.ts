@@ -16,6 +16,8 @@ export type Status = {
   members: Member[]
   number?: string
   message?: string
+  invitation?: string
+  reconnecting?: boolean
   count: number
   ready: boolean
   locked: boolean
@@ -120,6 +122,17 @@ export class Session {
   private packet({ ID: id, Type: type, Data: data }: Packet) {
     if (this.closed) return
     const bridge = this.bridge!
+    if (this.host && type === 'reconnecting') {
+      // The old relay is gone. Its transport IDs and admissions are no longer valid.
+      this.links.clear()
+      clearTimeout(this.cooldown)
+      this.patch({ phase: 'lobby', members: [], reconnecting: true, message: '', ready: false })
+      return
+    }
+    if (this.host && type === 'invitation') {
+      this.patch({ invitation: data, reconnecting: false })
+      return
+    }
     const current = this.links.get(id)
     if (type === 'open') {
       if (
@@ -334,7 +347,8 @@ export class Session {
     }
   }
   private register(link: Link, name: string) {
-    if (!this.links.has(link.id) || this.status.locked || this.closed) return this.drop(link)
+    if (this.links.get(link.id) !== link || this.closed) return
+    if (this.status.locked) return this.drop(link)
     link.member = { id: link.id, name, number: link.number, approved: false, count: 0 }
     this.roster()
   }
@@ -504,7 +518,7 @@ export class Session {
     this.patch({ busy: true })
     try {
       const error = await window.desktop?.start()
-      if (this.closed) return
+      if (this.closed || this.status.reconnecting) return
       if (error) return this.patch({ message: error })
       this.patch({ phase: 'active', message: '' })
       if (!this.status.members.some((m) => m.approved)) return this.pause()

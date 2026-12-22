@@ -8,6 +8,7 @@ import (
 	"io"
 	"net"
 	"regexp"
+	"sync"
 	"time"
 
 	"golang.org/x/crypto/ssh"
@@ -95,6 +96,22 @@ func (t *tunnel) publishBackup(ctx context.Context, room, pin, path string) erro
 			raw.Close()
 		}
 	}()
+	return watchAddresses(ctx, output, func(check context.Context, address string) bool {
+		return waitForTunnel(check, 200*time.Millisecond, func() bool { return reachable(check, address, path, pin) })
+	}, func(host string) { t.emit(packet{"ready", host, pin}) })
+}
+
+// Free addresses rotate within the same SSH session. Keep the listener,
+// certificate and existing streams alive while verifying the new public route.
+func watchAddresses(ctx context.Context, output io.Reader, verify func(context.Context, string) bool, publish func(string)) error {
+	var mu sync.Mutex
+	var cancel context.CancelFunc
+	stop := func() {
+		if cancel != nil {
+			cancel()
+		}
+	}
+	defer func() { mu.Lock(); stop(); mu.Unlock() }()
 	scan := bufio.NewScanner(output)
 	var host string
 	for scan.Scan() {
@@ -102,15 +119,22 @@ func (t *tunnel) publishBackup(ctx context.Context, room, pin, path string) erro
 		if next == "" || next == host {
 			continue
 		}
-		if host != "" {
-			return errors.New("rotated room address")
-		}
+		mu.Lock()
+		stop()
 		host = next
-		go func(address string) {
-			if waitForTunnel(ctx, 200*time.Millisecond, func() bool { return reachable(ctx, address, path, pin) }) {
-				t.emit(packet{"ready", address, pin})
+		check, abort := context.WithCancel(ctx)
+		cancel = abort
+		mu.Unlock()
+		go func() {
+			if !verify(check, next) {
+				return
 			}
-		}(host)
+			mu.Lock()
+			defer mu.Unlock()
+			if check.Err() == nil {
+				publish(next)
+			}
+		}()
 	}
 	return errors.New("backup closed")
 }

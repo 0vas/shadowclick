@@ -62,7 +62,7 @@ contextBridge.exposeInMainWorld('desktop', {
   cancelOpen: () => ipcRenderer.invoke('cancelOpen'),
   stop: () => ipcRenderer.invoke('stop'),
   onStop(callback) {
-    const listener = () => callback()
+    const listener = (_, reason) => callback(reason)
     ipcRenderer.on('stopped', listener)
     return () => ipcRenderer.removeListener('stopped', listener)
   },

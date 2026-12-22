@@ -80,6 +80,11 @@ const english: Record<string, string> = {
     'Access closed. Check the password and join again.',
   Aplicación: 'App',
   'Pantalla completa': 'Full screen',
+  'Se perdió el túnel de Internet. Crea otra sala y comparte el nuevo enlace.':
+    'The Internet tunnel disconnected. Create another room and share its new link.',
+  'La sesión terminó al bloquear el equipo.': 'The session ended when this computer was locked.',
+  'La sesión terminó al entrar el equipo en reposo.': 'The session ended when this computer went to sleep.',
+  'Enlace nuevo': 'New link',
   'Cómo funciona': 'How it works',
   'Seguridad de la sesión': 'Session security',
   Cerrar: 'Close',

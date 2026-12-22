@@ -143,7 +143,7 @@ function App() {
   const [scope, select] = useState<Scope>('app')
   const [destinationName, setDestination] = useState('')
   const [access, ask] = useState(!!desktop?.permissions)
-  const [code, codeSet] = useState('')
+  const [originalCode, codeSet] = useState('')
   const [error, fail] = useState('')
   const [busy, wait] = useState(false)
   const [role, roleSet] = useState<Role>('host')
@@ -152,6 +152,7 @@ function App() {
   const [inviting, setInviting] = useState(false)
   const [online, setOnline] = useState(false)
   const [status, update] = useState<Status>(initial)
+  const code = status.invitation ?? originalCode
   const session = useRef<Session | null>(null)
   const operation = useRef(0)
   const selected = scopes.find((item) => item.value === scope)!
@@ -163,7 +164,7 @@ function App() {
   const full = active || paused
   const room = host && (phase === 'lobby' || full)
   const panel = room && (!full || managing)
-  const canInvite = online && !status.locked
+  const canInvite = online && !status.locked && !status.reconnecting
   const invitation = canInvite && inviting && panel
   const picking = choosing && room
   const mini = compact && full && !managing && !picking
@@ -208,9 +209,20 @@ function App() {
   }, [full])
   useEffect(
     () =>
-      desktop?.onStop(() =>
-        session.current?.end('La sesión terminó. Comprueba la conexión o pide otra invitación.'),
-      ),
+      desktop?.onStop((reason) => {
+        const causes: Record<string, string> = {
+          tunnel: 'Se perdió el túnel de Internet. Crea otra sala y comparte el nuevo enlace.',
+          connection: 'Se perdió la conexión con la sala.',
+          'lock-screen': 'La sesión terminó al bloquear el equipo.',
+          suspend: 'La sesión terminó al entrar el equipo en reposo.',
+          access: 'Revisa Accesibilidad y Grabación de pantalla.',
+          manual: 'La sesión se cerró.',
+        }
+        session.current?.end(
+          causes[reason || ''] ||
+            'La sesión terminó. Comprueba la conexión o pide otra invitación.',
+        )
+      }),
     [],
   )
   useEffect(() => {
@@ -229,6 +241,12 @@ function App() {
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
   }, [canClick, modal])
+
+  useEffect(() => {
+    if (!status.invitation) return
+    copySet(false)
+    setShareHint('')
+  }, [status.invitation])
 
   function back() {
     operation.current++
@@ -355,7 +373,7 @@ function App() {
   const destinationButton = (
     <button
       className="destination"
-      disabled={status.busy}
+      disabled={status.busy || status.reconnecting}
       onClick={openPicker}
       aria-label={targetAction}
       title={destinationName || targetAction}
@@ -674,9 +692,15 @@ function App() {
                       </button>
                     </div>
                     {invitation ? <ScanRoom invitation={code} /> : destinationButton}
-                    {!status.locked && (
+                    {status.reconnecting && <p role="status">{t('Reconectando la sala…')}</p>}
+                    {!status.locked && !status.reconnecting && (
                       <>
                         <div className="invite">
+                          {status.invitation && (
+                            <strong className="renewed" role="status">
+                              {t('Enlace nuevo')}
+                            </strong>
+                          )}
                           {full && !showCode ? (
                             <button onClick={() => reveal(true)}>{t('Mostrar código')}</button>
                           ) : (
@@ -740,7 +764,7 @@ function App() {
                           <p className="hint">{t('Comparen los números por voz.')}</p>
                         )}
                         <div className="roster">
-                          {status.members.length === 0 ? (
+                          {status.reconnecting ? null : status.members.length === 0 ? (
                             <div className="empty">
                               <p>
                                 {status.locked

@@ -1,3 +1,9 @@
+.invite .renewed {
+  color: var(--accent);
+  font-size: 11px;
+  margin-right: 6px;
+  white-space: nowrap;
+}
 .invite .shareButton {
   color: var(--accent);
   margin-left: auto;

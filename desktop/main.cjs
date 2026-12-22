@@ -81,7 +81,7 @@ function restrict(s) {
   s.on('will-download', (event) => event.preventDefault())
 }
 
-function stop(notify = false) {
+function stop(notify = false, reason = 'manual') {
   gate.stop()
   joining = false
   room = null
@@ -95,7 +95,7 @@ function stop(notify = false) {
   tray?.destroy()
   tray = null
   if (notify && main && !main.isDestroyed()) {
-    main.webContents.send('stopped')
+    main.webContents.send('stopped', reason)
     main.show()
   }
 }
@@ -250,7 +250,7 @@ async function start() {
   const selected = target
   if (target.fixture && !deck && !(await openDeck()))
     return 'No pudimos abrir la presentación. Revisa el enlace y los permisos de acceso.'
-  if (selected !== target) return 'La sesión se cerró.'
+  if (!room?.invitation || selected !== target) return 'La sesión se cerró.'
   if (!tray) {
     const image = nativeImage.createFromPath(file('tray.png')).resize({ width: 18, height: 18 })
     tray = new Tray(image)
@@ -272,7 +272,7 @@ async function click(ticket) {
       if (!access.screen || !access.accessibility) return 'access'
       return target.scope === 'app' ? 'window' : 'display'
     } catch {
-      stop(true)
+      stop(true, 'access')
       return 'access'
     }
   }
@@ -317,8 +317,15 @@ app.whenReady().then(() => {
   network = createNetwork(
     app,
     session.defaultSession,
-    () => stop(true),
+    () => stop(true, room?.online ? 'tunnel' : 'connection'),
     (packet) => {
+      if (packet.Type === 'reconnecting' && room?.online) {
+        gate.stop()
+        paused = true
+        refreshTray()
+        room.invitation = null
+      }
+      if (packet.Type === 'invitation' && room?.online) room.invitation = packet.Data
       if (main && !main.isDestroyed()) main.webContents.send('packet', packet)
     },
   )
@@ -363,7 +370,7 @@ app.whenReady().then(() => {
     stop()
     app.quit()
   })
-  for (const action of ['lock-screen', 'suspend']) powerMonitor.on(action, () => stop(true))
+  for (const action of ['lock-screen', 'suspend']) powerMonitor.on(action, () => stop(true, action))
   const ui = require('./live-ui.cjs').liveUI(app, main, () => !room && !joining && !pendingInvite)
   file = ui.file
   const handlers = {
@@ -447,7 +454,7 @@ app.whenReady().then(() => {
       return network.join(invitation)
     },
     copy: (invitation) => {
-      if (!parseConnection(invitation)) throw Error('Invitación no válida')
+      if (invitation !== room?.invitation || !parseConnection(invitation)) throw Error('Invitación no válida')
       return clipboard.writeText(invitation)
     },
     pin: (enabled) => {

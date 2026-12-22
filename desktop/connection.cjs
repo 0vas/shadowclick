@@ -55,10 +55,13 @@ function createNetwork(app, session, onFailure, onPacket, launch = spawn) {
   function startOnline(config) {
     online = true
     const hosting = !config.Host
+    let recovering = false
+    let lastRecovery = -Infinity
     return new Promise((resolve, reject) => {
       function attempt(backup) {
         const proc = (child = launch(file, [], { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true }))
         let started = false
+        let published
         const timer = setTimeout(fail, backup ? 14000 : 5000)
         cancelAttempt = () => {
           clearTimeout(timer)
@@ -71,13 +74,20 @@ function createNetwork(app, session, onFailure, onPacket, launch = spawn) {
           child = undefined
           proc.stdin.end()
           if (started) {
-            onFailure()
+            // One provider cycle per minute at most. Never restart a guest or
+            // reconnect after an explicit stop (child identity checked above).
+            if (!hosting || Date.now() - lastRecovery < 60000) return onFailure()
+            lastRecovery = Date.now()
+            recovering = true
+            onPacket({ Type: 'reconnecting', ID: '', Data: '' })
+            attempt(false)
             return
           }
           if (hosting && !backup) {
             onPacket({ Type: 'progress', ID: '', Data: 'localhost.run' })
             attempt(true)
-          } else reject(Error('No se pudo verificar el acceso por Internet'))
+          } else if (recovering) onFailure()
+          else reject(Error('No se pudo verificar el acceso por Internet'))
         }
         proc.once('exit', fail)
         proc.once('error', fail)
@@ -88,11 +98,15 @@ function createNetwork(app, session, onFailure, onPacket, launch = spawn) {
             if (!cloud.test(host) || host.endsWith('.app.lhr.life') !== backup)
               throw Error('Destino inválido')
             connection.invitation = makeConnection(host, config.Key, pin)
+            published = { host, pin }
           }
           clearTimeout(timer)
           cancelAttempt = undefined
           started = true
-          resolve(connection)
+          if (recovering) {
+            recovering = false
+            onPacket({ Type: 'invitation', ID: '', Data: connection.invitation })
+          } else resolve(connection)
         }
         require('node:readline')
           .createInterface({ input: proc.stdout })
@@ -101,7 +115,21 @@ function createNetwork(app, session, onFailure, onPacket, launch = spawn) {
             try {
               const msg = JSON.parse(line)
               if (!started && msg.Type === 'ready' && hosting) accept(msg.ID, msg.Data)
-              else if (started) onPacket(msg)
+              else if (started && msg.Type === 'ready') {
+                // Only the current relay can rotate its own verified backup address.
+                if (
+                  !backup ||
+                  !published ||
+                  published.pin !== msg.Data ||
+                  published.host === msg.ID ||
+                  typeof msg.ID !== 'string' ||
+                  !cloud.test(msg.ID) ||
+                  !msg.ID.endsWith('.app.lhr.life')
+                ) return
+                const link = makeConnection(msg.ID, config.Key, published.pin)
+                published.host = msg.ID
+                onPacket({ Type: 'invitation', ID: '', Data: link })
+              } else if (started) onPacket(msg)
             } catch {
               fail()
             }

@@ -63,6 +63,6 @@ interface Window {
     click: (ticket: string) => Promise<true | ClickBlock>
     cancelOpen: () => Promise<void>
     stop: () => Promise<void>
-    onStop: (callback: () => void) => () => void
+    onStop: (callback: (reason?: string) => void) => () => void
   }
 }

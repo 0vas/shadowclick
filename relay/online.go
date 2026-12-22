@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"os"
@@ -63,6 +64,21 @@ func allowedRoomRequest(r *http.Request, path string) bool {
 		(r.URL.Path == path+"/file" && len(origins) == 1 && origins[0] == "null")
 }
 
+// A rotated domain may accept a WebSocket before the tunnel can carry TLS.
+// Retry one interrupted handshake, never a certificate error or an admitted session.
+func retryHandshake(ctx context.Context, delay time.Duration, connect func() error) error {
+	err := connect()
+	if !errors.Is(err, io.EOF) && !errors.Is(err, io.ErrUnexpectedEOF) && !os.IsTimeout(err) {
+		return err
+	}
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-time.After(delay):
+		return connect()
+	}
+}
+
 func online(in *bufio.Reader, cfg config) error {
 	if !regexp.MustCompile("^[a-zA-Z0-9_-]{22}$").MatchString(cfg.Key) {
 		return errors.New("bad key")
@@ -78,19 +94,28 @@ func online(in *bufio.Reader, cfg config) error {
 		}
 		dial, stop := context.WithTimeout(ctx, 20*time.Second)
 		defer stop()
-		for {
-			ws, _, err := websocket.Dial(dial, "wss://"+cfg.Host+path, dialOptions())
-			if err == nil {
-				defer ws.CloseNow()
-				t.serve(pinnedClient(websocket.NetConn(ctx, ws, websocket.MessageBinary), cfg.Pin), false)
-				return nil
+		return retryHandshake(dial, time.Second, func() error {
+			for {
+				ws, _, err := websocket.Dial(dial, "wss://"+cfg.Host+path, dialOptions())
+				if err == nil {
+					defer ws.CloseNow()
+					c := pinnedClient(websocket.NetConn(ctx, ws, websocket.MessageBinary), cfg.Pin)
+					handshake, finish := context.WithTimeout(dial, 8*time.Second)
+					err = c.HandshakeContext(handshake)
+					finish()
+					if err != nil {
+						return err
+					}
+					t.serve(c, false)
+					return nil
+				}
+				select {
+				case <-dial.Done():
+					return err
+				case <-time.After(time.Second):
+				}
 			}
-			select {
-			case <-dial.Done():
-				return err
-			case <-time.After(time.Second):
-			}
-		}
+		})
 	}
 	cert, pin, err := certificate(net.IPv4(127, 0, 0, 1))
 	if err != nil {
