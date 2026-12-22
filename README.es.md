@@ -24,23 +24,23 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.3/ShadowClick-1.0.3-universal.dmg"><img src="docs/assets/macos.svg" alt="Descargar para macOS · DMG · Apple Silicon + Intel" width="226"></a>
-  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.3/ShadowClick-1.0.3-windows-x64.exe"><img src="docs/assets/windows.svg" alt="Descargar para Windows · EXE · x64" width="226"></a>
-  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.3/ShadowClick-1.0.3-linux-x86_64.AppImage"><img src="docs/assets/linux.svg" alt="Descargar para Linux · AppImage · x86_64" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.4/ShadowClick-1.0.4-universal.dmg"><img src="docs/assets/macos.svg" alt="Descargar para macOS · DMG · Apple Silicon + Intel" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.4/ShadowClick-1.0.4-windows-x64.exe"><img src="docs/assets/windows.svg" alt="Descargar para Windows · EXE · x64" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.4/ShadowClick-1.0.4-linux-x86_64.AppImage"><img src="docs/assets/linux.svg" alt="Descargar para Linux · AppImage · x86_64" width="226"></a>
 </p>
 
 <p align="center">
   DMG firmado y notarizado para macOS. Windows y Linux se distribuyen sin firma.<br>
   <a href="https://0vas.github.io/shadowclick/docs/es/#install">Guía de instalación</a> &nbsp; · &nbsp;
-  <a href="https://github.com/0vas/shadowclick/releases/tag/v1.0.3">v1.0.3 · SHA-256</a> &nbsp; · &nbsp;
+  <a href="https://github.com/0vas/shadowclick/releases/tag/v1.0.4">v1.0.4 · SHA-256</a> &nbsp; · &nbsp;
   <a href="https://0vas.github.io/shadowclick/docs/es/#help">Solución de problemas</a>
 </p>
 
 ### Actualizar ShadowClick
 
-Si tienes la versión 1.0.2 o una anterior, cierra ShadowClick e instala la 1.0.3 una vez para activar las actualizaciones completas.
+Si tienes la versión 1.0.2 o una anterior, cierra ShadowClick e instala la 1.0.4 una vez para activar las actualizaciones completas.
 
-Para las próximas versiones, sal de la sala y abre **Preferencias → Buscar actualizaciones** en Inicio. Pulsa **Actualizar y reiniciar**. ShadowClick descarga y verifica el paquete de tu sistema, se cierra y vuelve a abrirse. Puedes cancelar durante la descarga.
+Si tienes la 1.0.3 o una versión posterior, sal de la sala y abre **Preferencias → Buscar actualizaciones** en Inicio. Pulsa **Actualizar y reiniciar**. ShadowClick descarga y verifica el paquete de tu sistema, se cierra y vuelve a abrirse. Puedes cancelar durante la descarga.
 
 ## Tu primera sala
 
@@ -53,7 +53,7 @@ Para las próximas versiones, sal de la sala y abre **Preferencias → Buscar ac
 </p>
 
 1. **Crea la sala.** Elige **Internet · Automática** si están en redes distintas. **Agregar contraseña** está desactivado por defecto. Si lo activas, escribe al menos 4 caracteres.
-2. **Invita a los demás.** En las salas de Internet, toca la shuriken para mostrar el QR. Toca el código para ocultarlo. Usa **Compartir** para enviar el enlace por WhatsApp o correo. Si usas contraseña, envíala por otro canal. En una sala de Internet, cada invitado abre el enlace, escribe su nombre y pulsa **Unirme desde el navegador**. En la versión 1.0.3, WhatsApp aparece directamente en la sala. Para mostrar el QR en esa versión, abre la invitación en el navegador y pulsa **Mostrar QR**.
+2. **Invita a los demás.** En las salas de Internet, toca la shuriken para mostrar el QR. Toca el código para ocultarlo. Usa **Compartir** para enviar el enlace por WhatsApp o correo. Si usas contraseña, envíala por otro canal. En una sala de Internet, cada invitado abre el enlace, escribe su nombre y pulsa **Unirme desde el navegador**.
 3. **Verifica a cada ponente.** Abre el contador de ponentes para revisar las solicitudes. Comparen los seis dígitos por voz antes de admitirlo. En **Elegir destino**, selecciona la ventana en **Aplicación** o el monitor en **Pantalla completa**.
 4. **Empieza a presentar.** Pulsa **Compartir → Iniciar presentación**. Activa la ventana y deja el puntero donde un clic haga avanzar las diapositivas. Los invitados pueden pulsar **Enviar clic** o <kbd>Espacio</kbd>.
 
@@ -132,7 +132,7 @@ GitHub Actions prueba los instaladores en las tres plataformas. Dos equipos inde
 2. Abre el DMG y arrastra ShadowClick sobre Aplicaciones. Si actualizas la app, cierra la copia anterior antes de reemplazarla.
 3. Expulsa la imagen de disco y abre ShadowClick desde Aplicaciones. Confirma el diálogo de apertura de macOS. Los invitados pueden pulsar **Continuar** sin autorizar capturas ni clics locales.
 
-Comparte el enlace de descarga. Si una app de mensajería guardó el archivo y macOS informa «File created by an AppSandbox, exec/open not allowed», descarga una copia nueva directamente desde el navegador y repite la instalación. No es necesario desactivar Gatekeeper. El archivo `.dmg.sha256` de la misma versión permite comprobar la descarga con `shasum -a 256 -c ShadowClick-1.0.3-universal.dmg.sha256`.
+Comparte el enlace de descarga. Si una app de mensajería guardó el archivo y macOS informa «File created by an AppSandbox, exec/open not allowed», descarga una copia nueva directamente desde el navegador y repite la instalación. No es necesario desactivar Gatekeeper. El archivo `.dmg.sha256` de la misma versión permite comprobar la descarga con `shasum -a 256 -c ShadowClick-1.0.4-universal.dmg.sha256`.
 
 ### Unirse desde otra computadora
 
