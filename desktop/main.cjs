@@ -400,6 +400,16 @@ app.whenReady().then(() => {
           ? 'https://0vas.github.io/shadowclick/docs/es/'
           : 'https://0vas.github.io/shadowclick/docs/',
       ),
+    shareEmail: async () => {
+      const link = room?.invitation
+      if (!link || !parseConnection(link)) throw Error('Invalid room')
+      const subject = locale === 'es' ? 'Invitación a ShadowClick' : 'ShadowClick invitation'
+      const intro = locale === 'es' ? 'Únete a mi sala de ShadowClick' : 'Join my ShadowClick room'
+      const body = intro + '\r\n\r\n' + link
+      await shell.openExternal(
+        'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body),
+      )
+    },
     shareWhatsApp: async () => {
       const link = room?.invitation
       if (!link || !parseConnection(link)) throw Error('Invalid room')

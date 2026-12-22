@@ -79,6 +79,7 @@ async function smoke(executablePath) {
     assert(code.startsWith('https://0vas.github.io/shadowclick/join/#'))
     if (process.env.TEST_TUNNEL)
       assert(code.includes('.trycloudflare.com/') || code.includes('.app.lhr.life/'))
+    if (process.env.TEST_TUNNEL) await press(host, 'Gestionar ponentes')
     const guest = await open('guest')
     const appURL = code.replace('https://0vas.github.io/shadowclick/join/', 'shadowclick://join/')
     if (process.platform === 'darwin') {

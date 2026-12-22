@@ -89,6 +89,7 @@ async function capture(locale) {
     await guest.locator('input[type=password]').fill(secret)
     await press(guest, text('Verify password', 'Verificar contraseña'))
     const number = await guest.locator('.digits').innerText({ timeout: 14000 })
+    if (process.env.TEST_TUNNEL) await press(host, text('Manage speakers', 'Gestionar ponentes'))
     await expect(host.locator('.person')).toContainText(number)
     await shot(guest, 'verify')
     await shot(host, 'room')

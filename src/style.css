@@ -1487,15 +1487,6 @@ header .pin[aria-pressed='true'] {
   flex: 1;
   min-width: 0;
 }
-.invite .whatsapp {
-  gap: 4px;
-  color: var(--live);
-  margin-left: auto;
-  padding-inline: 5px;
-}
-.invite .whatsapp:hover {
-  background: var(--base);
-}
 :root[data-theme='dark'] .art {
   background: #5821b2;
   color: #fff6ec;

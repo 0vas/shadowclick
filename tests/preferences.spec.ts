@@ -1,6 +1,6 @@
 import { test, expect, _electron as electron } from '@playwright/test'
 
-test('settings persist and WhatsApp prepares just the unlocked invitation', async () => {
+test('settings persist and Share prepares a private email draft or WhatsApp invitation', async () => {
   const app = await electron.launch({
     args: ['.', '--shadowclick-test-deck', '--shadowclick-language=en'],
     env: { ...process.env, SHADOWCLICK_TEST: '1' },
@@ -14,7 +14,7 @@ test('settings persist and WhatsApp prepares just the unlocked invitation', asyn
     await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
     const picker = (name: string) => page.getByRole('combobox', { name, exact: true })
     const effect = picker('Click effect')
-    await expect(effect).toHaveValue('alternate', {timeout: 1200})
+    await expect(effect).toHaveValue('alternate', { timeout: 1200 })
     await effect.selectOption('kunai')
     const theme = picker('Theme')
     await expect(theme).toHaveValue('system', { timeout: 1500 })
@@ -51,6 +51,7 @@ test('settings persist and WhatsApp prepares just the unlocked invitation', asyn
     await picker('Theme').selectOption('dark')
     await button('Done').click()
     await expect(page.locator('code')).toHaveText(code)
+    await expect(button('Generate QR')).toHaveCount(0)
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
     await app.evaluate(({ shell, clipboard }) => {
@@ -61,6 +62,7 @@ test('settings persist and WhatsApp prepares just the unlocked invitation', asyn
         ;(globalThis as any).copied = text
       }
     })
+    await button('Share').click()
     await button('Share via WhatsApp').click()
     const opened = () => app.evaluate(() => (globalThis as any).opened)
     await expect.poll(opened).toBe('whatsapp://send?text=' + encodeURIComponent(code))
@@ -70,10 +72,30 @@ test('settings persist and WhatsApp prepares just the unlocked invitation', asyn
         ;(globalThis as any).opened = url
       }
     })
+    await button('Share').click()
     await button('Share via WhatsApp').click()
     await expect.poll(opened).toBe('https://web.whatsapp.com/')
     expect(await app.evaluate(() => (globalThis as any).copied)).toBe(code)
+    await button('Share').click()
+    await expect(button('Generate QR')).toHaveCount(0)
+    await button('Share via email').click()
+    await expect.poll(opened).toMatch(/^mailto:\?/)
+    const draft = new URL(await opened())
+    expect(draft.pathname).toBe('')
+    expect(draft.searchParams.get('subject')).toBe('ShadowClick invitation')
+    expect(draft.searchParams.get('body')).toContain(code)
+    expect(draft.hash).toBe('')
+    expect([...draft.searchParams.keys()]).toEqual(['subject', 'body'])
+    await app.evaluate(({ shell }) => {
+      shell.openExternal = async () => {
+        throw Error('no mail client')
+      }
+    })
+    await button('Share').click()
+    await button('Share via email').click()
+    await expect(page.locator('.serverHint')).toContainText('Copy the link')
     await button('Lock room').click()
+    await expect(button('Share')).toHaveCount(0)
     await expect(button('Share via WhatsApp')).toHaveCount(0)
     expect(await page.evaluate(() => [innerWidth, innerHeight])).toEqual([328, 464])
   } finally {

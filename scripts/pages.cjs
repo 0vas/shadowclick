@@ -31,6 +31,9 @@ async function buildGuest() {
     esbuild: { jsx: 'automatic' },
     build: { outDir: out, emptyOutDir: true, target: 'es2020' },
   })
+  for (const name of ['three.txt', 'uqr.txt']) {
+    fs.cpSync(path.join(root, 'public/licenses', name), path.join(out, 'licenses', name))
+  }
   const cwd = path.join(root, 'relay')
   const wasm = path.join(out, 'guest.wasm')
   const goroot = execFileSync('go', ['env', 'GOROOT'], { cwd, encoding: 'utf8' }).trim()

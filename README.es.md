@@ -47,14 +47,14 @@ Para las próximas versiones, sal de la sala y abre **Preferencias → Buscar ac
 <p align="center">
   <img src="docs/assets/create-es.png" width="30%" alt="Crear una sala por Internet">
   &nbsp;
-  <img src="docs/assets/room-es.png" width="30%" alt="Verificar a un ponente">
+  <img src="docs/assets/invite-es.png" width="30%" alt="Toca la shuriken para mostrar el QR">
   &nbsp;
   <img src="docs/assets/dark-es.png" width="30%" alt="Enviar un clic">
 </p>
 
 1. **Crea la sala.** Elige **Internet · Automática** si están en redes distintas. **Agregar contraseña** está desactivado por defecto. Si lo activas, escribe al menos 4 caracteres.
-2. **Invita a los demás.** Copia el enlace o compártelo por WhatsApp. Si usas contraseña, envíala por otro canal. En una sala de Internet, cada invitado abre el enlace, escribe su nombre y pulsa **Unirme desde el navegador**. Para pasar al celular, abre la invitación original en la computadora y pulsa **Mostrar QR**.
-3. **Verifica a cada ponente.** Comparen los seis dígitos por voz antes de admitirlo. En **Elegir destino**, selecciona la ventana en **Aplicación** o el monitor en **Pantalla completa**.
+2. **Invita a los demás.** En las salas de Internet, toca la shuriken para mostrar el QR. Toca el código para ocultarlo. Usa **Compartir** para enviar el enlace por WhatsApp o correo. Si usas contraseña, envíala por otro canal. En una sala de Internet, cada invitado abre el enlace, escribe su nombre y pulsa **Unirme desde el navegador**. En la versión 1.0.3, WhatsApp aparece directamente en la sala. Para mostrar el QR en esa versión, abre la invitación en el navegador y pulsa **Mostrar QR**.
+3. **Verifica a cada ponente.** Abre el contador de ponentes para revisar las solicitudes. Comparen los seis dígitos por voz antes de admitirlo. En **Elegir destino**, selecciona la ventana en **Aplicación** o el monitor en **Pantalla completa**.
 4. **Empieza a presentar.** Pulsa **Compartir → Iniciar presentación**. Activa la ventana y deja el puntero donde un clic haga avanzar las diapositivas. Los invitados pueden pulsar **Enviar clic** o <kbd>Espacio</kbd>.
 
 > **¿Cambió la presentación?** Pulsa **Cambiar destino**. Los mandos se pausan mientras eliges otra ventana. Pulsa **Compartir → Reanudar** para continuar con el mismo enlace, ponentes y contador.

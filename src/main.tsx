@@ -3,7 +3,6 @@ import { Preferences, usePreferences } from './preferences'
 import {
   ExternalLink,
   Settings,
-  MessageCircle,
   Minimize2,
   Maximize2,
   MonitorUp,
@@ -30,9 +29,12 @@ import {
   LoaderCircle,
   AppWindow,
   LockOpen,
+  QrCode,
   Users,
 } from 'lucide-react'
 import { Dial } from './dial'
+import { ScanRoom } from './room-qr/scan-room'
+import { RoomShare } from './room-share'
 import { clickCount } from './choreography'
 import { Crest, Wordmark } from './poster'
 import { JoinForm, GuestControl } from './guest'
@@ -84,7 +86,7 @@ function Dialog({
     <dialog
       ref={ref}
       aria-label={title}
-      onCancel={(e) => locked ? e.preventDefault() : close()}
+      onCancel={(e) => (locked ? e.preventDefault() : close())}
       onClick={(e) => {
         if (!locked && e.target === ref.current) close()
       }}
@@ -104,13 +106,18 @@ function App() {
   const preferences = usePreferences()
   const { t, locale } = preferences
   const [shareHint, setShareHint] = useState('')
-  async function share() {
+  async function share(channel: 'whatsapp' | 'email') {
     setShareHint('')
     try {
+      if (channel === 'email') return await desktop!.shareEmail()
       const result = await desktop!.shareWhatsApp()
       if (result === 'web') setShareHint('Pega el enlace en WhatsApp Web.')
     } catch {
-      setShareHint('No se pudo abrir WhatsApp. Copia el enlace.')
+      setShareHint(
+        channel === 'email'
+          ? 'No se pudo abrir el correo. Copia el enlace.'
+          : 'No se pudo abrir WhatsApp. Copia el enlace.',
+      )
     }
   }
   const [page, go] = useState<Screen>('home')
@@ -142,6 +149,8 @@ function App() {
   const [role, roleSet] = useState<Role>('host')
   const [copied, copySet] = useState(false)
   const [showCode, reveal] = useState(false)
+  const [inviting, setInviting] = useState(false)
+  const [online, setOnline] = useState(false)
   const [status, update] = useState<Status>(initial)
   const session = useRef<Session | null>(null)
   const operation = useRef(0)
@@ -154,6 +163,8 @@ function App() {
   const full = active || paused
   const room = host && (phase === 'lobby' || full)
   const panel = room && (!full || managing)
+  const canInvite = online && !status.locked
+  const invitation = canInvite && inviting && panel
   const picking = choosing && room
   const mini = compact && full && !managing && !picking
   useEffect(() => {
@@ -247,6 +258,8 @@ function App() {
   function connect(role: Role, network: Connection, protection?: string) {
     fail('')
     roleSet(role)
+    setInviting(role === 'host' && !!network.online)
+    setOnline(Boolean(network.online))
     codeSet(network.invitation || network.key)
     update(initial)
     go('session')
@@ -277,6 +290,7 @@ function App() {
       const error = await desktop.prepare(choice)
       if (id !== operation.current) return
       if (error) return fail(error)
+      setInviting(false)
       select(choice.scope)
       setDestination(title || t(scopes.find((item) => item.value === choice.scope)!.name))
       choose(false)
@@ -338,6 +352,19 @@ function App() {
 
   const targetLabel = destinationName || t(selected.name)
   const targetAction = t(destinationName ? 'Cambiar destino' : 'Elegir destino')
+  const destinationButton = (
+    <button
+      className="destination"
+      disabled={status.busy}
+      onClick={openPicker}
+      aria-label={targetAction}
+      title={destinationName || targetAction}
+    >
+      {destinationName ? <selected.icon /> : <MonitorUp />}
+      <span>{destinationName || targetAction}</span>
+      {destinationName ? <Pencil /> : <ArrowRight />}
+    </button>
+  )
   const toolbar = picking || page === 'create' || page === 'join' || (managing && full)
   const people = pending
     ? pending + t(' en espera')
@@ -477,7 +504,9 @@ function App() {
               page === 'create' || picking
                 ? 'pickerPage'
                 : panel
-                  ? 'room'
+                  ? invitation
+                    ? 'room welcoming'
+                    : 'room'
                   : full
                     ? 'remote'
                     : page === 'session'
@@ -592,16 +621,41 @@ function App() {
                     <div className="roomhead">
                       <div>
                         <h1>
-                          {full ? t('Ponentes') : t('Tu sala')}
+                          {full && !invitation ? t('Ponentes') : t('Tu sala')}
                           <Crest />
                         </h1>
                       </div>
+                      {canInvite && (
+                        <button
+                          className={
+                            'outline switchPanel' + (pending && invitation ? ' attention' : '')
+                          }
+                          aria-label={
+                            invitation ? t('Gestionar ponentes') : t('Mostrar invitación')
+                          }
+                          title={invitation ? t('Gestionar ponentes') : t('Mostrar invitación')}
+                          onClick={() => setInviting(!inviting)}
+                        >
+                          {invitation ? (
+                            <>
+                              <Users />
+                              {pending ? people : admitted + 1 + '/' + capacity}
+                            </>
+                          ) : (
+                            <>
+                              <QrCode />
+                              {t('Invitar')}
+                            </>
+                          )}
+                        </button>
+                      )}
                       <button
                         className="outline lock"
                         aria-label={status.locked ? t('Abrir admisión') : t('Bloquear acceso')}
                         title={status.locked ? t('Abrir admisión') : t('Bloquear acceso')}
                         onClick={() => {
                           reveal(false)
+                          setInviting(status.locked)
                           setShareHint('')
                           session.current?.lock()
                         }}
@@ -614,22 +668,12 @@ function App() {
                         ) : (
                           <>
                             <LockOpen />
-                            {t('Bloquear')}
+                            {!invitation && t('Bloquear')}
                           </>
                         )}
                       </button>
                     </div>
-                    <button
-                      className="destination"
-                      disabled={status.busy}
-                      onClick={openPicker}
-                      aria-label={targetAction}
-                      title={destinationName || targetAction}
-                    >
-                      {destinationName ? <selected.icon /> : <MonitorUp />}
-                      <span>{destinationName || targetAction}</span>
-                      {destinationName ? <Pencil /> : <ArrowRight />}
-                    </button>
+                    {invitation ? <ScanRoom invitation={code} /> : destinationButton}
                     {!status.locked && (
                       <>
                         <div className="invite">
@@ -647,15 +691,7 @@ function App() {
                               <X />
                             </button>
                           )}
-                          <button
-                            className="whatsapp"
-                            onClick={share}
-                            title={t('Compartir por WhatsApp')}
-                            aria-label={t('Compartir por WhatsApp')}
-                          >
-                            <MessageCircle />
-                            WhatsApp
-                          </button>
+                          <RoomShare share={share} />
                           <button
                             className="copy"
                             title={copied ? t('Copiado') : t('Copiar código')}
@@ -665,101 +701,122 @@ function App() {
                             {copied ? <Check /> : <Copy />}
                           </button>
                         </div>
-                        <p className="serverHint" aria-live="polite">
-                          {shareHint
-                            ? t(shareHint)
-                            : code.includes('.app.lhr.life/')
-                              ? 'Internet · localhost.run'
-                              : code.includes('.trycloudflare.com/')
-                                ? t('Internet · Enlace privado')
-                                : t('Red local · Solo en la misma red')}
-                        </p>
+                        {(!invitation || shareHint) && (
+                          <p className="serverHint" aria-live="polite">
+                            {shareHint
+                              ? t(shareHint)
+                              : code.includes('.app.lhr.life/')
+                                ? 'Internet · localhost.run'
+                                : code.includes('.trycloudflare.com/')
+                                  ? t('Internet · Enlace privado')
+                                  : t('Red local · Solo en la misma red')}
+                          </p>
+                        )}
                       </>
                     )}
-                    <div className="rosterTitle">
-                      <span>
-                        <Users />
-                        {t('Ponentes ·')} {admitted + 1}/{capacity}
-                      </span>
-                      <span>{pending ? pending + t(' en espera') : count + t(' clics')}</span>
-                    </div>
-                    {pending > 0 && <p className="hint">{t('Comparen los números por voz.')}</p>}
-                    <div className="roster">
-                      {status.members.length === 0 ? (
-                        <div className="empty">
-                          <p>
-                            {status.locked
-                              ? t('La admisión está cerrada.')
-                              : t('Esperando a los demás ponentes…')}
-                          </p>
-                          <p className="hint">
-                            {status.locked
-                              ? t('Abre la admisión para recibir solicitudes.')
-                              : t('Comparte la invitación en privado.')}
-                          </p>
-                        </div>
-                      ) : (
-                        status.members.map((m) => (
-                          <div key={m.id} className="person">
-                            <span className="personName">
-                              <i aria-hidden="true">{m.name.charAt(0).toUpperCase()}</i>
-                              <b>{m.name}</b>
-                            </span>
-                            {!m.approved && <span className="number">{m.number}</span>}
-                            {m.approved ? (
-                              <span className="meta admitted">
-                                <Check />
-                                {m.count} {m.count === 1 ? t('clic') : t('clics')}
-                              </span>
-                            ) : (
-                              <button
-                                className="primary"
-                                aria-label={t('Admitir a ') + m.name}
-                                title={t('Admitir a ') + m.name}
-                                onClick={() => session.current?.admit(m.id)}
-                              >
-                                <Check />
-                              </button>
-                            )}
-                            <button
-                              className="round"
-                              title={m.approved ? t('Retirar') : t('Rechazar')}
-                              aria-label={
-                                (m.approved ? t('Retirar a ') : t('Rechazar a ')) + m.name
-                              }
-                              onClick={() => session.current?.remove(m.id)}
-                            >
-                              <X />
-                            </button>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                    <div className="roomControls">
-                      <button
-                        className="primary"
-                        disabled={!destinationName || (!active && !admitted) || status.busy}
-                        onClick={() => {
-                          if (active) session.current?.pause()
-                          else session.current?.start()
-                          if (full) manage(false)
-                        }}
-                      >
-                        {active ? (
-                          t('Pausar clics')
+                    {invitation ? (
+                      <div className="inviteFooter">
+                        {destinationButton}
+                        {full ? (
+                          <button className="end" onClick={() => setInviting(false)}>
+                            {t('Ponentes')}
+                          </button>
                         ) : (
-                          <>
-                            <Play />
-                            {paused ? t('Reanudar clics') : t('Iniciar presentación')}
-                          </>
+                          <button className="end" onClick={back}>
+                            {t('Cerrar sala')}
+                          </button>
                         )}
-                      </button>
-                      {!full && (
-                        <button className="end" onClick={back}>
-                          {t('Cerrar sala')}
-                        </button>
-                      )}
-                    </div>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="rosterTitle">
+                          <span>
+                            <Users />
+                            {t('Ponentes ·')} {admitted + 1}/{capacity}
+                          </span>
+                          <span>{pending ? pending + t(' en espera') : count + t(' clics')}</span>
+                        </div>
+                        {pending > 0 && (
+                          <p className="hint">{t('Comparen los números por voz.')}</p>
+                        )}
+                        <div className="roster">
+                          {status.members.length === 0 ? (
+                            <div className="empty">
+                              <p>
+                                {status.locked
+                                  ? t('La admisión está cerrada.')
+                                  : t('Esperando a los demás ponentes…')}
+                              </p>
+                              <p className="hint">
+                                {status.locked
+                                  ? t('Abre la admisión para recibir solicitudes.')
+                                  : t('Comparte la invitación en privado.')}
+                              </p>
+                            </div>
+                          ) : (
+                            status.members.map((m) => (
+                              <div key={m.id} className="person">
+                                <span className="personName">
+                                  <i aria-hidden="true">{m.name.charAt(0).toUpperCase()}</i>
+                                  <b>{m.name}</b>
+                                </span>
+                                {!m.approved && <span className="number">{m.number}</span>}
+                                {m.approved ? (
+                                  <span className="meta admitted">
+                                    <Check />
+                                    {m.count} {m.count === 1 ? t('clic') : t('clics')}
+                                  </span>
+                                ) : (
+                                  <button
+                                    className="primary"
+                                    aria-label={t('Admitir a ') + m.name}
+                                    title={t('Admitir a ') + m.name}
+                                    onClick={() => session.current?.admit(m.id)}
+                                  >
+                                    <Check />
+                                  </button>
+                                )}
+                                <button
+                                  className="round"
+                                  title={m.approved ? t('Retirar') : t('Rechazar')}
+                                  aria-label={
+                                    (m.approved ? t('Retirar a ') : t('Rechazar a ')) + m.name
+                                  }
+                                  onClick={() => session.current?.remove(m.id)}
+                                >
+                                  <X />
+                                </button>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                        <div className="roomControls">
+                          <button
+                            className="primary"
+                            disabled={!destinationName || (!active && !admitted) || status.busy}
+                            onClick={() => {
+                              if (active) session.current?.pause()
+                              else session.current?.start()
+                              if (full) manage(false)
+                            }}
+                          >
+                            {active ? (
+                              t('Pausar clics')
+                            ) : (
+                              <>
+                                <Play />
+                                {paused ? t('Reanudar clics') : t('Iniciar presentación')}
+                              </>
+                            )}
+                          </button>
+                          {!full && (
+                            <button className="end" onClick={back}>
+                              {t('Cerrar sala')}
+                            </button>
+                          )}
+                        </div>
+                      </>
+                    )}
                   </>
                 )}
                 {!host && (
@@ -801,7 +858,13 @@ function App() {
             {modal === 'settings' ? (
               <>
                 <Preferences {...preferences} />
-                {ui && <Updates info={ui} onInstalling={setInstalling} idle={page === 'home' && !busy && !session.current} />}
+                {ui && (
+                  <Updates
+                    info={ui}
+                    onInstalling={setInstalling}
+                    idle={page === 'home' && !busy && !session.current}
+                  />
+                )}
               </>
             ) : modal === 'help' ? (
               <>
@@ -814,6 +877,9 @@ function App() {
                     )}
                   </li>
                   <li>
+                    {t(
+                      'En Internet, toca la shuriken de tu sala para mostrar el QR. En Compartir puedes elegir WhatsApp o correo.',
+                    )}{' '}
                     {t('Cada ponente abre el enlace o lo pega en')}{' '}
                     <strong>{t('Unirme a una sala')}</strong>{' '}
                     {t(

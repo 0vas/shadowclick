@@ -81,6 +81,7 @@ async function host(p) {
   await publish('offer', seal(key, { invitation, password }))
   progress('Comparing guest verification number')
   const confirmation = await receive('receipt')
+  await press(p, 'Gestionar ponentes')
   const pin = await p.locator('.person .number').innerText()
   assert.equal(receipt(password, pin), confirmation)
   await press(p, 'Admitir a Alex')

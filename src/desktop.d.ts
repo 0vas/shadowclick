@@ -37,6 +37,7 @@ interface Window {
     locale: string
     appearance: (locale: string, theme: string) => Promise<void>
     openWebsite: () => Promise<void>
+    shareEmail: () => Promise<void>
     shareWhatsApp: () => Promise<'native' | 'web'>
     permissions: () => Promise<Access>
     requestPermissions: () => Promise<Access>

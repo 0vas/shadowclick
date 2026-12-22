@@ -47,14 +47,14 @@ For future releases, leave your room and open **Settings → Check for updates**
 <p align="center">
   <img src="docs/assets/create-en.png" width="30%" alt="Create an Internet room">
   &nbsp;
-  <img src="docs/assets/room-en.png" width="30%" alt="Verify a speaker">
+  <img src="docs/assets/invite-en.png" width="30%" alt="Tap the shuriken to reveal the QR code">
   &nbsp;
   <img src="docs/assets/dark-en.png" width="30%" alt="Send a click">
 </p>
 
 1. **Create the room.** Choose **Internet · Automatic** if you are on different networks. **Add password** is off by default. Turn it on to set a password of at least 4 characters.
-2. **Invite your co-presenters.** Copy the link or use WhatsApp. If you set a password, send it separately. In an Internet room, guests open the link, enter a name and tap **Join in browser**. To switch to a phone, open the original invitation on a computer and select **Show QR**.
-3. **Check who joined.** Compare each guest’s six digits by voice, then admit that person. Choose the slide window under **Choose target → App** or a display under **Full screen**.
+2. **Invite your co-presenters.** In Internet rooms, tap the shuriken to reveal the QR code. Tap the code to hide it. Use **Share** for WhatsApp or email. If you set a password, send it separately. In an Internet room, guests open the link, enter a name and tap **Join in browser**. Version 1.0.3 shows WhatsApp directly in the room. For a QR code in that version, open the invitation in a browser and select **Show QR**.
+3. **Check who joined.** Select the speaker count to review requests. Compare each guest’s six digits by voice, then admit that person. Choose the slide window under **Choose target → App** or a display under **Full screen**.
 4. **Start presenting.** Select **Share → Start presentation**. Bring the slides to the front and leave the pointer where a click advances them. Guests can press **Send click** or <kbd>Space</kbd>.
 
 > **Switching decks?** Select **Change target**. Clicks pause while you choose another window. Select **Share → Resume** to keep going with the same link, speakers and count.

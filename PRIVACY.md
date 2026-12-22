@@ -12,7 +12,7 @@ This document covers the ShadowClick desktop app, browser remote and public guid
 | Local rooms | The selected address routes the session through the host’s local server. Paste the link into the desktop app to avoid opening the public invitation page. |
 | Update checks | Selecting Check for updates contacts GitHub Releases and downloads signed release metadata and interface files when available. Update & restart downloads the platform package from GitHub and checks its digest against the signed metadata. GitHub receives normal connection metadata. No invitation, room data or user files are sent. |
 | Preferences | The app stores language, theme and click effect on the device. The guide stores its theme separately in the browser. Choose System to follow device settings. |
-| Sharing and browsing | Opening the guide or invitation page contacts GitHub Pages. Using WhatsApp hands the invitation to WhatsApp or copies it to the clipboard for pasting into WhatsApp Web. Chat history and clipboard managers can retain it. |
+| Sharing and browsing | Opening the guide or invitation page contacts GitHub Pages. Using WhatsApp hands the invitation to WhatsApp or copies it to the clipboard for pasting into WhatsApp Web. Email opens a draft in the default mail app with the invitation and no recipient. The password is never included. Chat history, saved drafts and clipboard managers can retain the link. |
 
 Closing a room stops the session. It cannot erase copies of invitations in messages, browser history, screenshots or clipboard history. Only share the presentation window in a meeting and close the room if its link becomes public.
 

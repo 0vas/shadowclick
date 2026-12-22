@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  ArrowLeft,
   ArrowRight,
   Check,
   Copy,
@@ -12,7 +11,7 @@ import {
   QrCode,
   Sun,
 } from 'lucide-react'
-import { QRCodeSVG } from 'qrcode.react'
+import { ScanRoom } from '../../src/room-qr/scan-room'
 import { LanguageContext, translator, type Language } from '../../src/i18n'
 import { Crest, Wordmark } from '../../src/poster'
 import { GuestControl } from '../../src/guest'
@@ -98,6 +97,12 @@ function Remote() {
       showLink(true)
     }
   }
+  if (qr)
+    return (
+      <LanguageContext.Provider value={lang}>
+        <ScanRoom invitation={link} close={() => setQr(false)} />
+      </LanguageContext.Provider>
+    )
   return (
     <LanguageContext.Provider value={lang}>
       <div className="pocket">
@@ -114,7 +119,7 @@ function Remote() {
             {dark ? <Sun /> : <Moon />}
           </button>
         </div>
-        {!status && !qr && (
+        {!status && (
           <>
             <Wordmark />
             <main className="entry">
@@ -209,28 +214,6 @@ function Remote() {
               )}
             </main>
           </>
-        )}
-        {qr && (
-          <main className="state">
-            <h1>{es ? 'Escanea para unirte' : 'Scan to join'}</h1>
-            <QRCodeSVG
-              value={link}
-              marginSize={4}
-              size={256}
-              level="M"
-              role="img"
-              aria-label={es ? 'QR de la sala' : 'Room QR'}
-            />
-            <p>
-              {es
-                ? 'Muestra este código solo a tus ponentes.'
-                : 'Only show this code to your speakers.'}
-            </p>
-            <button className="outline" onClick={() => setQr(false)}>
-              <ArrowLeft />
-              {es ? 'Volver' : 'Back'}
-            </button>
-          </main>
         )}
         {status && (
           <main className={live ? 'remote' : 'state'}>

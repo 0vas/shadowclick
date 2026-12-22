@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('desktop', {
   locale: process.argv.find((a) => a.startsWith('--sc-locale='))?.split('=')[1],
   appearance: (language, theme) => ipcRenderer.invoke('appearance', language, theme),
   openWebsite: () => ipcRenderer.invoke('openWebsite'),
+  shareEmail: () => ipcRenderer.invoke('shareEmail'),
   shareWhatsApp: () => ipcRenderer.invoke('shareWhatsApp'),
   permissions: () => ipcRenderer.invoke('permissions'),
   requestPermissions: () => ipcRenderer.invoke('requestPermissions'),

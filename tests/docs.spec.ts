@@ -103,6 +103,8 @@ test('guides start on Internet, describe passwords and only offer desktop target
     const guide = html.slice(html.indexOf('id="quickstart"'))
     expect(guide).toContain(lang ? 'Unirme desde el navegador' : 'Join in browser')
     expect(guide).toContain(lang ? 'Mostrar QR' : 'Show QR')
+    expect(guide).toContain('shuriken')
+    expect(guide).not.toMatch(/Share → QR code|Compartir → Código QR/)
     expect(guide).toContain('WebAssembly')
     expect(guide).not.toMatch(/Pestaña|Practice deck|Chrome (?:or|o) Edge/i)
     expect(guide).toContain(lang ? 'Agregar contraseña' : 'Add password')

@@ -149,11 +149,6 @@ body {
 .pocket .fields {
   width: 100%;
 }
-.pocket .state svg[role='img'] {
-  width: min(100%, 272px);
-  height: auto;
-  border-radius: 12px;
-}
 .pocket .dial {
   width: min(72vw, 42svh, 278px);
   height: auto;
