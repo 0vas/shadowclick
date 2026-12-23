@@ -60,7 +60,7 @@ interface Window {
     start: () => Promise<string>
     pause: () => Promise<void>
     ticket: () => Promise<string | null>
-    click: (ticket: string) => Promise<true | ClickBlock>
+    click: (ticket: string, back?: boolean) => Promise<true | ClickBlock>
     cancelOpen: () => Promise<void>
     stop: () => Promise<void>
     onStop: (callback: (reason?: string) => void) => () => void

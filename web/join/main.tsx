@@ -1,17 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import {
-  ArrowRight,
-  Check,
-  Copy,
-  Laptop,
-  LoaderCircle,
-  LockKeyhole,
-  Moon,
-  QrCode,
-  Sun,
-} from 'lucide-react'
-import { ScanRoom } from '../../src/room-qr/scan-room'
+import { ArrowRight, Laptop, LoaderCircle, LockKeyhole, Moon, Sun } from 'lucide-react'
 import { LanguageContext, translator, type Language } from '../../src/i18n'
 import { Crest, Wordmark } from '../../src/poster'
 import { GuestControl } from '../../src/guest'
@@ -26,8 +15,6 @@ history.replaceState(null, '', location.pathname)
 window.addEventListener('hashchange', () => {
   if (location.hash) location.reload()
 })
-const link = invite ? 'https://0vas.github.io/shadowclick/join/#' + invite.token : ''
-
 function Remote() {
   const [lang, language] = useState<Language>(/^es\b/i.test(navigator.language) ? 'es' : 'en')
   const es = lang === 'es'
@@ -35,9 +22,6 @@ function Remote() {
   const [dark, theme] = useState(matchMedia('(prefers-color-scheme: dark)').matches)
   const [name, setName] = useState('')
   const [status, update] = useState<Status>()
-  const [qr, setQr] = useState(false)
-  const [copied, copy] = useState(false)
-  const [manual, showLink] = useState(false)
   const session = useRef<Session | null>(null)
   const live = status?.phase === 'active' || status?.phase === 'paused'
   const ended = status?.phase === 'ended'
@@ -50,15 +34,20 @@ function Remote() {
     const close = () => session.current?.end()
     const key = (e: KeyboardEvent) => {
       if (
-        e.code !== 'Space' ||
-        e.altKey ||
-        e.metaKey ||
+        !['Space', 'ArrowLeft'].includes(e.code) ||
+        e.shiftKey ||
         e.ctrlKey ||
-        (e.target as HTMLElement).closest('input,button,a')
+        e.metaKey ||
+        e.altKey ||
+        (e.target as HTMLElement).closest(
+          'button:not(.clicker,.backThumb), input, select, textarea, a',
+        )
       )
         return
       e.preventDefault()
-      if (!e.repeat) session.current?.click()
+      if (e.repeat) return
+      if (e.code === 'ArrowLeft') session.current?.click(true)
+      else document.querySelector<HTMLButtonElement>('.clicker:enabled')?.click()
     }
     window.addEventListener('pagehide', close)
     window.addEventListener('keydown', key)
@@ -88,21 +77,6 @@ function Remote() {
     session.current = null
     update(undefined)
   }
-  async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(link)
-      copy(true)
-      setTimeout(() => copy(false), 2000)
-    } catch {
-      showLink(true)
-    }
-  }
-  if (qr)
-    return (
-      <LanguageContext.Provider value={lang}>
-        <ScanRoom invitation={link} close={() => setQr(false)} />
-      </LanguageContext.Provider>
-    )
   return (
     <LanguageContext.Provider value={lang}>
       <div className="pocket">
@@ -139,8 +113,8 @@ function Remote() {
                       <h1>{es ? 'Abre el enlace en otro navegador' : 'Open in another browser'}</h1>
                       <p>
                         {es
-                          ? 'Copia el enlace y ábrelo en Safari o Chrome para usar el mando.'
-                          : 'Copy the link and open it in Safari or Chrome to use the remote.'}
+                          ? 'Abre la invitación original en Safari o Chrome para usar el mando.'
+                          : 'Open the original invitation in Safari or Chrome to use the remote.'}
                       </p>
                     </>
                   ) : invite.online ? (
@@ -189,27 +163,6 @@ function Remote() {
                     <Laptop />
                     {es ? 'Abrir ShadowClick' : 'Open ShadowClick'}
                   </a>
-                  <div className="extras">
-                    {invite.online && (
-                      <button onClick={() => setQr(true)}>
-                        <QrCode />
-                        {es ? 'Mostrar QR' : 'Show QR'}
-                      </button>
-                    )}
-                    <button onClick={copyLink}>
-                      {copied ? <Check /> : <Copy />}
-                      {copied ? t('Copiado') : es ? 'Copiar enlace' : 'Copy link'}
-                    </button>
-                  </div>
-                  {manual && (
-                    <input
-                      readOnly
-                      value={link}
-                      onFocus={(e) => e.target.select()}
-                      aria-label={es ? 'Invitación' : 'Invitation'}
-                      autoFocus
-                    />
-                  )}
                 </>
               )}
             </main>
@@ -226,19 +179,10 @@ function Remote() {
             {ended && <h1>{t('Sesión finalizada')}</h1>}
             <GuestControl
               status={status}
-              click={() => session.current?.click()}
+              click={(back) => session.current?.click(back)}
               effect="alternate"
               unlock={(v) => void session.current?.unlock(v)}
             />
-            {live && !status.message && (
-              <p className="touchHelp">
-                {status.phase === 'paused'
-                  ? t('Control en pausa')
-                  : es
-                    ? 'Toca el botón para avanzar'
-                    : 'Tap the button to advance'}
-              </p>
-            )}
             {status.message && <p role="status">{t(status.message)}</p>}
             {ended && (
               <p>

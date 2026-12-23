@@ -1,5 +1,5 @@
 import { Shuriken } from './weapons'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef, type CSSProperties } from 'react'
 import { useTranslation } from './i18n'
 import { Crest } from './poster'
 import { Pause, Play } from 'lucide-react'
@@ -45,31 +45,48 @@ function Projectile({ kind }: { kind: Weapon }) {
   )
 }
 
-function Volley({ kind, done }: { kind: Weapon; done: () => void }) {
+// Angle clockwise from noon, radial offset, scale and spin.
+type Piece = [Weapon, number, number, number, number]
+const star = (a: number, r = 46, size = 1, spin = 220): Piece => ['shuriken', a, r, size, spin]
+const blade = (a: number, r = 42, size = 1.1): Piece => ['kunai', a, r, size, 0]
+const patterns = [
+  [star(0, 0, 3.48)],
+  [blade(-45), blade(44)],
+  [star(-42, 46, 1.3, -225)],
+  [blade(-32), blade(0, 45, 1.3), blade(32)],
+  [star(-54), star(53, 46, 1, -250)],
+  [blade(-65), star(31)],
+  [star(0, 0, 3.35, -155), star(45, 0, 3.35, 155)],
+  [blade(-120), blade(-60), blade(-15)],
+  [star(-66, 45, 0.8), star(-29), star(8, 46, 1.25)],
+  [star(-42), blade(20), blade(51)],
+]
+function Reveal({ pieces, done }: { pieces: Piece[]; done: () => void }) {
   return (
     <span
-      className="volley"
-      data-kind={kind}
+      className="dialReveal"
       aria-hidden="true"
-      onAnimationEnd={(event) => {
-        if (event.target === event.currentTarget) done()
+      onAnimationEnd={(e) => {
+        if (e.target === e.currentTarget) done()
       }}
     >
-      {['left', 'right'].map((side) => (
-        <span className={'wing ' + side} key={side}>
-          {(kind === 'shuriken' ? ['center'] : ['high', 'center', 'low']).map((lane) => (
-            <span className={'lane ' + lane} key={lane}>
-              <span className="dart">
-                <Projectile kind={kind} />
-              </span>
-            </span>
-          ))}
+      {pieces.map(([kind, angle, r, size, spin], i) => (
+        <span
+          key={i}
+          style={
+            {
+              transform:
+                'rotate(' + (angle - 90) + 'deg) translateX(' + r + '%) scale(' + size + ')',
+              '--spin': spin + 'deg',
+            } as CSSProperties
+          }
+        >
+          <Projectile kind={kind} />
         </span>
       ))}
     </span>
   )
 }
-
 type Props = {
   label: string
   action: () => void
@@ -80,7 +97,10 @@ type Props = {
 export function Dial({ label, action, disabled, mode, effect = 'pulse' }: Props) {
   const t = useTranslation()
   const [pulse, setPulse] = useState(0)
-  const [weapon, setWeapon] = useState<Weapon>()
+  const [weapon, setWeapon] = useState<Piece[]>()
+  const next = useRef(2),
+    last = useRef<Piece[]>(undefined)
+  const press = useRef<[number, number] | null>(null)
   useEffect(() => {
     if (mode !== 'send') setWeapon(undefined)
   }, [mode])
@@ -92,12 +112,33 @@ export function Dial({ label, action, disabled, mode, effect = 'pulse' }: Props)
       className={'dial ' + mode + (mode === 'send' || mode === 'paused' ? ' clicker' : '')}
       disabled={disabled}
       aria-keyshortcuts={mode === 'send' ? 'Space' : undefined}
-      onClick={() => {
+      onPointerDown={(e) => {
+        press.current = [e.clientX, e.clientY]
+      }}
+      onClick={(e) => {
+        if (
+          mode === 'send' &&
+          e.detail &&
+          press.current &&
+          Math.hypot(e.clientX - press.current[0], e.clientY - press.current[1]) > 12
+        )
+          return
         if (mode === 'send') {
           setPulse((prev) => prev + 1)
-          if (effect !== 'pulse' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            setWeapon(effect === 'alternate' ? (pulse % 2 ? 'kunai' : 'shuriken') : effect)
-          } else setWeapon(undefined)
+          if (
+            pulse + 1 >= next.current &&
+            effect !== 'pulse' &&
+            !matchMedia('(prefers-reduced-motion: reduce)').matches
+          ) {
+            const choices = patterns.filter(
+              (p) =>
+                p !== last.current &&
+                (effect === 'alternate' || p.every(([kind]) => kind === effect)),
+            )
+            last.current = choices[Math.floor(Math.random() * choices.length)]
+            setWeapon(last.current)
+            next.current = pulse + 4 + Math.floor(Math.random() * 3)
+          }
         }
         action()
       }}
@@ -118,9 +159,7 @@ export function Dial({ label, action, disabled, mode, effect = 'pulse' }: Props)
         )}
         <span>{mode === 'pause' ? t('Pausar') : mode === 'resume' ? t('Reanudar') : label}</span>
       </span>
-      {mode === 'send' && weapon && (
-        <Volley key={'volley-' + pulse} kind={weapon} done={() => setWeapon(undefined)} />
-      )}
+      {mode === 'send' && weapon && <Reveal pieces={weapon} done={() => setWeapon(undefined)} />}
     </button>
   )
 }

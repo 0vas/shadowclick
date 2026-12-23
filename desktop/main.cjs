@@ -262,12 +262,12 @@ async function start() {
   return ''
 }
 
-async function click(ticket) {
+async function click(ticket, back) {
   if (!gate.accept(ticket) || !target) return 'turn'
   if (!target.fixture) {
     if (BrowserWindow.getFocusedWindow()) return 'focus'
     try {
-      if (native?.click()) return true
+      if (native?.click(back === true)) return true
       const access = permissions()
       if (!access.screen || !access.accessibility) return 'access'
       return target.scope === 'app' ? 'window' : 'display'
@@ -278,6 +278,11 @@ async function click(ticket) {
   }
   if (!deck?.isFocused() || !deck.isVisible() || deck.webContents.isLoadingMainFrame())
     return 'focus'
+  if (back === true) {
+    for (const type of ['keyDown', 'keyUp'])
+      deck.webContents.sendInputEvent({ type, keyCode: 'Left' })
+    return true
+  }
   const { width, height } = deck.getContentBounds()
   const event = {
     x: Math.floor(width / 2),
@@ -454,7 +459,8 @@ app.whenReady().then(() => {
       return network.join(invitation)
     },
     copy: (invitation) => {
-      if (invitation !== room?.invitation || !parseConnection(invitation)) throw Error('Invitación no válida')
+      if (invitation !== room?.invitation || !parseConnection(invitation))
+        throw Error('Invitación no válida')
       return clipboard.writeText(invitation)
     },
     pin: (enabled) => {

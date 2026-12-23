@@ -61,9 +61,11 @@ On 1.0.3 or later, leave your room and open **Settings → Check for updates** o
 
 ### Join without installing
 
-The host uses the desktop app. Guests can open an Internet invitation in a browser, even on mobile data. If a chat app blocks the connection, use **Copy link** and open it in Safari or Chrome. For a local network room, everyone uses the desktop app.
+The host uses the desktop app. Guests can open an Internet invitation in a browser, even on mobile data. If a chat app blocks the connection, open the original invitation in Safari or Chrome. For a local network room, everyone uses the desktop app.
 
-<p align="center"><img src="docs/assets/browser-en.png" width="240" alt="Internet invitation on a phone with Join in browser and Show QR"></p>
+To go back, drag the **Slide back** arrow to the left and release. This requires a host on 1.0.6 or later. It sends Left Arrow to the active target without increasing the click count. Hosts see the last sender next to the counter and individual totals under **Manage speakers**.
+
+<p align="center"><img src="docs/assets/browser-en.png" width="240" alt="Internet invitation on a phone with Join in browser"></p>
 
 ### Keep the remote out of the way
 
@@ -81,7 +83,7 @@ Use the arrows next to the pin to shrink the remote to a single line. Drag the d
 </p>
 
 - Open the gear in the expanded remote. **Language** and **Theme** follow the system by default. Choose English or Spanish and light or dark at any time. Preferences stay on the device.
-- The remote alternates between shurikens and kunai. Under **Click effect**, pick one weapon or choose **Pulse only**. Effects also work with the space bar and the compact remote.
+- Occasionally a shuriken or kunai appears behind the button when you click. Under **Click effect**, pick one weapon or choose **Pulse only**. Compact mode shows only the pulse.
 - On the home screen, click the ninja five times to see its slow-motion attack.
 - Use **Pause** before switching tasks. Open the speaker count to revoke access. To stop the session, press <kbd>⌘ ⇧ X</kbd> on Mac or <kbd>Ctrl + Shift + X</kbd> on Windows and Linux.
 - On macOS the host needs Screen Recording and Accessibility. Use X11, libX11 and libXtst to host on Linux. Wayland users can join as guests.

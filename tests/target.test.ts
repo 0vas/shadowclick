@@ -21,6 +21,8 @@ test('la selección no consulta el puntero hasta recibir un clic y comprueba ven
   const pointer = () => ({ x: 12, y: 14 })
   const target = bindTarget(adapter, pointer, { scope: 'app', id: 'window:346:0' }, () => display)
   assert.equal(checks, 0)
+  assert.equal(target.click(true), false)
+  assert.equal(sent, 0)
   assert.equal(target.click(), false)
   id = 346
   assert.equal(target.click(), true)

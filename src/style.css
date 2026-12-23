@@ -1758,121 +1758,109 @@ header .pin[aria-pressed='true'] {
   }
 }
 
-/* A mirrored fan of blades, clipped before it reaches the other controls. */
-.volley {
-  --launch: 62px;
-  --exit: 191px;
-  --size: 35px;
-  position: absolute;
-  width: min(100vw, 328px);
-  height: 100%;
-  inset: 0 auto 0 50%;
-  transform: translateX(-50%);
-  z-index: 2;
-  overflow: clip;
-  pointer-events: none;
-  animation: volleyLife 600ms linear both;
+.native .signal .sender {
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--base));
+  color: var(--accent);
+  padding: 4px 9px;
+  max-width: 108px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font:
+    700 12px Archivo,
+    sans-serif;
+  height: auto;
+  margin: 0;
 }
-.volley .wing,
-.volley .lane {
+.slideBack {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-right: 40px;
+  flex: none;
+  width: clamp(172px, 56vw, 216px);
+  height: 52px;
+  border-radius: 40px;
+  background: color-mix(in srgb, var(--accent) 6%, var(--base));
+  border: 1px solid var(--edge);
+  font:
+    650 13px Archivo,
+    sans-serif;
+  color: var(--sub);
+  user-select: none;
+}
+.slideBack[aria-disabled='true'] {
+  opacity: 0.55;
+}
+.slideBack .backThumb {
+  position: absolute;
+  right: 3px;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  touch-action: none;
+  cursor: grab;
+  color: var(--base);
+  background: var(--accent);
+}
+.slideBack .backThumb:active {
+  cursor: grabbing;
+}
+.native:not(.compact) .remote:has(.slideBack) .dial {
+  width: 196px;
+  height: 196px;
+  margin: 12px 0;
+}
+.dialReveal,
+.dialReveal > span {
   position: absolute;
   inset: 0;
+  pointer-events: none;
+  z-index: -1;
 }
-.volley .left {
-  transform: scaleX(-1);
+.dialReveal {
+  animation: peek 1.35s ease-in-out both;
+  opacity: 0;
 }
-.volley .high {
-  --size: 26px;
-  --delay: 45ms;
-  transform: rotate(-31deg);
-}
-.volley .low {
-  --size: 24px;
-  --delay: 90ms;
-  transform: rotate(30deg);
-}
-.volley .dart {
+.dialReveal svg {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: var(--size);
-  height: var(--size);
-  animation: launchBlade 510ms var(--delay, 0ms) cubic-bezier(0.24, 0.33, 0.69, 0.88) both;
+  left: 32%;
+  top: 32%;
+  width: 36%;
+  height: 36%;
+  animation: turn 1.25s ease-out both;
 }
-.volley svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  stroke-width: 1;
-  filter: drop-shadow(0 0 1px #fff1d9) drop-shadow(0 2px 2px #17023855);
-}
-.volley .shuriken {
-  animation: spinBlade 510ms var(--delay, 0ms) linear both;
-}
-.volley .kunai {
-  transform: scale(1.22);
-}
-.dart::before,
-.dart::after {
-  content: '';
-  position: absolute;
-  right: 74%;
-  top: 24%;
-  height: 52%;
-  width: 152%;
-  background: linear-gradient(90deg, transparent, var(--accent) 72%, #ffb76e);
-  clip-path: polygon(0 24%, 84% 34%, 38% 0, 100% 42%, 100% 80%, 20% 99%, 73% 63%);
-}
-.dart::after {
-  background: #ffe3ac;
-  height: 20%;
-  top: 47%;
-  width: 90%;
-}
-@keyframes volleyLife {
+@keyframes peek {
   0%,
-  80% {
-    opacity: 1;
-  }
   100% {
+    transform: scale(0.5);
     opacity: 0;
   }
+  27%,
+  72% {
+    transform: scale(1);
+    opacity: 0.86;
+  }
 }
-@keyframes launchBlade {
+@keyframes turn {
   from {
-    opacity: 0;
-    transform: translate(-50%, -50%) translateX(var(--launch)) scale(0.48);
-  }
-  21%,
-  79% {
-    opacity: 1;
+    transform: rotate(0);
   }
   to {
-    opacity: 0;
-    transform: translate(-50%, -50%) translateX(var(--exit)) scale(1.23);
+    transform: rotate(var(--spin));
   }
 }
-@keyframes spinBlade {
-  to {
-    transform: rotate(570deg);
-  }
-}
-.compact .volley {
-  width: 100%;
-  border-radius: inherit;
-  --size: 14px;
-  --launch: 43px;
-  --exit: 83px;
-}
-.compact .volley :is(.high, .low) {
+.compact .dialReveal {
   display: none;
 }
-.compact .dart::before {
-  width: 85%;
-}
 @media (prefers-reduced-motion: reduce) {
-  .volley {
-    visibility: hidden;
+  .dialReveal {
+    display: none;
   }
 }
 
@@ -2039,20 +2027,25 @@ dialog:has(.updates .primary) .wide {
   outline: 2px solid var(--base);
   outline-offset: -4px;
 }
-.illustration:hover:enabled, .illustration:active:enabled {
+.illustration:hover:enabled,
+.illustration:active:enabled {
   filter: none;
   transform: none;
 }
-.portrait.settled .ninja, .portrait.settled .ribbons {
+.portrait.settled .ninja,
+.portrait.settled .ribbons {
   animation: none;
 }
-.ninjaScene .ninja, .ninjaScene .ribbons, .ninjaScene .gaze {
+.ninjaScene .ninja,
+.ninjaScene .ribbons,
+.ninjaScene .gaze {
   animation: none;
 }
 .ninjaScene .gaze {
   transform: scaleY(var(--eyes));
 }
-.ninjaScene .shoulders, .ninjaScene .ribbons {
+.ninjaScene .shoulders,
+.ninjaScene .ribbons {
   opacity: var(--portrait);
 }
 .headShake .facePlane {

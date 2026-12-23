@@ -3,7 +3,7 @@ const path = require('node:path')
 const { verify, createPublicKey, randomUUID } = require('node:crypto')
 
 // Increment when the renderer needs a different preload, relay or native host.
-const runtime = 5
+const runtime = 6
 const suffixes = {
   darwin: 'mac-update.zip',
   win32: 'windows-x64.exe',

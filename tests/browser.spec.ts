@@ -47,7 +47,8 @@ for (const engine of [chromium, webkit]) {
         const token: string = ready.Data
         const key = token.split('.')[0]
         const gate = new Gate()
-        let clicks = 0
+        let clicks = 0,
+          backs = 0
         let status = initial
         let deliver: ((packet: Packet) => void) | undefined
         const host = new Session(
@@ -86,9 +87,10 @@ for (const engine of [chromium, webkit]) {
               start: async () => gate.enable(true),
               ticket: async () => gate.issue(),
               pause: async () => gate.stop(),
-              click: async (ticket: string) => {
+              click: async (ticket: string, back = false) => {
                 if (!gate.accept(ticket)) return 'turn'
-                clicks++
+                if (back) backs++
+                else clicks++
                 return true
               },
             },
@@ -146,7 +148,34 @@ for (const engine of [chromium, webkit]) {
           expect(status.count).toBe(1)
           expect(clicks).toBe(1)
           expect(events.filter((e) => e.Data.startsWith('click:'))).toHaveLength(1)
+          expect(status.lastSender).toBe('Sofía')
+          const thumb = page.locator('.backThumb')
+          await expect(thumb).toBeEnabled()
+          await thumb.tap()
+          await thumb.focus()
+          await page.keyboard.press('Space')
+          await expect.poll(() => clicks + backs).toBe(2)
+          expect(backs).toBe(0)
+          await expect(thumb).toBeEnabled()
+          const box = (await thumb.boundingBox())!
+          const x = box.x + box.width / 2,
+            y = box.y + box.height / 2
+          for (const [dx, dy] of [
+            [15, 0],
+            [80, 70],
+            [80, 0],
+          ]) {
+            await page.mouse.move(x, y)
+            await page.mouse.down()
+            await page.mouse.move(x - dx, y + dy, { steps: 6 })
+            expect(backs).toBe(0)
+            await page.mouse.up()
+          }
+          await expect.poll(() => backs).toBe(1)
+          expect(clicks).toBe(2)
+          expect(status.count).toBe(2)
           host.pause()
+          await expect(thumb).toBeDisabled()
           await expect(page.locator('.clicker')).toBeDisabled()
           await host.start()
           await expect(dial).toBeEnabled()
@@ -163,8 +192,9 @@ for (const engine of [chromium, webkit]) {
             await expect(second.locator('.clicker')).toBeEnabled()
             await second.keyboard.press('Space')
             await expect(second.locator('.signal')).toContainText('1 clic')
-            expect(status.count).toBe(2)
-            expect(status.members.map((m) => m.count)).toEqual([1, 1])
+            expect(status.count).toBe(3)
+            expect(status.lastSender).toBe('Alex')
+            expect(status.members.map((m) => m.count)).toEqual([2, 1])
             await second.getByRole('button', { name: 'Salir de la sala' }).click()
             await expect.poll(() => status.members.length).toBe(1)
             await expect(second.locator('iframe')).toHaveCount(0)

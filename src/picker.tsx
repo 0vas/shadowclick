@@ -260,7 +260,11 @@ export function RoomSetup({
           <p role="alert">{t(error || 'Usa al menos 4 caracteres.')}</p>
         ) : (
           <p>
-            {t(protectedRoom ? 'Comparte la contraseña por separado.' : 'Tú decides a quién admitir.')}
+            {t(
+              protectedRoom
+                ? 'Comparte la contraseña por separado.'
+                : 'Tú decides a quién admitir.',
+            )}
           </p>
         )}
       </div>
@@ -354,7 +358,7 @@ export function Picker({
           <RefreshCw />
         </button>
       </div>
-      <p>{t('Solo se envían clics. Las vistas previas son privadas.')}</p>
+      <p>{t('Clic y flecha izquierda. Vistas previas privadas.')}</p>
       <div className="modes">
         {modes.map(([id, label, Icon]) => (
           <button

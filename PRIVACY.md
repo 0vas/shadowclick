@@ -4,10 +4,10 @@ This document covers the ShadowClick desktop app, browser remote and public guid
 
 | Activity | What happens |
 | --- | --- |
-| Choosing a target | The host sees local window or display previews. Guests send click requests. The app does not stream the host’s screen, microphone or pointer position. Share slides separately through your meeting app. |
-| Joining | The host sees the guest’s chosen name and a verification number. Room state includes admissions, pause state and click counts. A guest cannot choose the host’s click coordinates. |
+| Choosing a target | The host sees local window or display previews. Guests can request a click or a fixed Left Arrow press. The app does not stream the host’s screen, microphone or pointer position. Share slides separately through your meeting app. |
+| Joining | The host sees the guest’s chosen name and a verification number. Room state includes admissions, pause state click counts and the name of the last confirmed click sender. A guest cannot choose the host’s click coordinates. |
 | Room invitations | The URL fragment contains sensitive connection material. Browsers keep fragments out of HTTP requests, but anyone with the complete link can read it. A local invitation can include a private network address. The optional password travels separately. |
-| Browser guests | Opening an invitation loads the remote from GitHub Pages and removes the fragment from the address bar. Show QR encodes the original link locally. Joining loads the WebAssembly client from Pages and connects to the host through the tunnel. Keep the original link to rejoin. |
+| Browser guests | Opening an invitation loads the remote from GitHub Pages and removes the fragment from the address bar. The desktop host generates the QR locally. Joining loads the WebAssembly client from Pages and connects to the host through the tunnel. Keep the original link to rejoin. |
 | Internet rooms | The host starts a temporary tunnel through Cloudflare or localhost.run. The apps use an encrypted channel inside the tunnel. Providers can observe connection metadata such as IP addresses, timing and traffic volume. |
 | Local rooms | The selected address routes the session through the host’s local server. Paste the link into the desktop app to avoid opening the public invitation page. |
 | Update checks | Selecting Check for updates contacts GitHub Releases and downloads signed release metadata and interface files when available. Update & restart downloads the platform package from GitHub and checks its digest against the signed metadata. GitHub receives normal connection metadata. No invitation, room data or user files are sent. |

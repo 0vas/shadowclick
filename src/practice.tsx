@@ -25,6 +25,13 @@ function Practice() {
   )
   const t = translator(locale)
   const [index, next] = useState(0)
+  useEffect(() => {
+    const previous = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowLeft') next((i) => (i + slides.length - 1) % slides.length)
+    }
+    window.addEventListener('keydown', previous)
+    return () => window.removeEventListener('keydown', previous)
+  }, [])
   const [title, hint, theme] = slides[index]
   return (
     <main data-finish={theme} onClick={() => next((index + 1) % slides.length)}>

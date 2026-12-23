@@ -232,13 +232,20 @@ function App() {
       if (
         modal ||
         !canClick ||
-        e.repeat ||
-        e.code !== 'Space' ||
-        (e.target as HTMLElement).closest('button, input')
+        !['Space', 'ArrowLeft'].includes(e.code) ||
+        e.shiftKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        (e.target as HTMLElement).closest(
+          'button:not(.clicker,.backThumb), input, select, textarea, a',
+        )
       )
         return
       e.preventDefault()
-      document.querySelector<HTMLButtonElement>('.clicker:enabled')?.click()
+      if (e.repeat) return
+      if (e.code === 'ArrowLeft') session.current?.click(true)
+      else document.querySelector<HTMLButtonElement>('.clicker:enabled')?.click()
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
@@ -597,6 +604,14 @@ function App() {
                       <b>{active ? t('En vivo') : t('En pausa')}</b>
                       <span>·</span>
                       {count} {count === 1 ? t('clic') : t('clics')}
+                      {status.lastSender && (
+                        <span
+                          className="sender"
+                          title={t('Último clic') + ' · ' + status.lastSender}
+                        >
+                          <bdi>{status.lastSender}</bdi>
+                        </span>
+                      )}
                     </div>
                     <Dial
                       label={active ? t('Pausar clics') : t('Reanudar clics')}
@@ -850,7 +865,7 @@ function App() {
                     effect={preferences.effect}
                     status={status}
                     unlock={(value) => void session.current?.unlock(value)}
-                    click={() => session.current?.click()}
+                    click={(back) => session.current?.click(back)}
                   />
                 )}
                 {phase === 'ended' && (

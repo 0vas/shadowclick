@@ -1,5 +1,7 @@
 import { roomProvider } from './invitation'
 import { useTranslation } from './i18n'
+import { useRef, useState } from 'react'
+import { ArrowLeft } from 'lucide-react'
 import { ShieldCheck, Radio, ArrowRight } from 'lucide-react'
 import { Dial, type ClickEffect } from './dial'
 import { Crest } from './poster'
@@ -70,6 +72,68 @@ export function JoinForm({ name, setName, code, codeSet, fail, join }: FormProps
     </>
   )
 }
+function SlideBack({ disabled, send }: { disabled: boolean; send: () => void }) {
+  const t = useTranslation()
+  const start = useRef<{ x: number; y: number; id: number; travel: number } | null>(null)
+  const [distance, move] = useState(0)
+  function reset() {
+    start.current = null
+    move(0)
+  }
+  return (
+    <div className="slideBack" aria-disabled={disabled}>
+      <span style={{ opacity: 1 - distance / 110 }}>{t('Desliza atrás')}</span>
+      <button
+        type="button"
+        className="backThumb"
+        disabled={disabled}
+        aria-label={t('Desliza atrás')}
+        aria-keyshortcuts="ArrowLeft"
+        style={{ transform: 'translateX(-' + distance + 'px)' }}
+        onPointerDown={(e) => {
+          if (!e.isPrimary || e.button !== 0) return
+          const el = e.currentTarget
+          el.setPointerCapture(e.pointerId)
+          start.current = {
+            x: e.clientX,
+            y: e.clientY,
+            id: e.pointerId,
+            travel: el.parentElement!.clientWidth - el.offsetWidth - 8,
+          }
+        }}
+        onPointerMove={(e) => {
+          const p = start.current
+          if (!p || p.id !== e.pointerId) return
+          if (Math.abs(e.clientY - p.y) > 30) return reset()
+          move(Math.max(0, Math.min(p.travel, p.x - e.clientX)))
+        }}
+        onPointerUp={(e) => {
+          const p = start.current
+          reset()
+          if (
+            !disabled &&
+            p &&
+            p.id === e.pointerId &&
+            Math.abs(e.clientY - p.y) <= 30 &&
+            p.x - e.clientX >= Math.min(64, p.travel * 0.53)
+          )
+            send()
+        }}
+        onKeyDown={(e) => {
+          if (e.repeat || e.code === 'Space') e.preventDefault()
+        }}
+        onLostPointerCapture={reset}
+        onPointerCancel={reset}
+        onBlur={reset}
+        onClick={(e) => {
+          if (e.detail === 0) send()
+        }}
+      >
+        <ArrowLeft aria-hidden="true" />
+      </button>
+    </div>
+  )
+}
 export function GuestControl({
   status,
   click,
@@ -77,7 +141,7 @@ export function GuestControl({
   unlock,
 }: {
   status: Status
-  click: () => void
+  click: (back?: boolean) => void
   effect: ClickEffect
   unlock?: (value: string) => void
 }) {
@@ -155,6 +219,9 @@ export function GuestControl({
             action={click}
             effect={effect}
           />
+          {status.canBack && (
+            <SlideBack key={String(canClick)} disabled={!canClick} send={() => click(true)} />
+          )}
           {!message && (
             <p className="shortcut">
               {paused ? (

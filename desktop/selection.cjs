@@ -4,7 +4,7 @@ function bindTarget(adapter, pointer, choice, displayAt) {
   if (!match || (mode === 'screen' && !choice.displayId)) throw Error('Destino no válido')
   const selected = Number(match[1])
   return {
-    click() {
+    click(back = false) {
       const position = pointer()
       if (mode === 'screen' && displayAt(position) !== choice.displayId) return false
       const current = adapter.current(position)
@@ -13,7 +13,7 @@ function bindTarget(adapter, pointer, choice, displayAt) {
         if (mode === 'window' && !adapter.matches(current, selected, position)) return false
         const now = pointer()
         if (now.x !== position.x || now.y !== position.y) return false
-        return adapter.click(position)
+        return adapter.click(position, back)
       } finally {
         adapter.release?.(current)
       }

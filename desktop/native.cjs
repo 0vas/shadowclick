@@ -21,6 +21,7 @@ function darwin() {
     point,
     'uint32_t',
   ])
+  const keyboard = ax.func('void *CGEventCreateKeyboardEvent(void *, uint16_t, bool)')
   const post = ax.func('void CGEventPost(uint32_t, void *)')
   const flags = ax.func('uint64_t CGEventSourceFlagsState(int)')
   const list = ax.func('void *CGWindowListCopyWindowInfo(uint32_t, uint32_t)')
@@ -85,10 +86,10 @@ function darwin() {
       return macWindowMatches(selected, pid[0], position, height, hitTest, ownerOf)
     },
     release,
-    click(position) {
+    click(position, back) {
       if (Number(flags(0)) & 0x1e0000) return false
-      const down = mouse(null, 1, position, 0),
-        up = mouse(null, 2, position, 0)
+      const down = back ? keyboard(null, 123, true) : mouse(null, 1, position, 0),
+        up = back ? keyboard(null, 123, false) : mouse(null, 2, position, 0)
       if (down && up) {
         post(0, down)
         post(0, up)
@@ -109,6 +110,7 @@ function win32() {
   const active = lib.func('void *GetForegroundWindow()')
   const pid = lib.func('uint32_t GetWindowThreadProcessId(void *, _Out_ uint32_t *)')
   const key = lib.func('int16_t GetAsyncKeyState(int)')
+  const keyboard = lib.func('void keybd_event(uint8_t, uint8_t, uint32_t, uintptr_t)')
   const mouse = lib.func('void mouse_event(uint32_t, uint32_t, uint32_t, uint32_t, uintptr_t)')
   return {
     current() {
@@ -121,8 +123,13 @@ function win32() {
       return Number(ffi.address(handle))
     },
     matches: (current, id) => current === id,
-    click() {
+    click(_position, back) {
       if ([1, 2, 4, 16, 17, 18, 91, 92].some((code) => key(code) < 0)) return false
+      if (back) {
+        keyboard(0x25, 0, 1, 0)
+        keyboard(0x25, 0, 3, 0)
+        return true
+      }
       mouse(6, 0, 0, 0, 0)
       return true
     },
@@ -140,6 +147,8 @@ function linux() {
     'int XQueryPointer(void *, unsigned long, _Out_ unsigned long *, _Out_ unsigned long *, _Out_ int *, _Out_ int *, _Out_ int *, _Out_ int *, _Out_ uint32_t *)',
   )
   const button = test.func('int XTestFakeButtonEvent(void *, uint32_t, int, unsigned long)')
+  const keycode = x.func('uint8_t XKeysymToKeycode(void *, unsigned long)')
+  const keyboard = test.func('int XTestFakeKeyEvent(void *, uint32_t, int, unsigned long)')
   const flush = x.func('int XFlush(void *)')
   return {
     matches: (current, id) => current === id,
@@ -157,9 +166,12 @@ function linux() {
       }
       return null
     },
-    click() {
-      const down = button(display, 1, 1, 0)
-      const up = button(display, 1, 0, 0)
+    click(_position, back) {
+      const code = back ? keycode(display, 0xff51) : 1
+      if (!code) return false
+      const send = back ? keyboard : button
+      const down = send(display, code, 1, 0)
+      const up = send(display, code, 0, 0)
       flush(display)
       return Boolean(down && up)
     },

@@ -12,6 +12,8 @@ type Phase =
   | 'ended'
 export type Member = { id: string; name: string; number: string; approved: boolean; count: number }
 export type Status = {
+  canBack?: boolean
+  lastSender?: string
   phase: Phase
   members: Member[]
   number?: string
@@ -394,16 +396,26 @@ export class Session {
         this.send(link, 'password-ok')
         return this.register(link, link.candidate)
       }
-      if (!link.member?.approved || this.status.phase !== 'active' || !message.startsWith('click:'))
+      const back = message.startsWith('back:')
+      if (
+        !link.member?.approved ||
+        this.status.phase !== 'active' ||
+        (!back && !message.startsWith('click:'))
+      )
         return
       if (this.processing) return this.send(link, 'busy')
       this.processing = true
       this.broadcast('hold')
       try {
-        const result = await window.desktop!.click(message.slice(6))
+        const result = await window.desktop!.click(message.slice(back ? 5 : 6), back)
         if (result === true) {
+          if (back) {
+            this.patch({ message: '' })
+            this.send(link, 'back-ok')
+            return
+          }
           link.member = { ...link.member, count: link.member.count + 1 }
-          this.patch({ count: this.status.count + 1, message: '' })
+          this.patch({ count: this.status.count + 1, lastSender: link.member.name, message: '' })
           this.roster()
           this.send(link, 'ok')
         } else {
@@ -442,6 +454,8 @@ export class Session {
       link.deadline = Infinity
       this.patch({ phase: 'waiting' })
     }
+    if (message === 'can-back' && link.deadline === Infinity) this.patch({ canBack: true })
+    if (message === 'back-ok') this.patch({ message: '' })
     if (message === 'paused') {
       this.token = ''
       this.patch({ phase: 'paused', ready: false, message: '' })
@@ -482,6 +496,7 @@ export class Session {
     link.member = { ...link.member, approved: true }
     link.deadline = Infinity
     this.send(link, 'approved')
+    this.send(link, 'can-back')
     if (this.status.phase === 'paused') this.send(link, 'paused')
     this.roster()
     void this.issue()
@@ -498,11 +513,12 @@ export class Session {
     if (this.status.locked)
       for (const link of this.links.values()) if (!link.member) this.drop(link)
   }
-  click() {
+  click(back = false) {
+    if (back && !this.status.canBack) return
     if (this.host || !this.token || this.status.phase !== 'active') return
     const link = this.links.values().next().value
     if (!link) return
-    this.send(link, 'click:' + this.token)
+    this.send(link, (back ? 'back:' : 'click:') + this.token)
     this.token = ''
     this.patch({ ready: false, message: '' })
   }

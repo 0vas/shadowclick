@@ -61,9 +61,11 @@ Si tienes la 1.0.3 o una versión posterior, sal de la sala y abre **Preferencia
 
 ### Entrar sin instalar la app
 
-Quien presenta usa la app de escritorio. Los invitados pueden abrir el enlace de Internet desde su navegador, incluso con datos móviles. Si una app de mensajería bloquea la conexión, pulsa **Copiar enlace** y ábrelo en Safari o Chrome. En una sala de red local todos necesitan la app de escritorio.
+Quien presenta usa la app de escritorio. Los invitados pueden abrir el enlace de Internet desde su navegador, incluso con datos móviles. Si una app de mensajería bloquea la conexión, abre la invitación original en Safari o Chrome. En una sala de red local todos necesitan la app de escritorio.
 
-<p align="center"><img src="docs/assets/browser-es.png" width="240" alt="Invitación en un celular con Unirme desde el navegador y Mostrar QR"></p>
+Para retroceder, arrastra la flecha de **Desliza atrás** hacia la izquierda y suéltala. Requiere un anfitrión con la versión 1.0.6 o posterior. Se envía la tecla ← al destino activo sin sumar un clic. El anfitrión ve el último nombre junto al contador y el desglose en **Gestionar ponentes**.
+
+<p align="center"><img src="docs/assets/browser-es.png" width="240" alt="Invitación en un celular con Unirme desde el navegador"></p>
 
 ### Un mando que cabe en una línea
 
@@ -81,7 +83,7 @@ Pulsa las flechas junto a la chincheta. Arrastra el mando por los puntos de la i
 </p>
 
 - Abre el engranaje del mando expandido. **Idioma** y **Tema** siguen al sistema por defecto. Puedes elegir español o inglés y modo claro u oscuro. Las preferencias se guardan en el equipo.
-- El efecto de clic alterna entre shurikens y kunáis. En **Efecto de clic** puedes elegir una sola arma o **Solo pulso**. Los efectos funcionan también con la barra espaciadora y el mando compacto.
+- Algunos clics revelan una shuriken o un kunai detrás del botón. En **Efecto de clic** puedes elegir una sola arma o **Solo pulso**. El mando compacto solo muestra el pulso.
 - En la pantalla de inicio, haz clic cinco veces en el ninja para ver su ataque en cámara lenta.
 - Pulsa **Pausar** antes de cambiar de tarea. Abre la lista de ponentes para revocar accesos. Para terminar la sesión pulsa <kbd>⌘ ⇧ X</kbd> en Mac o <kbd>Ctrl + Shift + X</kbd> en Windows y Linux.
 - En macOS el anfitrión necesita Grabación de pantalla y Accesibilidad. En Linux usa X11, libX11 y libXtst para presentar. En Wayland puedes unirte como invitado.

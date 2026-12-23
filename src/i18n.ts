@@ -83,7 +83,8 @@ const english: Record<string, string> = {
   'Se perdió el túnel de Internet. Crea otra sala y comparte el nuevo enlace.':
     'The Internet tunnel disconnected. Create another room and share its new link.',
   'La sesión terminó al bloquear el equipo.': 'The session ended when this computer was locked.',
-  'La sesión terminó al entrar el equipo en reposo.': 'The session ended when this computer went to sleep.',
+  'La sesión terminó al entrar el equipo en reposo.':
+    'The session ended when this computer went to sleep.',
   'Enlace nuevo': 'New link',
   'Cómo funciona': 'How it works',
   'Seguridad de la sesión': 'Session security',
@@ -123,6 +124,8 @@ const english: Record<string, string> = {
   'En vivo': 'Live',
   'En pausa': 'Paused',
   clic: 'click',
+  'Último clic': 'Last click',
+  'Desliza atrás': 'Slide back',
   clics: 'clicks',
   'Pausar clics': 'Pause clicks',
   'Reanudar clics': 'Resume clicks',
@@ -243,8 +246,8 @@ const english: Record<string, string> = {
     'Leave the pointer on the slides on the selected display.',
   '¿Dónde recibir clics?': 'Where should clicks go?',
   Actualizar: 'Refresh',
-  'Solo se envían clics. Las vistas previas son privadas.':
-    'Only clicks are sent. Previews stay private.',
+  'Clic y flecha izquierda. Vistas previas privadas.':
+    'Click and left arrow. Previews stay private.',
   Pantalla: 'Screen',
   'Otro espacio': 'Other Space',
   'Buscando…': 'Searching…',

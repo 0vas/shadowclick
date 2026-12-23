@@ -58,7 +58,7 @@ contextBridge.exposeInMainWorld('desktop', {
   start: () => ipcRenderer.invoke('start'),
   pause: () => ipcRenderer.invoke('pause'),
   ticket: () => ipcRenderer.invoke('ticket'),
-  click: (ticket) => ipcRenderer.invoke('click', ticket),
+  click: (ticket, back) => ipcRenderer.invoke('click', ticket, back === true),
   cancelOpen: () => ipcRenderer.invoke('cancelOpen'),
   stop: () => ipcRenderer.invoke('stop'),
   onStop(callback) {
