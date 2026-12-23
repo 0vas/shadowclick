@@ -24,21 +24,21 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.5/ShadowClick-1.0.5-universal.dmg"><img src="docs/assets/macos.svg" alt="Download for macOS · DMG · Apple Silicon + Intel" width="226"></a>
-  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.5/ShadowClick-1.0.5-windows-x64.exe"><img src="docs/assets/windows.svg" alt="Download for Windows · EXE · x64" width="226"></a>
-  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.5/ShadowClick-1.0.5-linux-x86_64.AppImage"><img src="docs/assets/linux.svg" alt="Download for Linux · AppImage · x86_64" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.6/ShadowClick-1.0.6-universal.dmg"><img src="docs/assets/macos.svg" alt="Download for macOS · DMG · Apple Silicon + Intel" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.6/ShadowClick-1.0.6-windows-x64.exe"><img src="docs/assets/windows.svg" alt="Download for Windows · EXE · x64" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.6/ShadowClick-1.0.6-linux-x86_64.AppImage"><img src="docs/assets/linux.svg" alt="Download for Linux · AppImage · x86_64" width="226"></a>
 </p>
 
 <p align="center">
   The macOS DMG is signed and notarized. Windows and Linux packages are unsigned.<br>
   <a href="https://0vas.github.io/shadowclick/docs/#install">Installation guide</a> &nbsp; · &nbsp;
-  <a href="https://github.com/0vas/shadowclick/releases/tag/v1.0.5">v1.0.5 · SHA-256</a> &nbsp; · &nbsp;
+  <a href="https://github.com/0vas/shadowclick/releases/tag/v1.0.6">v1.0.6 · SHA-256</a> &nbsp; · &nbsp;
   <a href="https://0vas.github.io/shadowclick/docs/#help">Troubleshooting</a>
 </p>
 
 ### Updating ShadowClick
 
-Using 1.0.2 or earlier? Quit ShadowClick and install 1.0.5 once to enable full desktop updates.
+Using 1.0.2 or earlier? Quit ShadowClick and install 1.0.6 once to enable full desktop updates.
 
 On 1.0.3 or later, leave your room and open **Settings → Check for updates** on the home screen. Select **Update & restart**. ShadowClick downloads and verifies the package for your system, closes and reopens. You can cancel during the download.
 

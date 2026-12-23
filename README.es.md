@@ -24,21 +24,21 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.5/ShadowClick-1.0.5-universal.dmg"><img src="docs/assets/macos.svg" alt="Descargar para macOS · DMG · Apple Silicon + Intel" width="226"></a>
-  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.5/ShadowClick-1.0.5-windows-x64.exe"><img src="docs/assets/windows.svg" alt="Descargar para Windows · EXE · x64" width="226"></a>
-  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.5/ShadowClick-1.0.5-linux-x86_64.AppImage"><img src="docs/assets/linux.svg" alt="Descargar para Linux · AppImage · x86_64" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.6/ShadowClick-1.0.6-universal.dmg"><img src="docs/assets/macos.svg" alt="Descargar para macOS · DMG · Apple Silicon + Intel" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.6/ShadowClick-1.0.6-windows-x64.exe"><img src="docs/assets/windows.svg" alt="Descargar para Windows · EXE · x64" width="226"></a>
+  <a href="https://github.com/0vas/shadowclick/releases/download/v1.0.6/ShadowClick-1.0.6-linux-x86_64.AppImage"><img src="docs/assets/linux.svg" alt="Descargar para Linux · AppImage · x86_64" width="226"></a>
 </p>
 
 <p align="center">
   DMG firmado y notarizado para macOS. Windows y Linux se distribuyen sin firma.<br>
   <a href="https://0vas.github.io/shadowclick/docs/es/#install">Guía de instalación</a> &nbsp; · &nbsp;
-  <a href="https://github.com/0vas/shadowclick/releases/tag/v1.0.5">v1.0.5 · SHA-256</a> &nbsp; · &nbsp;
+  <a href="https://github.com/0vas/shadowclick/releases/tag/v1.0.6">v1.0.6 · SHA-256</a> &nbsp; · &nbsp;
   <a href="https://0vas.github.io/shadowclick/docs/es/#help">Solución de problemas</a>
 </p>
 
 ### Actualizar ShadowClick
 
-Si tienes la versión 1.0.2 o una anterior, cierra ShadowClick e instala la 1.0.5 una vez para activar las actualizaciones completas.
+Si tienes la versión 1.0.2 o una anterior, cierra ShadowClick e instala la 1.0.6 una vez para activar las actualizaciones completas.
 
 Si tienes la 1.0.3 o una versión posterior, sal de la sala y abre **Preferencias → Buscar actualizaciones** en Inicio. Pulsa **Actualizar y reiniciar**. ShadowClick descarga y verifica el paquete de tu sistema, se cierra y vuelve a abrirse. Puedes cancelar durante la descarga.
 
@@ -134,7 +134,7 @@ GitHub Actions prueba los instaladores en las tres plataformas. Dos equipos inde
 2. Abre el DMG y arrastra ShadowClick sobre Aplicaciones. Si actualizas la app, cierra la copia anterior antes de reemplazarla.
 3. Expulsa la imagen de disco y abre ShadowClick desde Aplicaciones. Confirma el diálogo de apertura de macOS. Los invitados pueden pulsar **Continuar** sin autorizar capturas ni clics locales.
 
-Comparte el enlace de descarga. Si una app de mensajería guardó el archivo y macOS informa «File created by an AppSandbox, exec/open not allowed», descarga una copia nueva directamente desde el navegador y repite la instalación. No es necesario desactivar Gatekeeper. El archivo `.dmg.sha256` de la misma versión permite comprobar la descarga con `shasum -a 256 -c ShadowClick-1.0.5-universal.dmg.sha256`.
+Comparte el enlace de descarga. Si una app de mensajería guardó el archivo y macOS informa «File created by an AppSandbox, exec/open not allowed», descarga una copia nueva directamente desde el navegador y repite la instalación. No es necesario desactivar Gatekeeper. El archivo `.dmg.sha256` de la misma versión permite comprobar la descarga con `shasum -a 256 -c ShadowClick-1.0.6-universal.dmg.sha256`.
 
 ### Unirse desde otra computadora
 
