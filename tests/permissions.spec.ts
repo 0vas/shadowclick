@@ -66,3 +66,48 @@ test('macOS vuelve a comprobar ambos permisos con Ajustes abierto y refleja una 
     await instance.close()
   }
 })
+
+test('solo explica permisos la primera vez o si faltan al volver a abrir', async () => {
+  const app = await electron.launch({
+    args: ['.', '--shadowclick-language=es'],
+    env: { ...process.env, SHADOWCLICK_TEST: '1' },
+  })
+  try {
+    const page = await app.firstWindow()
+    const intro = page.getByRole('heading', { name: 'Permisos del equipo' })
+    const home = page.getByRole('button', { name: 'Crear sala' })
+    await expect(intro).toBeVisible()
+    await app.evaluate(({ ipcMain }) => {
+      ipcMain.removeHandler('permissions')
+      ipcMain.handle('permissions', () => {
+        const missing = Reflect.get(globalThis, 'missingPermission')
+        if (missing === 'error') throw Error('Access unavailable')
+        return {
+          screen: missing !== 'screen',
+          accessibility: missing !== 'accessibility',
+          wayland: missing === 'wayland',
+          addresses: [],
+        }
+      })
+    })
+    await page.reload()
+    await expect(home).toBeVisible({ timeout: 2500 })
+    await expect(intro).toHaveCount(0)
+    for (const missing of ['screen', 'accessibility', 'error']) {
+      await app.evaluate((_, value) => Reflect.set(globalThis, 'missingPermission', value), missing)
+      await page.reload()
+      await expect(intro).toBeVisible()
+      await page.getByRole('button', { name: 'Continuar' }).click()
+      await expect(home).toBeVisible()
+    }
+    // Wayland limits hosting but does not require the guest to grant a permission.
+    await app.evaluate(() => Reflect.set(globalThis, 'missingPermission', 'wayland'))
+    await page.reload()
+    await expect(home).toBeVisible({ timeout: 2000 })
+    await app.evaluate(() => Reflect.deleteProperty(globalThis, 'missingPermission'))
+    await page.reload()
+    await expect(home).toBeVisible()
+  } finally {
+    await app.close()
+  }
+})

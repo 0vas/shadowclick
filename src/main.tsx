@@ -143,7 +143,25 @@ function App() {
   const [name, setName] = useState('')
   const [scope, select] = useState<Scope>('app')
   const [destinationName, setDestination] = useState('')
-  const [access, ask] = useState(!!desktop?.permissions)
+  // Remember the introduction, never the OS grants. Keep both screens hidden during the check.
+  const [access, ask] = useState<boolean | null>(desktop?.permissions ? null : false)
+  useEffect(() => {
+    if (!desktop?.permissions) return
+    const key = 'shadowclick.permissionsSeen'
+    try {
+      if (!localStorage.getItem(key)) {
+        localStorage.setItem(key, '1')
+        ask(true)
+        return
+      }
+    } catch {
+      // If storage is unavailable, rely on the live permission check.
+    }
+    void desktop.permissions().then(
+      ({ screen, accessibility }) => ask(!screen || !accessibility),
+      () => ask(true),
+    )
+  }, [])
   const [originalCode, codeSet] = useState('')
   const [error, fail] = useState('')
   const [busy, wait] = useState(false)
@@ -466,7 +484,7 @@ function App() {
             </button>
           </div>
         </header>
-        {access ? (
+        {access === null ? null : access ? (
           <Permissions done={() => ask(false)} />
         ) : page === 'home' ? (
           <main className="homePage">

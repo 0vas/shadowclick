@@ -32,13 +32,22 @@ test('settings persist and Share prepares a private email draft or WhatsApp invi
     await page.getByRole('option', { name: 'Español' }).click()
     await expect(picker('Tema')).toHaveValue('light')
     await button('Listo').click()
+    await app.evaluate(({ ipcMain }) => {
+      ipcMain.removeHandler('permissions')
+      ipcMain.handle('permissions', () => ({
+        screen: true,
+        accessibility: true,
+        wayland: false,
+        addresses: [],
+      }))
+    })
     await page.reload()
     await expect(page.locator('html')).toHaveCSS('color-scheme', 'light')
     await button('Preferencias').click()
     await expect(picker('Efecto de clic')).toHaveValue('kunai')
     await expect(picker('Efecto de clic').locator('option')).toHaveCount(4)
     await button('Listo').click()
-    await button('Continuar').click()
+    await expect(button('Continuar')).toHaveCount(0)
     await button('Crear sala').click()
     await page.getByLabel('Conexión').selectOption({ index: 1 })
     await button('Crear sala').click()
