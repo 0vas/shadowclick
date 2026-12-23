@@ -108,7 +108,7 @@ Keep the full link private. The fragment contains the room secret and certificat
 <details>
 <summary><b>Build and test from source</b></summary>
 
-The desktop app, invitation page and guides live together on `main`. For the desktop app, use Node.js 22.12+, Go 1.26+ and a graphical session.
+The desktop app, invitation page and guides live together on `main`. For the desktop app, use Node.js 22.12+, Go 1.26.12+ and a graphical session.
 
 ```sh
 git clone https://github.com/0vas/shadowclick.git

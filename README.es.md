@@ -108,7 +108,7 @@ El enlace contiene el secreto de la sala y la huella del certificado. Compártel
 <details>
 <summary><b>Compilar y probar desde el código fuente</b></summary>
 
-La app, las invitaciones y las guías se mantienen en `main`. Para la app usa Node.js 22.12 o posterior, Go 1.26 o posterior y una sesión gráfica.
+La app, las invitaciones y las guías se mantienen en `main`. Para la app usa Node.js 22.12 o posterior, Go 1.26.12 o posterior y una sesión gráfica.
 
 ```sh
 git clone https://github.com/0vas/shadowclick.git

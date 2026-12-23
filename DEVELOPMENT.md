@@ -2,7 +2,7 @@
 
 Clona el repositorio con `git clone https://github.com/0vas/shadowclick.git` y entra en la carpeta `shadowclick`. La rama `main` contiene la app, las guías y la página de invitación.
 
-Usa Node.js 22.12 o posterior, npm y Go 1.26 o posterior. El proceso de compilación descarga cloudflared 2026.12.0 y comprueba su SHA-256. El instalador incluye el servidor y el conector. Los usuarios finales no necesitan instalar Go.
+Usa Node.js 22.12 o posterior, npm y Go 1.26.12 o posterior. El módulo del servidor selecciona Go 1.27.5 con GOTOOLCHAIN=auto. El proceso de compilación descarga cloudflared 2026.12.0 y comprueba su SHA-256. El instalador incluye el servidor y el conector. Los usuarios finales no necesitan instalar Go.
 
 ```sh
 npm ci

@@ -8,7 +8,7 @@ Use [main](https://github.com/0vas/shadowclick/tree/main) for the desktop app, w
 
 ## Reproduce a change
 
-Use Node.js 22.12 or later, npm, Go 1.26 or later and a graphical session. From a fork, substitute your fork’s URL.
+Use Node.js 22.12 or later, npm, Go 1.26.12 or later and a graphical session. From a fork, substitute your fork’s URL.
 
 ```sh
 git clone https://github.com/0vas/shadowclick.git
