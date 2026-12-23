@@ -96,3 +96,19 @@ test('session password proofs are bound to a single invitation and challenge', a
   assert.ok(!(await verify(proof, await passwordKey('Incorrecto', room), 'guest', challenge, room)))
   assert.notEqual(key, await passwordKey('Correcto 2026', createInvite()))
 })
+
+test('la etiqueta de proveedor exige una invitación completa y un host autorizado', async () => {
+  const { roomProvider } = await import('../src/invitation')
+  const base = 'https://0vas.github.io/shadowclick/join/#'
+  const token = 'room.trycloudflare.com/' + 'a'.repeat(22) + '.' + 'f'.repeat(64)
+  assert.equal(roomProvider(base + token), 'Cloudflare')
+  assert.equal(roomProvider('shadowclick://join/#' + token.replace('trycloudflare.com', 'app.lhr.life')), 'localhost.run')
+  assert.equal(roomProvider(base + token.replace('room.trycloudflare.com', '192.168.1.2')), 'local')
+  for (const invalid of [
+    'https://example.org/#' + token,
+    base + token.replace('.com/', '.com.example.org/'),
+    base + token.replace('room.', 'bad/room.'),
+    base + token.slice(0, -1),
+    base + token + '?host=foo.app.lhr.life/',
+  ]) assert.equal(roomProvider(invalid), undefined)
+})

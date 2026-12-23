@@ -66,19 +66,18 @@ async function smoke(executablePath) {
       throw Error(await host.getByRole('alert').innerText())
     const code = await host.locator('code').innerText()
     assert(!code.includes(secret))
+    const room = require('../desktop/connection.cjs').parseConnection(code)
+    assert(room)
+    const backup = room.host.endsWith('.app.lhr.life')
+    const cloud = room.host.endsWith('.trycloudflare.com')
     console.log(
       'Room ready in',
       Date.now() - start,
       'ms',
-      code.includes('.app.lhr.life/')
-        ? 'localhost.run'
-        : code.includes('.trycloudflare.com/')
-          ? 'Cloudflare'
-          : 'local',
+      backup ? 'localhost.run' : cloud ? 'Cloudflare' : 'local',
     )
     assert(code.startsWith('https://0vas.github.io/shadowclick/join/#'))
-    if (process.env.TEST_TUNNEL)
-      assert(code.includes('.trycloudflare.com/') || code.includes('.app.lhr.life/'))
+    if (process.env.TEST_TUNNEL) assert(cloud || backup)
     if (process.env.TEST_TUNNEL) await press(host, 'Gestionar ponentes')
     const guest = await open('guest')
     const appURL = code.replace('https://0vas.github.io/shadowclick/join/', 'shadowclick://join/')

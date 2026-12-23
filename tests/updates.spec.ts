@@ -22,7 +22,7 @@ test('signed UI applies in the same window and process, keeping language and the
     await app.evaluate(
       (_, raw) => {
         globalThis.fetch = async (url) =>
-          String(url).includes('api.github.com')
+          String(url) === 'https://api.github.com/repos/0vas/shadowclick/releases/latest'
             ? Response.json({ tag_name: 'v9.1.0', assets: [{ name: 'ShadowClick-ui.json' }] })
             : new Response(raw)
       },
@@ -70,7 +70,7 @@ test('a signed renderer that never starts rolls back without restarting', async 
     const pid = app.process().pid
     await app.evaluate((_, raw) => {
       globalThis.fetch = async (url) =>
-        String(url).includes('api.github.com')
+        String(url) === 'https://api.github.com/repos/0vas/shadowclick/releases/latest'
           ? Response.json({ tag_name: 'v9.2.0', assets: [{ name: 'ShadowClick-ui.json' }] })
           : new Response(raw)
     }, JSON.stringify({ payload, signature }))
@@ -103,7 +103,7 @@ test('a signed desktop update downloads and restarts from Settings, with retry o
     const raw = bundle('dist', '9.3.0', privateKey, { darwin: file, linux: file, win32: file })
     await app.evaluate(({ app }, raw) => {
       globalThis.fetch = async (url) =>
-        String(url).includes('api.github.com')
+        String(url) === 'https://api.github.com/repos/0vas/shadowclick/releases/latest'
           ? Response.json({ tag_name: 'v9.3.0', assets: [{ name: 'ShadowClick-ui.json' }] })
           : new Response(raw)
       const req = process

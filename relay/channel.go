@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/tls"
+	"crypto/x509"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -34,18 +35,41 @@ type tunnel struct {
 var domain = regexp.MustCompile("^[a-z0-9][a-z0-9-]{0,62}([.]trycloudflare[.]com|[.]app[.]lhr[.]life)$")
 var tunnelURL = regexp.MustCompile("https://([a-z0-9][a-z0-9-]{0,62}[.]trycloudflare[.]com)")
 
-// TLS runs inside the WebSocket. The invitation pins this room's fresh
-// certificate, independently of the outer TLS connection to the tunnel.
+// The outer WebSocket authenticates the provider. The inner TLS session
+// authenticates a per-room self-signed certificate for the loopback server.
+// Only its SHA-256 fingerprint is available before the handshake.
 func pinnedClient(c net.Conn, pin string) *tls.Conn {
-	return tls.Client(c, &tls.Config{MinVersion: tls.VersionTLS13, InsecureSkipVerify: true, VerifyConnection: func(s tls.ConnectionState) error {
-		if len(s.PeerCertificates) == 1 {
-			hash := sha256.Sum256(s.PeerCertificates[0].Raw)
-			if hex.EncodeToString(hash[:]) == pin {
-				return nil
+	return tls.Client(c, roomVerificationConfig(pin))
+}
+
+func roomVerificationConfig(pin string) *tls.Config {
+	return &tls.Config{
+		MinVersion: tls.VersionTLS13,
+		// Replace system PKI with mandatory verification against the invitation.
+		// Never trust a peer-provided root until the exact DER fingerprint matches.
+		InsecureSkipVerify: true,
+		VerifyConnection: func(s tls.ConnectionState) error {
+			if len(s.PeerCertificates) != 1 {
+				return errors.New("expected one room certificate")
 			}
-		}
-		return errors.New("room certificate mismatch")
-	}})
+			leaf := s.PeerCertificates[0]
+			hash := sha256.Sum256(leaf.Raw)
+			if hex.EncodeToString(hash[:]) != pin {
+				return errors.New("room certificate mismatch")
+			}
+			if err := leaf.CheckSignature(leaf.SignatureAlgorithm, leaf.RawTBSCertificate, leaf.Signature); err != nil {
+				return err
+			}
+			roots := x509.NewCertPool()
+			roots.AddCert(leaf)
+			_, err := leaf.Verify(x509.VerifyOptions{
+				Roots:     roots,
+				DNSName:   "127.0.0.1",
+				KeyUsages: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
+			})
+			return err
+		},
+	}
 }
 
 func binding(c *tls.Conn) string {

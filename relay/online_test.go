@@ -4,9 +4,14 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"crypto"
+	"crypto/rand"
+	"crypto/sha256"
 	"crypto/tls"
+	"crypto/x509"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"github.com/coder/websocket"
 	"io"
 	"net"
@@ -227,6 +232,48 @@ func TestGuestRetriesOnlyBeforeTLSVerification(t *testing.T) {
 			})
 			if calls != tc.want || (err != nil) != (tc.want == 1 && tc.first != nil) {
 				t.Fatalf("calls=%d error=%v", calls, err)
+			}
+		})
+	}
+}
+
+func TestPinnedCertificatePolicy(t *testing.T) {
+	cert, _, err := certificate(net.IPv4(127, 0, 0, 1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	key := cert.PrivateKey.(crypto.Signer)
+	for _, tc := range []struct {
+		name   string
+		change func(*x509.Certificate)
+	}{
+		{"expired", func(c *x509.Certificate) { c.NotAfter = time.Now().Add(-time.Second) }},
+		{"future", func(c *x509.Certificate) { c.NotBefore = time.Now().Add(time.Hour) }},
+		{"wrong identity", func(c *x509.Certificate) { c.IPAddresses = []net.IP{net.IPv4(192, 0, 2, 1)} }},
+		{"client only", func(c *x509.Certificate) { c.ExtKeyUsage = []x509.ExtKeyUsage{x509.ExtKeyUsageClientAuth} }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			tpl, err := x509.ParseCertificate(cert.Certificate[0])
+			if err != nil {
+				t.Fatal(err)
+			}
+			tc.change(tpl)
+			der, err := x509.CreateCertificate(rand.Reader, tpl, tpl, key.Public(), key)
+			if err != nil {
+				t.Fatal(err)
+			}
+			a, b := net.Pipe()
+			defer a.Close()
+			defer b.Close()
+			a.SetDeadline(time.Now().Add(3 * time.Second))
+			b.SetDeadline(time.Now().Add(3 * time.Second))
+			server := tls.Server(a, &tls.Config{Certificates: []tls.Certificate{{Certificate: [][]byte{der}, PrivateKey: key}}})
+			go server.Handshake()
+			client := pinnedClient(b, fmt.Sprintf("%x", sha256.Sum256(der)))
+			var invalid x509.CertificateInvalidError
+			var hostname x509.HostnameError
+			if err := client.Handshake(); !errors.As(err, &invalid) && !errors.As(err, &hostname) {
+				t.Fatalf("expected X.509 rejection despite matching pin, got %v", err)
 			}
 		})
 	}

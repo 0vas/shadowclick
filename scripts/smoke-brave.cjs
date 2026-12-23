@@ -123,13 +123,13 @@ async function run() {
     await press(page, 'Compartir')
     const code = await page.locator('code').innerText({ timeout: 22000 })
     assert(code.startsWith('https://0vas.github.io/shadowclick/join/#'))
+    const room = require('../desktop/connection.cjs').parseConnection(code)
+    assert(room)
+    const backup = room.host.endsWith('.app.lhr.life')
+    const cloud = room.host.endsWith('.trycloudflare.com')
     console.log(
       'room',
-      code.includes('.app.lhr.life')
-        ? 'localhost.run'
-        : code.includes('trycloudflare')
-          ? 'Cloudflare'
-          : 'local',
+      backup ? 'localhost.run' : cloud ? 'Cloudflare' : 'local',
     )
     await guest.getByLabel('Código de sala').fill(code)
     await press(guest, 'Unirme')

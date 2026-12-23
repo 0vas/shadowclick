@@ -1,3 +1,4 @@
+import { roomProvider } from './invitation'
 import { Updates, type UIInfo } from './updates'
 import { Preferences, usePreferences } from './preferences'
 import {
@@ -153,6 +154,7 @@ function App() {
   const [online, setOnline] = useState(false)
   const [status, update] = useState<Status>(initial)
   const code = status.invitation ?? originalCode
+  const provider = roomProvider(code)
   const session = useRef<Session | null>(null)
   const operation = useRef(0)
   const selected = scopes.find((item) => item.value === scope)!
@@ -729,9 +731,9 @@ function App() {
                           <p className="serverHint" aria-live="polite">
                             {shareHint
                               ? t(shareHint)
-                              : code.includes('.app.lhr.life/')
+                              : provider === 'localhost.run'
                                 ? 'Internet · localhost.run'
-                                : code.includes('.trycloudflare.com/')
+                                : provider === 'Cloudflare'
                                   ? t('Internet · Enlace privado')
                                   : t('Red local · Solo en la misma red')}
                           </p>

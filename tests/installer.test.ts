@@ -40,7 +40,7 @@ test('only signed metadata can select an installer, with a pinned origin and pla
       '1.0.0',
       pem,
       async (url: string) =>
-        url.includes('api.github.com')
+        url === 'https://api.github.com/repos/0vas/shadowclick/releases/latest'
           ? Response.json({ tag_name: 'v' + version, assets: [{ name: 'ShadowClick-ui.json' }] })
           : new Response(raw),
       platform,

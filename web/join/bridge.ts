@@ -1,14 +1,5 @@
-export function parseInvite(token: string) {
-  const match =
-    /^([a-z0-9][a-z0-9-]{0,62}\.(?:trycloudflare\.com|app\.lhr\.life)|(?:\d{1,3}\.){3}\d{1,3})\/([\w-]{22})\.([a-f0-9]{64})$/.exec(
-      token,
-    )
-  if (!match) return
-  const [, host, key, pin] = match
-  const online = host.endsWith('.trycloudflare.com') || host.endsWith('.app.lhr.life')
-  if (!online && host.split('.').some((n) => String(Number(n)) !== n || Number(n) > 255)) return
-  return { host, key, pin, online, token }
-}
+import { parseInvite } from '../../src/invitation'
+export { parseInvite }
 
 type Invite = NonNullable<ReturnType<typeof parseInvite>>
 async function loadGuest(signal: AbortSignal) {

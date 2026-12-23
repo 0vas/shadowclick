@@ -1,3 +1,4 @@
+import { roomProvider } from './invitation'
 import { useTranslation } from './i18n'
 import { ShieldCheck, Radio, ArrowRight } from 'lucide-react'
 import { Dial, type ClickEffect } from './dial'
@@ -14,6 +15,7 @@ type FormProps = {
 }
 export function JoinForm({ name, setName, code, codeSet, fail, join }: FormProps) {
   const t = useTranslation()
+  const provider = roomProvider(code)
   return (
     <>
       <h1>
@@ -21,11 +23,11 @@ export function JoinForm({ name, setName, code, codeSet, fail, join }: FormProps
         <Crest />
       </h1>
       <p>
-        {code.includes('.app.lhr.life/')
+        {provider === 'localhost.run'
           ? t('Sala por Internet · Túnel de localhost.run')
-          : code.includes('.trycloudflare.com/')
+          : provider === 'Cloudflare'
             ? t('Sala por Internet · Túnel de Cloudflare')
-            : code
+            : provider === 'local'
               ? t('Sala local · Usa la misma red del anfitrión.')
               : t('Pega la invitación completa de quien presenta.')}
       </p>

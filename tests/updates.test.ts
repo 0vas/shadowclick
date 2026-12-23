@@ -28,7 +28,7 @@ function fixture(t: import('node:test').TestContext, raw: string, version = '1.1
   const urls: string[] = []
   const update = createUpdater(dir, '1.9.0', pem, async (url: string) => {
     urls.push(url)
-    return url.includes('api.github.com')
+    return url === 'https://api.github.com/repos/0vas/shadowclick/releases/latest'
       ? Response.json({ tag_name: 'v' + version, assets: [{ name: asset }] })
       : new Response(raw)
   })
