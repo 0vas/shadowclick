@@ -76,11 +76,11 @@ async function smoke(executablePath) {
       'ms',
       backup ? 'localhost.run' : cloud ? 'Cloudflare' : 'local',
     )
-    assert(code.startsWith('https://0vas.github.io/shadowclick/join/#'))
+    assert(code.startsWith('https://shadowclick.0vas.com/join/#'))
     if (process.env.TEST_TUNNEL) assert(cloud || backup)
     if (process.env.TEST_TUNNEL) await press(host, 'Gestionar ponentes')
     const guest = await open('guest')
-    const appURL = code.replace('https://0vas.github.io/shadowclick/join/', 'shadowclick://join/')
+    const appURL = code.replace('https://shadowclick.0vas.com/join/', 'shadowclick://join/')
     if (process.platform === 'darwin') {
       await apps[1].evaluate(({ app }, url) => {
         app.emit('open-url', { preventDefault() {} }, url)

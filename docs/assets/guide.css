@@ -1284,3 +1284,27 @@ footer {
     font-size: clamp(12px, 3.5vw, 14px);
   }
 }
+
+.practice-demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  margin: 24px 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.practice-demo span {
+  flex: 1 1 230px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.practice-demo a {
+  padding: 13px 18px;
+  border-radius: 6px;
+  background: var(--purple);
+  color: var(--paper);
+  font-weight: 720;
+  text-decoration: none;
+}

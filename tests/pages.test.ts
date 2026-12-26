@@ -8,12 +8,14 @@ before(() => {
 })
 
 test('Pages exports a guide, browser remote, desktop invitation and entry redirect', () => {
-  assert.deepEqual(readdirSync('web-dist').sort(), ['docs', 'index.html', 'join', 'sitemap.xml'])
+  assert.deepEqual(readdirSync('web-dist').sort(), ['demo', 'docs', 'index.html', 'join', 'sitemap.xml'])
+  assert.match(readFileSync('web-dist/demo/index.html', 'utf8'), /id="practice"/)
   const files = readdirSync('web-dist/join')
   assert.ok(files.includes('transport.html') && files.includes('guest.wasm'))
   assert.match(readFileSync('web-dist/join/index.html', 'utf8'), /no-referrer/)
   assert.match(readFileSync('web-dist/join/transport.html', 'utf8'), /wasm-unsafe-eval/)
   for (const lang of ['', 'es/']) {
+    assert.ok(readFileSync('web-dist/docs/' + lang + 'index.html', 'utf8').includes('demo/?lang=' + (lang ? 'es' : 'en')))
     assert.match(readFileSync('web-dist/docs/' + lang + 'index.html', 'utf8'), /id="architecture"/)
   }
   const root = readFileSync('web-dist/index.html', 'utf8')
@@ -22,7 +24,7 @@ test('Pages exports a guide, browser remote, desktop invitation and entry redire
 })
 
 test('search engines and link previews see only the two localized public guides', () => {
-  const root = 'https://0vas.github.io/shadowclick/'
+  const root = 'https://shadowclick.0vas.com/'
   const read = (file: string) => readFileSync('web-dist/' + file, 'utf8')
   const urls = [root + 'docs/', root + 'docs/es/']
   const sitemap = read('sitemap.xml')

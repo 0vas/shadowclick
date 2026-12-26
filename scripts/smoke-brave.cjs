@@ -122,7 +122,7 @@ async function run() {
     await page.locator('.source').filter({ hasText: title }).click({ timeout: 5000 })
     await press(page, 'Compartir')
     const code = await page.locator('code').innerText({ timeout: 22000 })
-    assert(code.startsWith('https://0vas.github.io/shadowclick/join/#'))
+    assert(code.startsWith('https://shadowclick.0vas.com/join/#'))
     const room = require('../desktop/connection.cjs').parseConnection(code)
     assert(room)
     const backup = room.host.endsWith('.app.lhr.life')

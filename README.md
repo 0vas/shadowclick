@@ -17,8 +17,9 @@
 </p>
 
 <p align="center">
-  <a href="https://0vas.github.io/shadowclick/docs/#quickstart"><b>Visual quickstart</b></a> &nbsp; · &nbsp;
-  <a href="https://0vas.github.io/shadowclick/docs/#architecture">Architecture</a> &nbsp; · &nbsp;
+  <a href="https://shadowclick.0vas.com/docs/#quickstart"><b>Visual quickstart</b></a> &nbsp; · &nbsp;
+  <a href="https://shadowclick.0vas.com/demo/?lang=en">Try the demo</a> &nbsp; · &nbsp;
+  <a href="https://shadowclick.0vas.com/docs/#architecture">Architecture</a> &nbsp; · &nbsp;
   <a href="https://github.com/0vas/shadowclick/tree/main">Source code</a> &nbsp; · &nbsp;
   <a href="README.es.md">Español</a>
 </p>
@@ -31,9 +32,9 @@
 
 <p align="center">
   The macOS DMG is signed and notarized. Windows and Linux packages are unsigned.<br>
-  <a href="https://0vas.github.io/shadowclick/docs/#install">Installation guide</a> &nbsp; · &nbsp;
+  <a href="https://shadowclick.0vas.com/docs/#install">Installation guide</a> &nbsp; · &nbsp;
   <a href="https://github.com/0vas/shadowclick/releases/tag/v1.0.7">v1.0.7 · SHA-256</a> &nbsp; · &nbsp;
-  <a href="https://0vas.github.io/shadowclick/docs/#help">Troubleshooting</a>
+  <a href="https://shadowclick.0vas.com/docs/#help">Troubleshooting</a>
 </p>
 
 ### Updating ShadowClick
@@ -103,7 +104,7 @@ The host runs a **Go** server on their computer. In a browser, the **React** rem
 
 Keep the full link private. The fragment contains the room secret and certificate fingerprint. Tunnel providers can observe connection metadata and availability can vary. The optional password adds a one-time challenge before admission. The project has not undergone an independent security audit.
 
-[Explore both routes](https://0vas.github.io/shadowclick/docs/#architecture) · [Room passwords](https://0vas.github.io/shadowclick/docs/#password) · [Choose a target](https://0vas.github.io/shadowclick/docs/#targets)
+[Explore both routes](https://shadowclick.0vas.com/docs/#architecture) · [Room passwords](https://shadowclick.0vas.com/docs/#password) · [Choose a target](https://shadowclick.0vas.com/docs/#targets)
 
 <details>
 <summary><b>Build and test from source</b></summary>

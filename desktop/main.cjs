@@ -409,8 +409,8 @@ app.whenReady().then(() => {
     openWebsite: () =>
       shell.openExternal(
         locale === 'es'
-          ? 'https://0vas.github.io/shadowclick/docs/es/'
-          : 'https://0vas.github.io/shadowclick/docs/',
+          ? 'https://shadowclick.0vas.com/docs/es/'
+          : 'https://shadowclick.0vas.com/docs/',
       ),
     shareEmail: async () => {
       const link = room?.invitation

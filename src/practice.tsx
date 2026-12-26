@@ -12,30 +12,41 @@ const slides = [
 ] as const
 
 function Practice() {
-  const [locale, choose] = useState<Language>('en')
+  const [locale, choose] = useState<Language>(() => {
+    if (typeof window.practice?.onAppearance === 'function') return 'en'
+    const lang = new URLSearchParams(location.search).get('lang') || navigator.language
+    return /^es(-|$)/i.test(lang) ? 'es' : 'en'
+  })
+  useEffect(() => {
+    document.documentElement.lang = locale
+    document.title = locale === 'es' ? 'ShadowClick · Práctica' : 'ShadowClick · Practice'
+  }, [locale])
   useEffect(
     () =>
-      window.practice?.onAppearance((language, theme) => {
+      window.practice?.onAppearance?.((language, theme) => {
         choose(language)
-        document.documentElement.lang = language
         document.documentElement.dataset.theme = theme
-        document.title = language === 'es' ? 'ShadowClick · Práctica' : 'ShadowClick · Practice'
       }),
     [],
   )
   const t = translator(locale)
   const [index, next] = useState(0)
   useEffect(() => {
-    const previous = (event: KeyboardEvent) => {
+    const navigate = (event: KeyboardEvent) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return
+      if (event.key === 'ArrowRight' || event.key === ' ') {
+        event.preventDefault()
+        next((i) => (i + 1) % slides.length)
+      }
       if (event.key === 'ArrowLeft') next((i) => (i + slides.length - 1) % slides.length)
     }
-    window.addEventListener('keydown', previous)
-    return () => window.removeEventListener('keydown', previous)
+    window.addEventListener('keydown', navigate)
+    return () => window.removeEventListener('keydown', navigate)
   }, [])
   const [title, hint, theme] = slides[index]
   return (
     <main data-finish={theme} onClick={() => next((index + 1) % slides.length)}>
-      <span className="pageNumber">
+      <span className="pageNumber" aria-live="polite">
         {index + 1} / {slides.length}
       </span>
       {index === 0 ? (

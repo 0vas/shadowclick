@@ -30,7 +30,7 @@ for (const lang of ['es', 'en']) {
             host,
             key,
             invitation:
-              'https://0vas.github.io/shadowclick/join/#' + host + '/' + key + '.' + 'a'.repeat(64),
+              'https://shadowclick.0vas.com/join/#' + host + '/' + key + '.' + 'a'.repeat(64),
           }
         })
         shell.openExternal = async () => {

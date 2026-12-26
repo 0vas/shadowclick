@@ -8,12 +8,12 @@ function validAddress(host) {
   const [a, b] = host.split('.').map(Number)
   return a > 0 && a < 224 && !(a === 169 && b === 254)
 }
-const prefix = 'https://0vas.github.io/shadowclick/join/#'
+const prefix = 'https://shadowclick.0vas.com/join/#'
 const cloud = /^[a-z0-9][a-z0-9-]{0,62}\.(?:trycloudflare\.com|app\.lhr\.life)$/
 function parseConnection(text) {
   if (typeof text !== 'string' || text.length > 260) return null
   const raw = text.trim()
-  const start = [prefix, 'shadowclick://join/#'].find((p) => raw.startsWith(p))
+  const start = [prefix, 'https://0vas.github.io/shadowclick/join/#', 'shadowclick://join/#'].find((p) => raw.startsWith(p))
   const match = start
     ? /^([a-z0-9.-]+)\/([\w-]{22})\.([0-9a-f]{64})$/.exec(raw.slice(start.length))
     : /^shadowclick:\/\/([\d.]+):7443\/#([\w-]{22})\.([0-9a-f]{64})$/.exec(raw)

@@ -94,7 +94,7 @@ test('sala con varios mandos independientes, pausa y cierre', async ({}, info) =
     await expect(host.getByRole('button', { name: 'Copiado' })).toBeVisible({ timeout: 1200 })
     expect(await apps[0].evaluate(() => (globalThis as any).copied)).toBe(code)
     const guests = [await open()]
-    expect(code.startsWith('https://0vas.github.io/shadowclick/join/#')).toBe(true)
+    expect(code.startsWith('https://shadowclick.0vas.com/join/#')).toBe(true)
     for (let i = 1; i < size; i++) {
       const next = apps[1].waitForEvent('window')
       await apps[1].evaluate(({ app, BrowserWindow }) => {

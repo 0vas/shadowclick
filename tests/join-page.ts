@@ -1,7 +1,7 @@
 import { type Page } from '@playwright/test'
 import { resolve, extname } from 'node:path'
 
-export const joinURL = 'https://0vas.github.io/shadowclick/join/'
+export const joinURL = 'https://shadowclick.0vas.com/join/'
 export async function joinPage(page: Page, token: string) {
   const types: Record<string, string> = {
     '.js': 'text/javascript',

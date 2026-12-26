@@ -151,7 +151,7 @@ test('both repository landing pages point to the project policies, guide, and de
     const readme = readFileSync(file, 'utf8')
     assert.match(readme, /img\.shields\.io/)
     assert.match(readme, /github\.com\/0vas\/shadowclick\/tree\/main/)
-    assert.match(readme, /0vas\.github\.io\/shadowclick\/docs\//)
+    assert.match(readme, /shadowclick\.0vas\.com\/docs\//)
     for (const name of [
       'LICENSE',
       'CONTRIBUTING.md',

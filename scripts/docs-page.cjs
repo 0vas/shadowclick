@@ -18,6 +18,7 @@ const js = read('guide.js')
 const licenses = ['anton', 'archivo', 'mochiy'].map((font) => read(font + '.txt')).join('\n')
 for (const dir of ['', 'es']) {
   const html = readFileSync(join(docs, dir, 'index.html'), 'utf8')
+    .replace(/href="(?:\.\.\/)+demo\//g, 'href="https://shadowclick.0vas.com/demo/')
     .replace(/<link rel="stylesheet" [^>]+>/, () => '<style>\n' + css + '\n</style>')
     .replace(/<script src="[^"]*guide.js" defer><\/script>/, '')
     .replace(/src="(?:\.\.\/)?assets\/([\w.-]+)"/g, (_, file) => 'src="' + inline(file) + '"')

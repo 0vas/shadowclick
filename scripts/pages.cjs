@@ -24,6 +24,20 @@ async function buildGuest() {
   const { createHash } = require('node:crypto')
   const { gzipSync } = require('node:zlib')
   const { build } = await import('vite')
+  // Publish the desktop practice entry without Electron or the room transport.
+  const demo = path.join(site, 'demo')
+  await build({
+    configFile: false,
+    root,
+    publicDir: false,
+    base: './',
+    esbuild: { jsx: 'automatic' },
+    build: {
+      outDir: demo,
+      rollupOptions: { input: path.join(root, 'practice.html') },
+    },
+  })
+  fs.renameSync(path.join(demo, 'practice.html'), path.join(demo, 'index.html'))
   const entry = path.join(root, 'web/join')
   const out = path.join(site, 'join')
   await build({

@@ -13,7 +13,7 @@ export function parseInvite(token: string) {
 export function roomProvider(code: string) {
   const raw = code.trim()
   if (raw.length > 260) return
-  const prefix = ['https://0vas.github.io/shadowclick/join/#', 'shadowclick://join/#'].find(
+  const prefix = ['https://shadowclick.0vas.com/join/#', 'https://0vas.github.io/shadowclick/join/#', 'shadowclick://join/#'].find(
     (start) => raw.startsWith(start),
   )
   if (!prefix) return

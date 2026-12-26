@@ -205,3 +205,37 @@ test('create first, share later, switch targets and collapse the remote in both 
     expect(html).toMatch(language === 'es' ? /Modo compacto/ : /Compact mode/)
   }
 })
+
+test('the public practice deck cycles through the same four slides in both languages', async ({ page }) => {
+  const base = 'https://shadowclick.0vas.com/demo/'
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.route(base + '**', route => {
+    const file = new URL(route.request().url()).pathname.slice('/demo/'.length) || 'index.html'
+    return route.fulfill({ path: resolve('web-dist/demo', file) })
+  })
+  for (const lang of ['es', 'en']) {
+    await page.setViewportSize(lang === 'es' ? { width: 360, height: 740 } : { width: 1366, height: 768 })
+    const folder = lang === 'es' ? 'docs/es/' : 'docs/'
+    const guide = readFileSync(resolve('web-dist', folder, 'index.html'), 'utf8')
+    const link = guide.match(/class="practice-demo">\s*<a href="([^"]+)"/)?.[1]
+    expect(link).toBeTruthy()
+    const destination = new URL(link!, new URL('/' + folder, base))
+    expect(destination.href).toBe(base + '?lang=' + lang)
+    await page.goto(destination.href)
+    await expect(page.locator('html')).toHaveAttribute('lang', lang)
+    const counter = page.locator('.pageNumber')
+    await expect(counter).toHaveText('1 / 4')
+    await page.locator('main').click()
+    await expect(counter).toHaveText('2 / 4')
+    await page.keyboard.press('ArrowLeft')
+    await expect(counter).toHaveText('1 / 4')
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.press('Space')
+    await page.locator('main').click()
+    await expect(page.locator('h1')).toHaveText(lang === 'es' ? 'Fin del ensayo' : 'End of practice')
+    await page.locator('main').click()
+    await expect(counter).toHaveText('1 / 4')
+  }
+  expect(errors).toEqual([])
+})

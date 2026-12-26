@@ -178,7 +178,7 @@ for (const lang of ['en', 'es'])
       await link.click()
       await expect
         .poll(() => app.evaluate(() => (globalThis as any).opened))
-        .toBe('https://0vas.github.io/shadowclick/docs/' + (es ? 'es/' : ''))
+        .toBe('https://shadowclick.0vas.com/docs/' + (es ? 'es/' : ''))
       expect(
         await p.evaluate(() => [
           innerWidth,

@@ -16,4 +16,4 @@ Pause clicks and close the room. Create a new room and send the invitation priva
 
 Use the installer and its matching SHA-256 file from the same release. The universal Mac DMG is signed and notarized. Windows and Linux packages are unsigned. Report unexpected signing or checksum failures through the private channel.
 
-[Architecture](https://0vas.github.io/shadowclick/docs/#architecture) · [Privacy](PRIVACY.md)
+[Architecture](https://shadowclick.0vas.com/docs/#architecture) · [Privacy](PRIVACY.md)

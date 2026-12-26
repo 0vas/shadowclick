@@ -17,8 +17,9 @@
 </p>
 
 <p align="center">
-  <a href="https://0vas.github.io/shadowclick/docs/es/#quickstart"><b>Inicio rápido</b></a> &nbsp; · &nbsp;
-  <a href="https://0vas.github.io/shadowclick/docs/es/#architecture">Arquitectura</a> &nbsp; · &nbsp;
+  <a href="https://shadowclick.0vas.com/docs/es/#quickstart"><b>Inicio rápido</b></a> &nbsp; · &nbsp;
+  <a href="https://shadowclick.0vas.com/demo/?lang=es">Probar la demo</a> &nbsp; · &nbsp;
+  <a href="https://shadowclick.0vas.com/docs/es/#architecture">Arquitectura</a> &nbsp; · &nbsp;
   <a href="https://github.com/0vas/shadowclick/tree/main">Código fuente</a> &nbsp; · &nbsp;
   <a href="README.md">English</a>
 </p>
@@ -31,9 +32,9 @@
 
 <p align="center">
   DMG firmado y notarizado para macOS. Windows y Linux se distribuyen sin firma.<br>
-  <a href="https://0vas.github.io/shadowclick/docs/es/#install">Guía de instalación</a> &nbsp; · &nbsp;
+  <a href="https://shadowclick.0vas.com/docs/es/#install">Guía de instalación</a> &nbsp; · &nbsp;
   <a href="https://github.com/0vas/shadowclick/releases/tag/v1.0.7">v1.0.7 · SHA-256</a> &nbsp; · &nbsp;
-  <a href="https://0vas.github.io/shadowclick/docs/es/#help">Solución de problemas</a>
+  <a href="https://shadowclick.0vas.com/docs/es/#help">Solución de problemas</a>
 </p>
 
 ### Actualizar ShadowClick
@@ -103,7 +104,7 @@ El anfitrión ejecuta un servidor en **Go** en su computadora. Al unirte desde e
 
 El enlace contiene el secreto de la sala y la huella del certificado. Compártelo en privado. Los proveedores del túnel pueden observar metadatos de conexión y su disponibilidad puede variar. La contraseña opcional añade una comprobación de un solo uso antes de la admisión. El proyecto aún no cuenta con una auditoría de seguridad independiente.
 
-[Explora ambas rutas](https://0vas.github.io/shadowclick/docs/es/#architecture) · [Contraseñas](https://0vas.github.io/shadowclick/docs/es/#password) · [Elegir destino](https://0vas.github.io/shadowclick/docs/es/#targets)
+[Explora ambas rutas](https://shadowclick.0vas.com/docs/es/#architecture) · [Contraseñas](https://shadowclick.0vas.com/docs/es/#password) · [Elegir destino](https://shadowclick.0vas.com/docs/es/#targets)
 
 <details>
 <summary><b>Compilar y probar desde el código fuente</b></summary>

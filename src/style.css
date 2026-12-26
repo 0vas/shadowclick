@@ -764,11 +764,12 @@ dialog strong {
   letter-spacing: -0.05em;
 }
 #practice p {
-  font-size: 2.5vw;
+  max-width: 90vw;
+  font-size: clamp(17px, 2.5vw, 6vh);
 }
 #practice .pageNumber {
   font:
-    1.8vw 'DM Mono',
+    max(14px, 1.8vw) 'DM Mono',
     monospace;
 }
 

@@ -59,11 +59,13 @@ test('enlace HTTPS con fragmento privado, protocolo de escritorio y lista cerrad
     pin = 'c'.repeat(64)
   for (const host of ['192.168.1.8', 'one-two-three-four.trycloudflare.com']) {
     const url = makeConnection(host, key, pin)
-    assert.equal(url, 'https://0vas.github.io/shadowclick/join/#' + host + '/' + key + '.' + pin)
+    assert.equal(url, 'https://shadowclick.0vas.com/join/#' + host + '/' + key + '.' + pin)
+    const legacy = url.replace('shadowclick.0vas.com/', '0vas.github.io/shadowclick/')
+    assert.deepEqual(parseConnection(legacy), { host, key, pin })
     assert.deepEqual(parseConnection(url), { host, key, pin })
     assert.deepEqual(
       parseConnection(
-        url.replace('https://0vas.github.io/shadowclick/join/', 'shadowclick://join/'),
+        url.replace('https://shadowclick.0vas.com/join/', 'shadowclick://join/'),
       ),
       { host, key, pin },
     )

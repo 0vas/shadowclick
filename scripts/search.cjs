@@ -1,5 +1,5 @@
 const { publishedVersion } = require('../package.json')
-const base = 'https://0vas.github.io/shadowclick/docs/'
+const base = 'https://shadowclick.0vas.com/docs/'
 const guides = { en: base, es: base + 'es/' }
 const alternatives = { ...guides, 'x-default': base }
 

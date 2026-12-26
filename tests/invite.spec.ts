@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { resolve } from 'node:path'
 import { joinPage } from './join-page'
-const base = 'https://0vas.github.io/shadowclick/'
+const base = 'https://shadowclick.0vas.com/'
 const token = 'one-two.trycloudflare.com/' + 's'.repeat(22) + '.' + 'a'.repeat(64)
 
 test.use({ locale: 'es-PE', viewport: { width: 360, height: 720 }, hasTouch: true })
