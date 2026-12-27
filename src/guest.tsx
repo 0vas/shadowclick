@@ -72,7 +72,16 @@ export function JoinForm({ name, setName, code, codeSet, fail, join }: FormProps
     </>
   )
 }
-const threshold = 32
+type Swipe = {
+  id: number
+  x: number
+  y: number
+  offset: number
+  travel: number
+  lastX: number
+  time: number
+  speed: number
+}
 function BackControl({ disabled, send, mode }: { disabled: boolean; send: () => void; mode: BackMode }) {
   const t = useTranslation()
   const [pointer] = useState(() => matchMedia('(pointer: coarse)'))
@@ -83,19 +92,71 @@ function BackControl({ disabled, send, mode }: { disabled: boolean; send: () => 
     return () => pointer.removeEventListener('change', update)
   }, [pointer])
   const swipe = mode === 'auto' ? touch : mode === 'swipe'
-  const start = useRef<{ x: number; y: number; id: number } | null>(null)
-  const [distance, move] = useState(0)
-  function reset() {
-    start.current = null
-    move(0)
+  const start = useRef<Swipe | null>(null)
+  const handle = useRef<HTMLSpanElement>(null)
+  const hint = useRef<HTMLSpanElement>(null)
+  const position = useRef(0)
+  const frame = useRef(0)
+  const [ready, setReady] = useState(false)
+
+  function paint(x: number, travel: number) {
+    position.current = x
+    if (handle.current) handle.current.style.transform = `translate3d(${-x}px,0,0)`
+    if (hint.current) hint.current.style.opacity = String(Math.max(0, 1 - 3 * x / travel))
   }
+
+  useEffect(() => {
+    start.current = null
+    paint(0, 1)
+    setReady(false)
+    return () => cancelAnimationFrame(frame.current)
+  }, [swipe])
+  useEffect(() => {
+    if (disabled && start.current) settle()
+  }, [disabled])
+
+  function settle(speed = 0) {
+    const p = start.current
+    if (!p) return
+    start.current = null
+    setReady(false)
+    const travel = p.travel
+    const from = position.current
+    if (!from || matchMedia('(prefers-reduced-motion: reduce)').matches) return paint(0, 1)
+    // Critically damped return, carrying the release speed without crossing the rail.
+    const time = performance.now()
+    const rate = 0.022
+    const slope = Math.max(0, rate * from + speed)
+    function tick(now: number) {
+      const t = Math.max(0, now - time)
+      const x = (from + slope * t) * Math.exp(-rate * t)
+      if (x < 0.2) return paint(0, 1)
+      paint(Math.min(travel, x), travel)
+      frame.current = requestAnimationFrame(tick)
+    }
+    frame.current = requestAnimationFrame(tick)
+  }
+
   function drag(e: React.PointerEvent) {
     const p = start.current
     if (!p || p.id !== e.pointerId) return
     const dx = p.x - e.clientX
     const dy = Math.abs(p.y - e.clientY)
-    if (dy > 16 && dy * 1.4 >= Math.abs(dx)) return reset()
-    return Math.max(0, dx)
+    if (dy > 16 && dy * 1.4 >= Math.abs(dx)) return settle()
+    const elapsed = e.timeStamp - p.time
+    if (e.clientX !== p.lastX && elapsed > 0) {
+      p.speed = Math.max(-1, Math.min(1, (p.lastX - e.clientX) / elapsed))
+      p.lastX = e.clientX
+      p.time = e.timeStamp
+    } else if (elapsed > 50) p.speed = 0
+    // A caught spring affects only the drawing, never the distance needed to send.
+    paint(Math.min(p.travel, Math.max(0, p.offset + dx)), p.travel)
+    const far = dx >= p.travel * 0.52
+    setReady(far)
+    return { speed: p.speed, commit: p.speed > -0.25 && (far || (dx >= 40 && p.speed >= 0.65)) }
+  }
+  function cancel(e: React.PointerEvent) {
+    if (start.current?.id === e.pointerId) settle()
   }
   if (!swipe) {
     return (
@@ -110,7 +171,6 @@ function BackControl({ disabled, send, mode }: { disabled: boolean; send: () => 
       </button>
     )
   }
-  const progress = Math.min(distance / threshold, 1)
   return (
     <button
       type="button"
@@ -118,25 +178,32 @@ function BackControl({ disabled, send, mode }: { disabled: boolean; send: () => 
       disabled={disabled}
       aria-label={t('Desliza atrás')}
       aria-keyshortcuts="ArrowLeft"
-      data-ready={distance >= threshold}
+      data-ready={ready}
       onPointerDown={(e) => {
-        if (!e.isPrimary || e.button !== 0) return
+        if (!e.isPrimary || e.button !== 0 || disabled || start.current) return
+        cancelAnimationFrame(frame.current)
         e.currentTarget.setPointerCapture(e.pointerId)
-        start.current = { x: e.clientX, y: e.clientY, id: e.pointerId }
+        start.current = {
+          id: e.pointerId,
+          x: e.clientX,
+          y: e.clientY,
+          offset: position.current,
+          travel: e.currentTarget.clientWidth - handle.current!.offsetWidth - 6,
+          lastX: e.clientX,
+          time: e.timeStamp,
+          speed: 0,
+        }
       }}
-      onPointerMove={(e) => {
-        const dx = drag(e)
-        if (dx !== undefined) move(dx)
-      }}
+      onPointerMove={drag}
       onPointerUp={(e) => {
-        if (start.current?.id !== e.pointerId) return
-        const dx = drag(e)
-        reset()
-        if (!disabled && dx !== undefined && dx >= threshold) send()
+        const result = drag(e)
+        if (!result) return
+        settle(result.speed)
+        if (!disabled && result.commit) send()
       }}
-      onLostPointerCapture={reset}
-      onPointerCancel={reset}
-      onBlur={reset}
+      onLostPointerCapture={cancel}
+      onPointerCancel={cancel}
+      onBlur={() => settle()}
       onKeyDown={(e) => {
         if (e.repeat || e.code === 'Space') e.preventDefault()
       }}
@@ -144,8 +211,9 @@ function BackControl({ disabled, send, mode }: { disabled: boolean; send: () => 
         if (e.detail === 0) send()
       }}
     >
-      <span>{distance >= threshold ? t('Suelta para volver') : t('Desliza atrás')}</span>
-      <span className="handle" style={{ right: `calc(3px + (100% - 50px) * ${progress})` }}>
+      <span ref={hint}>{t('Desliza atrás')}</span>
+      <span className="releaseHint">{t('Suelta')}</span>
+      <span ref={handle} className="handle">
         <ArrowLeft aria-hidden="true" />
       </span>
     </button>
@@ -239,7 +307,7 @@ export function GuestControl({
             effect={effect}
           />
           {status.canBack && (
-            <BackControl mode={backMode} key={backMode + canClick} disabled={!canClick} send={() => click(true)} />
+            <BackControl mode={backMode} key={backMode} disabled={!canClick} send={() => click(true)} />
           )}
           {!message && (
             <p className="shortcut">

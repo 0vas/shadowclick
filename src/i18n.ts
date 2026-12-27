@@ -129,7 +129,7 @@ const english: Record<string, string> = {
   Automático: 'Automatic',
   Botón: 'Button',
   Deslizar: 'Swipe',
-  'Suelta para volver': 'Release to go back',
+  'Suelta': 'Release',
   'Desliza atrás': 'Slide back',
   clics: 'clicks',
   'Pausar clics': 'Pause clicks',

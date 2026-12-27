@@ -1824,9 +1824,20 @@ header .pin[aria-pressed='true'] {
   background: color-mix(in srgb, var(--accent) 15%, var(--base));
   color: var(--accent);
   border-color: currentColor;
-  padding: 0 4px 0 46px;
+}
+.slideBack:active:enabled {
+  transform: none;
+}
+.slideBack .releaseHint {
+  position: absolute;
+  right: 12px;
+  opacity: 0;
+}
+.slideBack[data-ready='true'] .releaseHint {
+  opacity: 1;
 }
 .slideBack .handle {
+  right: 3px;
   position: absolute;
   display: grid;
   place-items: center;

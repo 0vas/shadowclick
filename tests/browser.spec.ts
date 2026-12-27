@@ -160,12 +160,27 @@ for (const engine of [chromium, webkit]) {
           const box = (await thumb.boundingBox())!
           const x = box.x + box.width / 2,
             y = box.y + box.height / 2
+          const handle = thumb.locator('.handle')
+          const left = async () => (await handle.boundingBox())!.x
+          const originalHandle = await handle.elementHandle()
+          const origin = await left()
+          await page.mouse.move(x, y)
+          await page.mouse.down()
+          for (const dx of [0, 12, 32, 96, 8]) {
+            await page.mouse.move(x - dx, y)
+            expect(Math.abs(origin - (await left()) - dx)).toBeLessThan(1.5)
+            await expect(thumb).toHaveAttribute('data-ready', String(dx === 96))
+            expect(backs).toBe(0)
+          }
+          await page.mouse.up()
+          await expect.poll(async () => Math.abs(origin - await left())).toBeLessThan(1)
+          expect(backs).toBe(0)
           for (const [dx, dy] of [
             [15, 0],
             [80, 70],
-            [36, 14],
+            [96, 12],
           ]) {
-            if (engine === chromium && dx === 36) {
+            if (engine === chromium && dx === 96) {
               const client = await page.context().newCDPSession(page)
               await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
               await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - dx, y: y + dy }] })
@@ -182,6 +197,8 @@ for (const engine of [chromium, webkit]) {
             await page.mouse.up()
           }
           await expect.poll(() => backs).toBe(1)
+          // The session briefly disables input after sending. Keep the spring alive.
+          expect(await originalHandle!.evaluate((element) => element.isConnected)).toBe(true)
           expect(clicks).toBe(2)
           expect(status.count).toBe(2)
           await expect(thumb).toBeEnabled()
