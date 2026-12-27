@@ -99,7 +99,8 @@ test('every tag releases Windows and Linux with individual checksums alongside t
   const desktop = yaml.load(readFileSync('.github/workflows/desktop.yml', 'utf8'))
   assert.ok(Object.hasOwn(desktop.on, 'workflow_call'))
   assert.equal(jobs.desktop.uses, './.github/workflows/desktop.yml')
-  assert.equal(jobs.desktop.secrets, undefined)
+  assert.deepEqual(jobs.desktop.secrets, { SIGNPATH_API_TOKEN: '${{ secrets.SIGNPATH_API_TOKEN }}' })
+  assert.equal(jobs.desktop.with.sign_windows, true)
   const steps = jobs.publish.steps
   for (const os of ['windows-latest', 'ubuntu-latest']) {
     assert.ok(
@@ -134,7 +135,7 @@ test('both READMEs link directly to all three published packages', () => {
 test('native jobs exercise the installed app before uploading Windows and Linux artifacts', () => {
   const job = yaml.load(readFileSync('.github/workflows/desktop.yml', 'utf8')).jobs.desktop
   const steps = job.steps
-  const upload = steps.findIndex((s: any) => s.uses?.startsWith('actions/upload-artifact'))
+  const upload = steps.findIndex((s: any) => s.with?.name === 'ShadowClick-${{ matrix.os }}')
   for (const platform of ['Windows', 'Linux']) {
     const i = steps.findIndex(
       (s: any) => s.if?.includes(platform) && s.run?.includes('scripts/smoke.cjs'),
@@ -188,4 +189,29 @@ test('main runs desktop checks, guards tagged builds and deploys just the public
   )
   assert.equal(artifact.with.path, 'web-dist')
   assert.ok(pages.jobs.build.steps.some((s: any) => s.run === 'npm run build:pages'))
+})
+
+test('SignPath signs the app before NSIS and gates installation and publication on verified signatures', () => {
+  const flow = yaml.load(readFileSync('.github/workflows/desktop.yml', 'utf8'))
+  assert.equal(flow.on.workflow_call.inputs.sign_windows.default, false)
+  const steps = flow.jobs.desktop.steps
+  const requests = steps.filter((s: any) => s.uses?.startsWith('SignPath/'))
+  assert.equal(requests.length, 2)
+  for (const step of requests) {
+    assert.match(step.uses, /@[a-f0-9]{40}$/)
+    assert.match(step.if, /inputs.sign_windows/)
+    assert.match(step.if, /runner.os == 'Windows'/)
+    assert.equal(step.with['wait-for-completion'], true)
+    assert.equal(step.with['api-token'], '${{ secrets.SIGNPATH_API_TOKEN }}')
+    assert.ok(!step['continue-on-error'])
+  }
+  const index = (text: string) => steps.findIndex((s: any) => s.run?.includes(text))
+  assert.ok(steps.indexOf(requests[0]) < index('verify-windows.ps1'))
+  assert.ok(index('verify-windows.ps1') < index('--prepackaged'))
+  assert.ok(index('--prepackaged') < steps.indexOf(requests[1]))
+  assert.ok(steps.indexOf(requests[1]) < index('Start-Process'))
+  const install = steps[index('Start-Process')].run
+  assert.ok(install.includes('verify-windows.ps1') && install.indexOf('verify-windows.ps1') < install.indexOf('Start-Process'))
+  assert.match(install, /verify-windows\.ps1 .*\$binary/)
+  assert.ok(steps.at(-1).with.path.includes('release/*.exe'))
 })

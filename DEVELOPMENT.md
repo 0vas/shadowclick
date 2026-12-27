@@ -94,3 +94,13 @@ En las salas de Internet, el WebSocket verifica al proveedor y el TLS interno ve
 Instala los navegadores de prueba con `npx playwright install chromium webkit`. La prueba de integración inicia un servidor Go de bucle local y un proxy de prueba para el túnel. Verifica contraseña, admisión, clic único, pausa, cierre y rechazo de una huella incorrecta sin contactar proveedores externos. No se necesita otra rama ni subir los archivos compilados.
 
 La propiedad `version` de `package.json` identifica la compilación. La propiedad `publishedVersion` identifica los instaladores disponibles. Después de que GitHub Releases publique los tres instaladores y sus sumas, actualiza `publishedVersion`, los dos README, las guías y las capturas en `main`. Comprueba que los enlaces coinciden con los archivos publicados antes de enviar el cambio.
+
+## Firma de Windows
+
+La versión 1.0.7 se publicó sin Authenticode. Las etiquetas nuevas requieren la aprobación de SignPath Foundation. Las compilaciones de prueba de ramas, PR y ejecuciones manuales siguen sin firma. No distribuyas esos artefactos.
+
+1. Tras la admisión, conecta únicamente `0vas/shadowclick` al [conector de GitHub](https://docs.signpath.io/trusted-build-systems/github). Configura el proyecto y la política de publicación con aprobación manual, MFA y compilaciones verificadas desde etiquetas de versión. Revisa los permisos y las restricciones de metadatos con la Fundación.
+2. Crea las configuraciones `windows-app` y `windows-installer` usando las plantillas de [scripts/signpath](scripts/signpath). Cada ZIP contiene únicamente el EXE indicado. No se vuelven a firmar los componentes de otros proyectos.
+3. En GitHub Actions configura las variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG` y `SIGNPATH_POLICY_SLUG`. Guarda el token de envío sin permisos de aprobación como secreto `SIGNPATH_API_TOKEN`.
+4. Al publicar una etiqueta, revisa el repositorio, la etiqueta y el commit en SignPath antes de aprobar cada solicitud. Hay dos solicitudes sucesivas de hasta dos horas cada una. Primero se firma `ShadowClick.exe` y después el instalador NSIS. La validación exige Authenticode válido, el editor SignPath Foundation y sello de tiempo. Tras la instalación se compara el SHA-256 del ejecutable con el original firmado.
+5. Si la firma falla, la publicación completa queda bloqueada. La firma del manifiesto de actualizaciones se calcula sobre el instalador final. Antes de anunciar la primera versión firmada, actualiza el estado en ambas guías y README.

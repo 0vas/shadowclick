@@ -1,6 +1,13 @@
 name: ShadowClick Desktop
 on:
   workflow_call:
+    inputs:
+      sign_windows:
+        type: boolean
+        default: false
+    secrets:
+      SIGNPATH_API_TOKEN:
+        required: false
   workflow_dispatch:
   push:
     branches: [main]
@@ -8,6 +15,7 @@ on:
     branches: [main]
 permissions:
   contents: read
+  actions: read
 jobs:
   desktop:
     strategy:
@@ -32,17 +40,98 @@ jobs:
         env:
           UI_PUBLIC_KEY: ${{ vars.UI_PUBLIC_KEY }}
       - run: npm run package
+        if: runner.os != 'Windows'
+      - name: Prepare Windows application
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./tests/windows-signature.ps1
+          npm run build
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npx --no-install electron-builder --win --dir --x64 --publish never
+      - id: unsigned_app
+        if: runner.os == 'Windows' && inputs.sign_windows
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: unsigned-app
+          path: release/win-unpacked/ShadowClick.exe
+          retention-days: 1
+          if-no-files-found: error
+      - name: Sign Windows app via SignPath
+        if: runner.os == 'Windows' && inputs.sign_windows
+        uses: SignPath/github-action-submit-signing-request@c92b958760219087e01f8d67a1669ed57afe2627
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          artifact-configuration-slug: windows-app
+          github-artifact-id: ${{ steps.unsigned_app.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: signed-app
+      - name: Verify and stage signed Windows application
+        if: runner.os == 'Windows' && inputs.sign_windows
+        shell: pwsh
+        run: |
+          ./scripts/verify-windows.ps1 signed-app/ShadowClick.exe
+          Copy-Item signed-app/ShadowClick.exe release/win-unpacked/ShadowClick.exe -Force
+      - name: Build NSIS from staged Windows application
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          npx --no-install electron-builder --win nsis --x64 --prepackaged release/win-unpacked --publish never
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ($env:SIGN_WINDOWS -eq 'true') {
+            Move-Item "release/ShadowClick Setup $(node -p "require('./package.json').version").exe" ShadowClickSetup.exe
+          }
+        env:
+          SIGN_WINDOWS: ${{ inputs.sign_windows || 'false' }}
+      - id: unsigned_installer
+        if: runner.os == 'Windows' && inputs.sign_windows
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: unsigned-installer
+          path: ShadowClickSetup.exe
+          retention-days: 1
+          if-no-files-found: error
+      - name: Sign Windows installer via SignPath
+        if: runner.os == 'Windows' && inputs.sign_windows
+        uses: SignPath/github-action-submit-signing-request@c92b958760219087e01f8d67a1669ed57afe2627
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          artifact-configuration-slug: windows-installer
+          github-artifact-id: ${{ steps.unsigned_installer.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: signed-installer
       - name: Windows · install NSIS and test two copies
         if: runner.os == 'Windows'
         shell: pwsh
         timeout-minutes: 5
+        env:
+          SIGN_WINDOWS: ${{ inputs.sign_windows || 'false' }}
         run: |
-          $installer = Get-Item "release/ShadowClick Setup $(node -p "require('./package.json').version").exe"
+          $path = "release/ShadowClick Setup $(node -p "require('./package.json').version").exe"
+          if ($env:SIGN_WINDOWS -eq 'true') {
+            Move-Item signed-installer/ShadowClickSetup.exe $path
+            ./scripts/verify-windows.ps1 $path
+          }
+          $installer = Get-Item -LiteralPath $path
           $installDir = Join-Path $env:RUNNER_TEMP 'ShadowClickTest'
           $result = Start-Process -FilePath $installer.FullName -ArgumentList '/S',"/D=$installDir" -Wait -PassThru
           if ($result.ExitCode -ne 0) { throw "NSIS failed with exit code $($result.ExitCode)" }
           $binary = Join-Path $installDir 'ShadowClick.exe'
           if (!(Test-Path $binary)) { throw 'ShadowClick.exe was not installed' }
+          if ($env:SIGN_WINDOWS -eq 'true') {
+            ./scripts/verify-windows.ps1 $binary
+            if ((Get-FileHash $binary).Hash -ne (Get-FileHash signed-app/ShadowClick.exe).Hash) {
+              throw 'NSIS installed a different executable'
+            }
+          }
           node scripts/smoke.cjs "$binary"
       - name: Linux · extract AppImage and test two copies under X11
         if: runner.os == 'Linux'
