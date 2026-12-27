@@ -64,7 +64,7 @@ On 1.0.3 or later, leave your room and open **Settings → Check for updates** o
 
 The host uses the desktop app. Guests can open an Internet invitation in a browser, even on mobile data. If a chat app blocks the connection, open the original invitation in Safari or Chrome. For a local network room, everyone uses the desktop app.
 
-On the web remote, swipe a short distance left anywhere on the “Slide back” bar and release. With a mouse, click “Go back”. Choose either control in Settings → Go back. In desktop version 1.0.7, drag the arrow or install UI 1.0.8 from Settings → Check for updates to choose your control. Waiting speakers are highlighted in amber on the host remote. This requires a host on 1.0.6 or later. It sends Left Arrow to the active target without increasing the click count. Hosts see the last sender next to the counter and individual totals under **Manage speakers**.
+On the web remote, drag left anywhere on the “Slide back” bar. Lift your finger when “Release” appears or slide back to the starting point to cancel. With a mouse, click “Go back”. Choose either control in Settings → Go back. In desktop version 1.0.7, drag the arrow or install UI 1.0.9 from Settings → Check for updates to choose your control. Waiting speakers are highlighted in amber on the host remote. This requires a host on 1.0.6 or later. It sends Left Arrow to the active target without increasing the click count. Hosts see the last sender next to the counter and individual totals under **Manage speakers**.
 
 <p align="center"><img src="docs/assets/browser-en.png" width="240" alt="Internet invitation on a phone with Join in browser"></p>
 
