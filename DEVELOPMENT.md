@@ -32,6 +32,8 @@ La actualización completa se incorpora a partir de la versión 1.0.3. Para pasa
 
 El trabajo `metadata` firma en `ShadowClick-ui.json` la interfaz y los tamaños y resúmenes SHA-512 de los tres paquetes probados. El proceso principal construye la URL para su plataforma y versión en GitHub Releases. `electron-updater` comprueba el archivo antes de instalar. En macOS se usa el ZIP generado después de notarizar la app. El DMG sigue disponible para instalar por primera vez. Windows usa NSIS y Linux necesita ejecutar la AppImage.
 
+Para publicar solo la interfaz, establece `uiOnlyVersion` en la versión exacta de `package.json` y conserva `publishedVersion` en la última versión con instaladores. La etiqueta correspondiente ejecuta el trabajo `ui`, que firma únicamente `ShadowClick-ui.json`. Antes de publicar ese archivo manualmente en GitHub Releases, verifica la firma y el flujo de actualización con la última versión instalada. Cuando la versión deje de coincidir con `uiOnlyVersion`, vuelven a exigirse todos los instaladores firmados según su plataforma.
+
 Para una publicación que solo contenga la interfaz firmada y sea compatible, **Actualizar a …** recarga la misma ventana. Si React no confirma el arranque en 12 segundos, se recupera la interfaz anterior.
 
 Los instaladores incorporan la clave pública Ed25519 de `desktop/update-public.pem`. Actions comprueba que coincide con la variable `UI_PUBLIC_KEY`. El paso de firma usa únicamente el secreto `UI_PRIVATE_KEY` en formato PEM PKCS#8. Conserva el mismo par entre versiones. Para verificar la clave pública local, ejecuta lo siguiente desde una sesión autenticada con GitHub CLI.

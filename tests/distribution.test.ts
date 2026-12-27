@@ -215,3 +215,18 @@ test('SignPath signs the app before NSIS and gates installation and publication 
   assert.match(install, /verify-windows\.ps1 .*\$binary/)
   assert.ok(steps.at(-1).with.path.includes('release/*.exe'))
 })
+
+test('la entrega exclusiva de interfaz firma solo el paquete de UI y conserva los instaladores previos', () => {
+  const { jobs } = yaml.load(readFileSync('.github/workflows/release-mac.yml', 'utf8'))
+  assert.equal(jobs.ui.needs, 'build')
+  assert.equal(jobs.ui.if, "needs.build.outputs.ui_only == 'true'")
+  for (const job of [jobs.desktop, jobs.sign])
+    assert.equal(job.if, "needs.build.outputs.ui_only == 'false'")
+  assert.match(jobs.build.steps.find((s: any) => s.id === 'version').run, /uiOnlyVersion/)
+  const sign = jobs.ui.steps.filter((s: any) => JSON.stringify(s).includes('secrets.'))
+  assert.equal(sign.length, 1)
+  assert.equal(sign[0].run, 'node scripts/ui-release.cjs sign-ui')
+  assert.deepEqual(sign[0].env, { UI_PRIVATE_KEY: '${{ secrets.UI_PRIVATE_KEY }}' })
+  assert.equal(jobs.ui.steps.at(-1).with.path, 'release/ShadowClick-ui.json')
+  assert.doesNotMatch(JSON.stringify(jobs.ui), /contents.*write|SIGNPATH|APPLE_/)
+})

@@ -35,9 +35,11 @@ async function main() {
     const expected = process.env.UI_PUBLIC_KEY
     if (key.asymmetricKeyType !== 'ed25519' || !expected || !key.equals(createPublicKey(expected)))
       throw Error('The packaged key must match UI_PUBLIC_KEY')
-  } else if (command === 'sign') {
+  } else if (command === 'sign' || command === 'sign-ui') {
     const { version } = require('../package.json')
-    const installers = await installersFor('release', {
+    if (command === 'sign-ui' && require('../package.json').uiOnlyVersion !== version)
+      throw Error('Version not designated for UI-only distribution')
+    const installers = command === 'sign-ui' ? undefined : await installersFor('release', {
       darwin: 'ShadowClick-' + version + '-mac-update.zip',
       win32: 'ShadowClick Setup ' + version + '.exe',
       linux: 'ShadowClick-' + version + '.AppImage',
@@ -46,7 +48,7 @@ async function main() {
     decode(raw, fs.readFileSync('desktop/update-public.pem'))
     fs.mkdirSync('release', { recursive: true })
     fs.writeFileSync(path.join('release', asset), raw)
-  } else throw Error('Expected verify-key or sign')
+  } else throw Error('Expected verify-key, sign or sign-ui')
 }
 if (require.main === module) void main()
 module.exports = { bundle, installersFor }

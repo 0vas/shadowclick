@@ -1,7 +1,8 @@
 {
   "name": "shadowclick",
   "productName": "ShadowClick",
-  "version": "1.0.7",
+  "version": "1.0.8",
+  "uiOnlyVersion": "1.0.8",
   "publishedVersion": "1.0.7",
   "private": true,
   "description": "Control de clics para presentaciones en equipo",
