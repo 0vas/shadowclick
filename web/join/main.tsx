@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowRight, Laptop, LoaderCircle, LockKeyhole, Moon, Sun } from 'lucide-react'
-import { LanguageContext, translator, type Language } from '../../src/i18n'
+import { ArrowRight, Laptop, LoaderCircle, LockKeyhole, Settings, Moon, Sun } from 'lucide-react'
+import { Dialog } from '../../src/dialog'
+import { Preferences, usePreferences } from '../../src/preferences'
+import { LanguageContext } from '../../src/i18n'
 import { Crest, Wordmark } from '../../src/poster'
 import { GuestControl } from '../../src/guest'
 import { Session, cleanName, initial, type Status } from '../../src/session'
@@ -16,20 +18,19 @@ window.addEventListener('hashchange', () => {
   if (location.hash) location.reload()
 })
 function Remote() {
-  const [lang, language] = useState<Language>(/^es\b/i.test(navigator.language) ? 'es' : 'en')
+  const preferences = usePreferences()
+  const { locale: lang, setLanguage: language, setTheme, t } = preferences
   const es = lang === 'es'
-  const t = translator(lang)
-  const [dark, theme] = useState(matchMedia('(prefers-color-scheme: dark)').matches)
+  const [settings, showSettings] = useState(false)
+  const dark = preferences.appearance === 'dark'
   const [name, setName] = useState('')
   const [status, update] = useState<Status>()
   const session = useRef<Session | null>(null)
   const live = status?.phase === 'active' || status?.phase === 'paused'
   const ended = status?.phase === 'ended'
   useEffect(() => {
-    document.documentElement.lang = lang
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
     document.title = es ? 'ShadowClick · Mando' : 'ShadowClick · Remote'
-  }, [lang, dark])
+  }, [es])
   useEffect(() => {
     const close = () => session.current?.end()
     const key = (e: KeyboardEvent) => {
@@ -40,7 +41,7 @@ function Remote() {
         e.metaKey ||
         e.altKey ||
         (e.target as HTMLElement).closest(
-          'button:not(.clicker,.backThumb), input, select, textarea, a',
+          'dialog, button:not(.clicker,.backThumb,.backButton), input, select, textarea, a',
         )
       )
         return
@@ -83,16 +84,25 @@ function Remote() {
         <div className="band">
           <Crest />
           <strong>ShadowClick</strong>
+          <button aria-label={t('Preferencias')} onClick={() => showSettings(true)}>
+            <Settings />
+          </button>
           <button
             aria-label={es ? 'Cambiar a inglés' : 'Switch to Spanish'}
             onClick={() => language(es ? 'en' : 'es')}
           >
             {es ? 'EN' : 'ES'}
           </button>
-          <button aria-label={es ? 'Cambiar tema' : 'Change theme'} onClick={() => theme(!dark)}>
+          <button aria-label={es ? 'Cambiar tema' : 'Change theme'} onClick={() => setTheme(dark ? 'light' : 'dark')}>
             {dark ? <Sun /> : <Moon />}
           </button>
         </div>
+        {settings && (
+          <Dialog title={t('Preferencias')} locked={false} close={() => showSettings(false)}>
+            <Preferences {...preferences} />
+            <button className="primary wide" onClick={() => showSettings(false)}>{t('Listo')}</button>
+          </Dialog>
+        )}
         {!status && (
           <>
             <Wordmark />
@@ -180,7 +190,8 @@ function Remote() {
             <GuestControl
               status={status}
               click={(back) => session.current?.click(back)}
-              effect="alternate"
+              effect={preferences.effect}
+              backMode={preferences.backMode}
               unlock={(v) => void session.current?.unlock(v)}
             />
             {status.message && <p role="status">{t(status.message)}</p>}

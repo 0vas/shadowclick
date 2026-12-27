@@ -64,7 +64,7 @@ Si tienes la 1.0.3 o una versión posterior, sal de la sala y abre **Preferencia
 
 Quien presenta usa la app de escritorio. Los invitados pueden abrir el enlace de Internet desde su navegador, incluso con datos móviles. Si una app de mensajería bloquea la conexión, abre la invitación original en Safari o Chrome. En una sala de red local todos necesitan la app de escritorio.
 
-Para retroceder, arrastra la flecha de **Desliza atrás** hacia la izquierda y suéltala. Requiere un anfitrión con la versión 1.0.6 o posterior. Se envía la tecla ← al destino activo sin sumar un clic. El anfitrión ve el último nombre junto al contador y el desglose en **Gestionar ponentes**.
+En el mando web, desliza un poco hacia la izquierda desde cualquier punto de la barra «Desliza atrás» y suelta. Con ratón, pulsa «Retroceder». Puedes elegir el gesto o el botón en Preferencias → Retroceder. En la app 1.0.7, arrastra la flecha hacia la izquierda. Requiere un anfitrión con la versión 1.0.6 o posterior. Se envía la tecla ← al destino activo sin sumar un clic. El anfitrión ve el último nombre junto al contador y el desglose en **Gestionar ponentes**.
 
 <p align="center"><img src="docs/assets/browser-es.png" width="240" alt="Invitación en un celular con Unirme desde el navegador"></p>
 

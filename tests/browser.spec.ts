@@ -163,8 +163,18 @@ for (const engine of [chromium, webkit]) {
           for (const [dx, dy] of [
             [15, 0],
             [80, 70],
-            [80, 0],
+            [36, 14],
           ]) {
+            if (engine === chromium && dx === 36) {
+              const client = await page.context().newCDPSession(page)
+              await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+              await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - dx, y: y + dy }] })
+              await expect(thumb).toHaveAttribute('data-ready', 'true')
+              expect(backs).toBe(0)
+              await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+              await client.detach()
+              continue
+            }
             await page.mouse.move(x, y)
             await page.mouse.down()
             await page.mouse.move(x - dx, y + dy, { steps: 6 })
@@ -174,8 +184,18 @@ for (const engine of [chromium, webkit]) {
           await expect.poll(() => backs).toBe(1)
           expect(clicks).toBe(2)
           expect(status.count).toBe(2)
+          await page.getByRole('button', { name: 'Preferencias' }).tap()
+          await page.getByLabel('Retroceder').selectOption('button')
+          await page.keyboard.press('ArrowLeft')
+          await page.getByRole('button', { name: 'Listo' }).tap()
+          await expect(thumb).toHaveCount(0)
+          const back = page.locator('.backButton')
+          await expect(back).toBeEnabled()
+          expect(backs).toBe(1)
+          await back.tap()
+          await expect.poll(() => backs).toBe(2)
           host.pause()
-          await expect(thumb).toBeDisabled()
+          await expect(back).toBeDisabled()
           await expect(page.locator('.clicker')).toBeDisabled()
           await host.start()
           await expect(dial).toBeEnabled()
@@ -190,6 +210,7 @@ for (const engine of [chromium, webkit]) {
             await expect(second.locator('.clicker')).toHaveCount(0)
             host.admit(status.members[1].id)
             await expect(second.locator('.clicker')).toBeEnabled()
+            await expect(second.locator('.backButton')).toBeVisible()
             await second.keyboard.press('Space')
             await expect(second.locator('.signal')).toContainText('1 clic')
             expect(status.count).toBe(3)

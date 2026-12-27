@@ -1,3 +1,4 @@
+import { Dialog } from './dialog'
 import { roomProvider } from './invitation'
 import { Updates, type UIInfo } from './updates'
 import { Preferences, usePreferences } from './preferences'
@@ -10,8 +11,8 @@ import {
   Pencil,
   GripVertical,
 } from 'lucide-react'
-import { useTranslation, LanguageContext } from './i18n'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { LanguageContext } from './i18n'
+import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowRight,
@@ -65,42 +66,6 @@ const modals = {
   settings: 'Preferencias',
   help: 'Cómo funciona',
   privacy: 'Seguridad de la sesión',
-}
-
-function Dialog({
-  title,
-  locked,
-  close,
-  children,
-}: {
-  title: string
-  locked: boolean
-  close: () => void
-  children: ReactNode
-}) {
-  const t = useTranslation()
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    ref.current?.showModal()
-  }, [])
-  return (
-    <dialog
-      ref={ref}
-      aria-label={title}
-      onCancel={(e) => (locked ? e.preventDefault() : close())}
-      onClick={(e) => {
-        if (!locked && e.target === ref.current) close()
-      }}
-    >
-      <section>
-        <button className="round close" disabled={locked} aria-label={t('Cerrar')} onClick={close}>
-          <X size={18} />
-        </button>
-        <h2>{title}</h2>
-        {children}
-      </section>
-    </dialog>
-  )
 }
 
 function App() {
@@ -209,6 +174,9 @@ function App() {
           : 'home'
   const admitted = status.members.filter((m) => m.approved).length
   const pending = status.members.length - admitted
+  const roster = pending
+    ? [...status.members].sort((a, b) => Number(a.approved) - Number(b.approved))
+    : status.members
 
   useEffect(
     () =>
@@ -256,7 +224,7 @@ function App() {
         e.metaKey ||
         e.altKey ||
         (e.target as HTMLElement).closest(
-          'button:not(.clicker,.backThumb), input, select, textarea, a',
+          'button:not(.clicker,.backThumb,.backButton), input, select, textarea, a',
         )
       )
         return
@@ -450,15 +418,18 @@ function App() {
             </button>
             {desktop?.compact && full && !managing && !picking && (
               <button
-                className="miniToggle"
+                className={'miniToggle' + (mini && host && pending ? ' attention' : '')}
                 aria-label={t(mini ? 'Expandir mando' : 'Modo compacto')}
-                title={t(mini ? 'Expandir mando' : 'Modo compacto')}
+                title={mini && host && pending ? people : t(mini ? 'Expandir mando' : 'Modo compacto')}
                 onClick={(e) => {
                   e.currentTarget.blur()
                   setCompact(!mini)
                 }}
               >
                 {mini ? <Maximize2 /> : <Minimize2 />}
+                {mini && host && pending > 0 && (
+                  <span className="miniWaiting" aria-live="polite" title={people}>{pending}</span>
+                )}
               </button>
             )}
             {desktop && (
@@ -661,7 +632,7 @@ function App() {
                         onClick={() => manage(true)}
                       >
                         <Users />
-                        {people}
+                        <span aria-live="polite">{people}</span>
                       </button>
                     </div>
                     <button className="end" onClick={back}>
@@ -692,7 +663,7 @@ function App() {
                           {invitation ? (
                             <>
                               <Users />
-                              {pending ? people : admitted + 1 + '/' + capacity}
+                              <span aria-live="polite">{pending ? people : admitted + 1 + '/' + capacity}</span>
                             </>
                           ) : (
                             <>
@@ -793,7 +764,9 @@ function App() {
                             <Users />
                             {t('Ponentes ·')} {admitted + 1}/{capacity}
                           </span>
-                          <span>{pending ? pending + t(' en espera') : count + t(' clics')}</span>
+                          <span className={pending ? 'waitingBadge' : ''} aria-live="polite">
+                            {pending ? people : count + t(' clics')}
+                          </span>
                         </div>
                         {pending > 0 && (
                           <p className="hint">{t('Comparen los números por voz.')}</p>
@@ -813,8 +786,8 @@ function App() {
                               </p>
                             </div>
                           ) : (
-                            status.members.map((m) => (
-                              <div key={m.id} className="person">
+                            roster.map((m) => (
+                              <div key={m.id} className={m.approved ? 'person' : 'person pending'}>
                                 <span className="personName">
                                   <i aria-hidden="true">{m.name.charAt(0).toUpperCase()}</i>
                                   <b>{m.name}</b>
@@ -881,6 +854,7 @@ function App() {
                 {!host && (
                   <GuestControl
                     effect={preferences.effect}
+                    backMode={preferences.backMode}
                     status={status}
                     unlock={(value) => void session.current?.unlock(value)}
                     click={(back) => session.current?.click(back)}

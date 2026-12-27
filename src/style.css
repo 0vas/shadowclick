@@ -418,9 +418,32 @@ kbd {
 .remoteTools .deck {
   flex: 0 0 36px;
 }
-.attention {
-  color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+.shell button.attention,
+.shell .rosterTitle .waitingBadge {
+  background: #ffce70;
+  color: #472600;
+  border-color: #dc9122;
+  font-weight: 750;
+}
+.shell button.attention:hover:enabled {
+  background: #ffdf99;
+}
+.waitingBadge {
+  border-radius: 20px;
+  padding: 2px 9px;
+}
+.person.pending {
+  background: color-mix(in srgb, #ffb738 16%, var(--base));
+  border-left: 3px solid #efa52c;
+  padding-inline: 6px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .attention, .waitingBadge {
+    animation: waitingGlow 900ms ease-in-out 2;
+  }
+  @keyframes waitingGlow {
+    50% { box-shadow: 0 0 0 4px #ffb73845; }
+  }
 }
 .back {
   align-self: flex-start;
@@ -1780,7 +1803,8 @@ header .pin[aria-pressed='true'] {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-right: 40px;
+  padding: 0 46px 0 4px;
+  cursor: grab;
   flex: none;
   width: clamp(172px, 56vw, 216px);
   height: 52px;
@@ -1793,26 +1817,34 @@ header .pin[aria-pressed='true'] {
   color: var(--sub);
   user-select: none;
 }
-.slideBack[aria-disabled='true'] {
-  opacity: 0.55;
+.slideBack.backThumb {
+  touch-action: pan-y;
 }
-.slideBack .backThumb {
+.slideBack[data-ready='true'] {
+  background: color-mix(in srgb, var(--accent) 15%, var(--base));
+  color: var(--accent);
+  border-color: currentColor;
+  padding: 0 4px 0 46px;
+}
+.slideBack .handle {
   position: absolute;
-  right: 3px;
+  display: grid;
+  place-items: center;
   width: 44px;
   height: 44px;
-  min-height: 0;
-  padding: 0;
   border-radius: 50%;
-  touch-action: none;
-  cursor: grab;
   color: var(--base);
   background: var(--accent);
 }
-.slideBack .backThumb:active {
-  cursor: grabbing;
+.slideBack:active { cursor: grabbing; }
+.backButton.outline {
+  border-radius: 24px;
+  min-height: 44px;
+  padding: 0 22px;
+  flex: none;
+  color: var(--accent);
 }
-.native:not(.compact) .remote:has(.slideBack) .dial {
+.native:not(.compact) .remote:has(.slideBack, .backButton) .dial {
   width: 196px;
   height: 196px;
   margin: 12px 0;
@@ -1916,6 +1948,18 @@ header .pin[aria-pressed='true'] {
 }
 .compact .tools .miniToggle {
   order: 4;
+  position: relative;
+}
+.compact .miniWaiting {
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  min-width: 15px;
+  line-height: 15px;
+  border-radius: 9px;
+  font-size: 10px;
+  background: #472600;
+  color: #ffdf99;
 }
 .compact .tools button:focus-visible {
   outline-color: var(--accent);
@@ -1962,6 +2006,15 @@ header .pin[aria-pressed='true'] {
 }
 :root[data-theme='dark'] .compact header .tools button {
   color: var(--ink);
+}
+.native .preferences .choice {
+  grid-template-columns: 82px minmax(0, 1fr);
+  align-items: center;
+  font-size: 12px;
+}
+.native .preferences .choice select {
+  padding-inline: 31px 9px;
+  font-size: 12px;
 }
 dialog:has(.updates button) .preferences {
   gap: 8px;

@@ -1,8 +1,8 @@
 import { roomProvider } from './invitation'
 import { useTranslation } from './i18n'
-import { useRef, useState } from 'react'
-import { ArrowLeft } from 'lucide-react'
-import { ShieldCheck, Radio, ArrowRight } from 'lucide-react'
+import type { BackMode } from './preferences'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowLeft, ShieldCheck, Radio, ArrowRight } from 'lucide-react'
 import { Dial, type ClickEffect } from './dial'
 import { Crest } from './poster'
 import type { Status } from './session'
@@ -72,76 +72,95 @@ export function JoinForm({ name, setName, code, codeSet, fail, join }: FormProps
     </>
   )
 }
-function SlideBack({ disabled, send }: { disabled: boolean; send: () => void }) {
+const threshold = 32
+function BackControl({ disabled, send, mode }: { disabled: boolean; send: () => void; mode: BackMode }) {
   const t = useTranslation()
-  const start = useRef<{ x: number; y: number; id: number; travel: number } | null>(null)
+  const [pointer] = useState(() => matchMedia('(pointer: coarse)'))
+  const [touch, setTouch] = useState(pointer.matches)
+  useEffect(() => {
+    const update = () => setTouch(pointer.matches)
+    pointer.addEventListener('change', update)
+    return () => pointer.removeEventListener('change', update)
+  }, [pointer])
+  const swipe = mode === 'auto' ? touch : mode === 'swipe'
+  const start = useRef<{ x: number; y: number; id: number } | null>(null)
   const [distance, move] = useState(0)
   function reset() {
     start.current = null
     move(0)
   }
-  return (
-    <div className="slideBack" aria-disabled={disabled}>
-      <span style={{ opacity: 1 - distance / 110 }}>{t('Desliza atrás')}</span>
+  function drag(e: React.PointerEvent) {
+    const p = start.current
+    if (!p || p.id !== e.pointerId) return
+    const dx = p.x - e.clientX
+    const dy = Math.abs(p.y - e.clientY)
+    if (dy > 16 && dy * 1.4 >= Math.abs(dx)) return reset()
+    return Math.max(0, dx)
+  }
+  if (!swipe) {
+    return (
       <button
         type="button"
-        className="backThumb"
+        className="backButton outline"
         disabled={disabled}
-        aria-label={t('Desliza atrás')}
+        onClick={send}
         aria-keyshortcuts="ArrowLeft"
-        style={{ transform: 'translateX(-' + distance + 'px)' }}
-        onPointerDown={(e) => {
-          if (!e.isPrimary || e.button !== 0) return
-          const el = e.currentTarget
-          el.setPointerCapture(e.pointerId)
-          start.current = {
-            x: e.clientX,
-            y: e.clientY,
-            id: e.pointerId,
-            travel: el.parentElement!.clientWidth - el.offsetWidth - 8,
-          }
-        }}
-        onPointerMove={(e) => {
-          const p = start.current
-          if (!p || p.id !== e.pointerId) return
-          if (Math.abs(e.clientY - p.y) > 30) return reset()
-          move(Math.max(0, Math.min(p.travel, p.x - e.clientX)))
-        }}
-        onPointerUp={(e) => {
-          const p = start.current
-          reset()
-          if (
-            !disabled &&
-            p &&
-            p.id === e.pointerId &&
-            Math.abs(e.clientY - p.y) <= 30 &&
-            p.x - e.clientX >= Math.min(64, p.travel * 0.53)
-          )
-            send()
-        }}
-        onKeyDown={(e) => {
-          if (e.repeat || e.code === 'Space') e.preventDefault()
-        }}
-        onLostPointerCapture={reset}
-        onPointerCancel={reset}
-        onBlur={reset}
-        onClick={(e) => {
-          if (e.detail === 0) send()
-        }}
       >
-        <ArrowLeft aria-hidden="true" />
+        <ArrowLeft aria-hidden="true" /> {t('Retroceder')}
       </button>
-    </div>
+    )
+  }
+  const progress = Math.min(distance / threshold, 1)
+  return (
+    <button
+      type="button"
+      className="slideBack backThumb"
+      disabled={disabled}
+      aria-label={t('Desliza atrás')}
+      aria-keyshortcuts="ArrowLeft"
+      data-ready={distance >= threshold}
+      onPointerDown={(e) => {
+        if (!e.isPrimary || e.button !== 0) return
+        e.currentTarget.setPointerCapture(e.pointerId)
+        start.current = { x: e.clientX, y: e.clientY, id: e.pointerId }
+      }}
+      onPointerMove={(e) => {
+        const dx = drag(e)
+        if (dx !== undefined) move(dx)
+      }}
+      onPointerUp={(e) => {
+        if (start.current?.id !== e.pointerId) return
+        const dx = drag(e)
+        reset()
+        if (!disabled && dx !== undefined && dx >= threshold) send()
+      }}
+      onLostPointerCapture={reset}
+      onPointerCancel={reset}
+      onBlur={reset}
+      onKeyDown={(e) => {
+        if (e.repeat || e.code === 'Space') e.preventDefault()
+      }}
+      onClick={(e) => {
+        if (e.detail === 0) send()
+      }}
+    >
+      <span>{distance >= threshold ? t('Suelta para volver') : t('Desliza atrás')}</span>
+      <span className="handle" style={{ right: `calc(3px + (100% - 50px) * ${progress})` }}>
+        <ArrowLeft aria-hidden="true" />
+      </span>
+    </button>
   )
 }
 export function GuestControl({
   status,
   click,
   effect,
+  backMode,
   unlock,
 }: {
   status: Status
   click: (back?: boolean) => void
+  backMode: BackMode
   effect: ClickEffect
   unlock?: (value: string) => void
 }) {
@@ -220,7 +239,7 @@ export function GuestControl({
             effect={effect}
           />
           {status.canBack && (
-            <SlideBack key={String(canClick)} disabled={!canClick} send={() => click(true)} />
+            <BackControl mode={backMode} key={backMode + canClick} disabled={!canClick} send={() => click(true)} />
           )}
           {!message && (
             <p className="shortcut">

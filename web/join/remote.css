@@ -217,3 +217,23 @@ body {
     gap: 10px;
   }
 }
+
+.pocket .slideBack {
+  touch-action: pan-y;
+}
+.pocket dialog {
+  width: min(330px, calc(100vw - 28px));
+  max-width: none;
+}
+.pocket .preferences {
+  width: 100%;
+  margin-bottom: 18px;
+}
+.pocket .preferences select {
+  min-height: 44px;
+  font-size: 16px;
+}
+@media (max-width: 355px) {
+  .band { padding-inline: 12px 4px; }
+  .band strong { font-size: 15px; }
+}

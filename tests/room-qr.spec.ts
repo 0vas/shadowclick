@@ -152,6 +152,11 @@ for (const lang of ['es', 'en']) {
       if (!es) {
         await packet('open', '123456')
         await packet('data', 'name:Alex')
+        await expect(button('Manage speakers')).toContainText('1 waiting')
+        await p.mouse.move(4, 4)
+        await expect(button('Manage speakers')).toHaveCSS('background-color', 'rgb(255, 206, 112)')
+        await button('Manage speakers').hover()
+        await expect(button('Manage speakers')).toHaveCSS('background-color', 'rgb(255, 223, 153)')
         await button('Manage speakers').click()
         await button('Admit Alex').click()
         await expect(p.locator('.person')).toContainText('Alex')

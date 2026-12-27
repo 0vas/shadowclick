@@ -1,10 +1,12 @@
 import { useState, useEffect, useLayoutEffect } from 'react'
-import { Languages, Sun, Moon, Monitor, Repeat2, Sparkle, Sword, CircleDot } from 'lucide-react'
+import { MousePointerClick, MoveLeft, Languages, Sun, Moon, Monitor, Repeat2, Sparkle, Sword, CircleDot } from 'lucide-react'
 import { translator, type Language, useTranslation } from './i18n'
 import { Choice } from './choice'
 import type { ClickEffect } from './dial'
 
 const languages = ['system', 'en', 'es'] as const
+const backModes = ['auto', 'swipe', 'button'] as const
+export type BackMode = (typeof backModes)[number]
 const themes = ['system', 'light', 'dark'] as const
 function usePreference<T extends string>(key: string, options: readonly T[]) {
   const [value, set] = useState<T>(() => {
@@ -28,6 +30,7 @@ function usePreference<T extends string>(key: string, options: readonly T[]) {
 export function usePreferences() {
   const [language, setLanguage] = usePreference('shadowclick.language', languages)
   const [theme, setTheme] = usePreference('shadowclick.theme', themes)
+  const [backMode, setBackMode] = usePreference('shadowclick.backMode', backModes)
   const [effect, setEffect] = usePreference<ClickEffect>('shadowclick.effect', [
     'alternate',
     'shuriken',
@@ -57,7 +60,10 @@ export function usePreferences() {
     setTheme,
     effect,
     setEffect,
+    backMode,
+    setBackMode,
     locale,
+    appearance,
     t: translator(locale),
   }
 }
@@ -69,6 +75,8 @@ export function Preferences({
   setTheme,
   effect,
   setEffect,
+  backMode,
+  setBackMode,
 }: ReturnType<typeof usePreferences>) {
   const t = useTranslation()
   const names = {
@@ -97,6 +105,16 @@ export function Preferences({
         options={themes.map((value) => ({ value, text: names[value], icon: icons[value] }))}
         value={theme}
         onChange={setTheme}
+      />
+      <Choice<BackMode>
+        label={t('Retroceder')}
+        options={[
+          { value: 'auto', text: t('Automático'), icon: Monitor },
+          { value: 'swipe', text: t('Deslizar'), icon: MoveLeft },
+          { value: 'button', text: t('Botón'), icon: MousePointerClick },
+        ]}
+        value={backMode}
+        onChange={setBackMode}
       />
       <Choice<ClickEffect>
         label={t('Efecto de clic')}

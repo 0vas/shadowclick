@@ -211,10 +211,6 @@
   gap: 5px;
   font-size: 11.5px;
 }
-.room .switchPanel.attention {
-  background: var(--accent);
-  color: var(--base);
-}
 .switchPanel svg {
   width: 15px;
   height: 15px;

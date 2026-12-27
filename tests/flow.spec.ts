@@ -227,7 +227,10 @@ test('sala con varios mandos independientes, pausa y cierre', async ({}, info) =
       await late.getByLabel('Tu nombre').fill('Nuevo')
       await late.getByLabel('Código de sala').fill(code)
       await press(late, 'Unirme')
+      await expect(host.locator('.person').first()).toContainText('Nuevo')
+      await expect(host.locator('.waitingBadge')).toHaveText('1 en espera')
       await press(host, 'Rechazar a Nuevo')
+      await expect(host.locator('.waitingBadge')).toHaveCount(0)
       await expect(late.getByText('Sesión finalizada')).toBeVisible()
     }
     await press(host, 'Volver al mando')
